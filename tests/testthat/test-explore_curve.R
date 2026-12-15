@@ -254,9 +254,10 @@ test_that("the logic of the page passes its JavaScript tests", {
   version <- suppressWarnings(system2(node, "--version", stdout = TRUE))
   skip_if(as.integer(sub("^v(\\d+).*", "\\1", version)) < 18, "node >= 18 is needed")
 
-  logic <- system.file("explore_curve", "curve.js", package = "specr")
+  # the path of curve.js goes to node as an environment variable (set here,
+  # because the `env` argument of system2() does not work on Windows)
+  withr::local_envvar(SPECR_CURVE_JS = system.file("explore_curve", "curve.js", package = "specr"))
   out <- suppressWarnings(system2(node, c("--test", shQuote(test_path("js", "curve.test.mjs"))),
-                                  env = paste0("SPECR_CURVE_JS=", shQuote(logic)),
                                   stdout = TRUE, stderr = TRUE))
   status <- attr(out, "status")
   if (!is.null(status) && status != 0) cat(out, sep = "\n")
