@@ -71,9 +71,11 @@ The resulting S3 class ("specr.setup") includes a data frame with `r nrow(specs$
 
 We can also get a "visual summary" of the specifications and the resulting "garden of forking paths" using the generic `plot()` function. 
 
-```{r}
-plot(specs, circular = TRUE)
+```{r, fig.height=6, fig.width=10, fig.alt = "Garden of forking paths: a tree from the raw data that branches at every analytical choice into its options, with one leaf per specification"}
+plot(specs)
 ```
+
+Each level of the tree is one analytical choice, and every path from the raw data to the bottom is one specification. With `plot(specs, circular = TRUE)`, the tree is drawn as a circle.
 
 ## Fit models across specifications
 
@@ -124,6 +126,8 @@ plot(results)
 ```
 
 The resulting plot includes the ranked specification curve (A) and an overview about how the different analytical choices affect the estimate of interest (B). Red represents negative and significant effects (based on the chosen significance level, by default $\alpha = .05$). Blue represents positive and significant effects. Grey refers to non-significant effects. 
+
+To explore the curve interactively, the function [`explore_curve()`](https://masurp.github.io/specr/reference/explore_curve.html) opens it as a page in the web browser, in which every option of every analytical choice can be switched on and off (available in the development version). See [this article](https://masurp.github.io/specr/articles/explore-curve.html) for a live demo.
 
 We can also just plot the curve and adjust the style and layout using ggplot2 functions. Here, I also order the curve by control variables and rank them in a descending order. 
 

@@ -123,6 +123,12 @@ function such as `summary` or `plot`.
 confidence intervals) and the analytical choices of each
 specification](reference/figures/README-unnamed-chunk-2-1.png)
 
+In the development version, `explore_curve(results)` opens the
+specification curve as an interactive page in the web browser, in which
+every analytical choice can be switched on and off. See [this
+article](https://masurp.github.io/specr/articles/explore-curve.html) for
+a live demo.
+
 ### How to cite this package
 
 \
@@ -130,13 +136,13 @@ specification](reference/figures/README-unnamed-chunk-2-1.png)
 `#> To cite 'specr' in publications use:`\
 `#> `\
 `#>   Masur, P. K., & Scharkow, M. (2026). specr: Conducting and`\
-`#>   Visualizing Specification Curve Analyses (Version 1.1.0).`\
+`#>   Visualizing Specification Curve Analyses (Version 1.1.0.9000).`\
 `#>   https://CRAN.R-project.org/package=specr`\
 `#> `\
 `#> A BibTeX entry for LaTeX users is`\
 `#> `\
 `#>   @Misc{specr,`\
-`#>     title = {specr: Conducting and Visualizing Specification Curve Analyses (Version 1.1.0)},`\
+`#>     title = {specr: Conducting and Visualizing Specification Curve Analyses (Version 1.1.0.9000)},`\
 `#>     author = {Philipp K. Masur and Michael Scharkow},`\
 `#>     year = {2026},`\
 `#>     url = {https://CRAN.R-project.org/package=specr},`\

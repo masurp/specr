@@ -209,14 +209,18 @@ the summary function to get a quick overview of the multiverse.</p>
 <span><span class="co">#&gt; <span style="color: #BCBCBC;">20</span> x1    y1    lm    c1            male            <span style="color: #BB0000;">NA</span>     male   y1 ~ x1 + c1</span></span></code></pre></div>
 <p>The resulting S3 class (“specr.setup”) includes a data frame with 384
 different specifications. We can also see that the analysis will use the
-function <code>tidy()</code> from the <a href="https://broom.tidymodels.org/" class="external-link">broom</a> package to extract
+function <code><a href="https://generics.r-lib.org/reference/tidy.html" class="external-link">tidy()</a></code> from the <a href="https://broom.tidymodels.org/" class="external-link">broom</a> package to extract
 parameters from the models.</p>
 <p>We can also get a “visual summary” of the specifications and the
 resulting “garden of forking paths” using the generic
 <code><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot()</a></code> function.</p>
 <div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">specs</span>, circular <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span></code></pre></div>
-<p><img src="getting-started_files/figure-html/unnamed-chunk-5-1.png" class="r-plt" alt="" width="100%"></p>
+<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">specs</span><span class="op">)</span></span></code></pre></div>
+<p><img src="getting-started_files/figure-html/unnamed-chunk-5-1.png" class="r-plt" alt="Garden of forking paths: a tree from the raw data that branches at every analytical choice into its options, with one leaf per specification" width="100%"></p>
+<p>Each level of the tree is one analytical choice, and every path from
+the raw data to the bottom is one specification. With
+<code>plot(specs, circular = TRUE)</code>, the tree is drawn as a
+circle.</p>
 </div>
 <div class="section level2">
 <h2 id="fit-models-across-specifications">Fit models across specifications<a class="anchor" aria-label="anchor" href="#fit-models-across-specifications"></a>
@@ -238,7 +242,7 @@ of results.</p>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt;   Class:                          specr.object -- version: 1.1.0.9000 </span></span>
 <span><span class="co">#&gt;   Cores used:                     1 </span></span>
-<span><span class="co">#&gt;   Duration of fitting process:    1.384 sec elapsed </span></span>
+<span><span class="co">#&gt;   Duration of fitting process:    1.349 sec elapsed </span></span>
 <span><span class="co">#&gt;   Number of specifications:       384 </span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt; Descriptive summary of the specification curve:</span></span>
@@ -352,6 +356,11 @@ on the chosen significance level, by default
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>α</mi><mo>=</mo><mn>.05</mn></mrow><annotation encoding="application/x-tex">\alpha = .05</annotation></semantics></math>).
 Blue represents positive and significant effects. Grey refers to
 non-significant effects.</p>
+<p>To explore the curve interactively, the function <a href="https://masurp.github.io/specr/reference/explore_curve.html"><code>explore_curve()</code></a>
+opens it as a page in the web browser, in which every option of every
+analytical choice can be switched on and off (available in the
+development version). See <a href="https://masurp.github.io/specr/articles/explore-curve.html">this
+article</a> for a live demo.</p>
 <p>We can also just plot the curve and adjust the style and layout using
 ggplot2 functions. Here, I also order the curve by control variables and
 rank them in a descending order.</p>

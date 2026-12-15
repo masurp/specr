@@ -217,7 +217,7 @@ reproducible.
 `#> `\
 `#>   Class:                           specr.infer -- version: 1.1.0.9000 `\
 `#>   Cores used:                      1 `\
-`#>   Duration of fitting process:     0.874 sec elapsed `\
+`#>   Duration of fitting process:     0.883 sec elapsed `\
 `#>   Number of specifications:        24 `\
 `#>   Number of bootstrap samples:     1000 `\
 `#> `\

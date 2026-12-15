@@ -18,6 +18,17 @@
   (argument `file`). Adapted from the explainer “Build a specification
   curve” of the specr workshop.
 
+- [`plot()`](https://rdrr.io/r/graphics/plot.default.html) of a
+  `specr.setup` object draws a clearer garden of forking paths: a single
+  labelled tree instead of a bar chart next to an unlabelled tree. Each
+  level is named after its analytical choice and number of options, the
+  options are written at the nodes (or listed below the name of the
+  level if there are too many nodes), each choice has its own colour,
+  and the number of specifications is shown below the tree. Options keep
+  the order given in
+  [`setup()`](https://masurp.github.io/specr/reference/setup.md). The
+  new argument `labels = FALSE` leaves out the options.
+
 ## specr 1.1.0
 
 CRAN release: 2026-10-16
