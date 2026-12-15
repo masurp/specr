@@ -1,6 +1,6 @@
 Package: specr
 Title: Conducting and Visualizing Specification Curve Analyses
-Version: 1.1.0
+Version: 1.1.0.9000
 Authors@R: c(
     person(given = "Philipp K.",
            family = "Masur",
@@ -27,6 +27,7 @@ Imports:
     ggplot2 (>= 3.4.0),
     ggraph,
     igraph,
+    jsonlite,
     lifecycle (>= 1.0.2),
     lme4,
     magrittr,
