@@ -116,3 +116,63 @@ names_from_dots <- function(...) {
 }
 
 
+
+# Nodes and edges of the "garden of forking paths" (plot.specr.setup()).
+# Each node is one distinct path prefix, i.e. the options taken so far, from
+# the raw data (root) to the subsets (leaves, one per specification). Options
+# keep the order in which they appear in `specs`, except that "all" (no
+# subset) comes first and combinations of subsets after the single subsets
+# (as in explore_curve(), see choice_options()).
+forking_paths <- function(specs, max_chars = 110, max_nodes = 30) {
+
+  choices <- c("model", "x", "y", "controls", "subsets")
+  titles <- c(model = "Model", x = "Independent variable", y = "Dependent variable",
+              controls = "Control variables", subsets = "Subsets")
+
+  specs <- specs %>%
+    dplyr::select(dplyr::all_of(choices)) %>%
+    dplyr::mutate(dplyr::across(dplyr::everything(),
+                                ~ factor(as.character(.x),
+                                         levels = choice_options(NULL, as.character(.x))))) %>%
+    dplyr::arrange(dplyr::across(dplyr::everything())) %>%
+    dplyr::mutate(dplyr::across(dplyr::everything(), as.character))
+
+  # the identifier of a node: its options, joined by a separator that cannot
+  # occur in variable names
+  ids <- lapply(seq_along(choices), function(k) {
+    do.call(paste, c(unname(as.list(specs[choices[seq_len(k)]])), sep = "\u001f"))
+  })
+  root <- "raw data"
+  parents <- c(list(rep(root, nrow(specs))), ids[-length(ids)])
+
+  nodes <- dplyr::bind_rows(
+    dplyr::tibble(name = root, level = root, option = root, parent = NA_character_),
+    lapply(seq_along(choices), function(k) {
+      dplyr::distinct(dplyr::tibble(name = ids[[k]], level = choices[k],
+                                    option = specs[[choices[k]]], parent = parents[[k]]))
+    })
+  )
+  edges <- dplyr::filter(nodes, !is.na(.data$parent)) %>%
+    dplyr::select(from = "parent", to = "name")
+
+  # a level is crowded if its labels would not fit next to each other: every
+  # node gets an equal share of the width, which must hold the longest label
+  crowded <- vapply(choices, function(k) {
+    opts <- nodes$option[nodes$level == k]
+    length(opts) > max_nodes || length(opts) * (max(nchar(opts)) + 2) > max_chars
+  }, logical(1))
+  nodes$crowded <- unname(c(FALSE, crowded)[match(nodes$level, c(root, choices))])
+  nodes$level <- factor(nodes$level, levels = c(root, choices))
+
+  n_options <- vapply(choices, function(k) length(unique(specs[[k]])), integer(1))
+
+  # the options of every choice as text, wrapped, at most three lines
+  option_list <- vapply(choices, function(k) {
+    lines <- strwrap(paste(unique(specs[[k]]), collapse = ", "), width = 40)
+    if (length(lines) > 3) lines <- c(lines[1:2], paste0(lines[3], " ..."))
+    paste(lines, collapse = "\n")
+  }, character(1))
+
+  list(nodes = nodes, edges = edges, choices = choices,
+       titles = titles, n_options = n_options, option_list = option_list)
+}

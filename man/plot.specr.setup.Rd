@@ -4,7 +4,7 @@
 \alias{plot.specr.setup}
 \title{Plot visualization of the specification setup}
 \usage{
-\method{plot}{specr.setup}(x, layout = "dendrogram", circular = FALSE, ...)
+\method{plot}{specr.setup}(x, layout = "dendrogram", circular = FALSE, labels = TRUE, ...)
 }
 \arguments{
 \item{x}{A \code{specr.setup} object, usually resulting from calling \code{setup()}.}
@@ -13,15 +13,26 @@
 
 \item{circular}{Should the layout be transformed into a radial representation. Only possible for some layouts. Defaults to FALSE.}
 
+\item{labels}{Logical value indicating whether the options should be written at the nodes. Defaults to TRUE.}
+
 \item{...}{further arguments passed to or from other methods (currently ignored).}
 }
 \value{
 A \link[ggplot2]{ggplot} object that can be customized further.
 }
 \description{
-This function plots a visual summary of the specification setup.
-It requires an object of class \code{specr.setup}, usually
-the result of calling \code{setup()}.
+This function plots the "garden of forking paths" of the
+specification setup: a tree that starts at the raw data and branches at
+every analytical choice (model, independent variable, dependent variable,
+control variables, subsets) into its options, so that every path from the
+top to the bottom is one specification. It requires an object of class
+\code{specr.setup}, usually the result of calling \code{setup()}.
+
+Each level of the tree is labelled with the analytical choice and its
+number of options. The options are written at the nodes. On levels with
+too many nodes to label them all, the options are listed below the name of
+the level instead (in the circular layout, only the first group of
+options is labelled).
 }
 \examples{
 \donttest{

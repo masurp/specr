@@ -81,13 +81,23 @@ print.specr.setup <- function(x, ...) {
 
 #' Plot visualization of the specification setup
 #'
-#' @description This function plots a visual summary of the specification setup.
-#'   It requires an object of class \code{specr.setup}, usually
-#'   the result of calling \code{setup()}.
+#' @description This function plots the "garden of forking paths" of the
+#'   specification setup: a tree that starts at the raw data and branches at
+#'   every analytical choice (model, independent variable, dependent variable,
+#'   control variables, subsets) into its options, so that every path from the
+#'   top to the bottom is one specification. It requires an object of class
+#'   \code{specr.setup}, usually the result of calling \code{setup()}.
+#'
+#'   Each level of the tree is labelled with the analytical choice and its
+#'   number of options. The options are written at the nodes. On levels with
+#'   too many nodes to label them all, the options are listed below the name of
+#'   the level instead (in the circular layout, only the first group of
+#'   options is labelled).
 #'
 #' @param x A `specr.setup` object, usually resulting from calling \code{setup()}.
 #' @param layout The type of layout to create for the garden of forking path. Defaults to "dendrogram". See `?ggraph` for options.
 #' @param circular Should the layout be transformed into a radial representation. Only possible for some layouts. Defaults to FALSE.
+#' @param labels Logical value indicating whether the options should be written at the nodes. Defaults to TRUE.
 #' @param ... further arguments passed to or from other methods (currently ignored).
 #'
 #' @return A \link[ggplot2]{ggplot} object that can be customized further.
@@ -109,62 +119,99 @@ print.specr.setup <- function(x, ...) {
 plot.specr.setup <- function(x,
                              layout = "dendrogram",
                              circular = FALSE,
+                             labels = TRUE,
                              ...) {
 
-  decision <- number <- NULL
+  paths <- forking_paths(x$specs)
+  nodes <- paths$nodes
+  choices <- paths$choices
 
-  df <- dplyr::tibble(decision = factor(c("model", "x", "y", "controls", "subsets"),
-                                 levels = c("model", "x", "y", "controls", "subsets")),
-               number = c(length(unique(x$specs$model)),
-                          length(unique(x$specs$x)),
-                          length(unique(x$specs$y)),
-                          length(unique(x$specs$controls)),
-                          length(unique(x$specs$subsets))))
+  graph <- igraph::graph_from_data_frame(paths$edges, vertices = nodes)
+  lay <- ggraph::create_layout(graph, layout = layout, circular = circular)
 
-  p1 <- df %>%
-    ggplot(aes(x = decision, y = number)) +
-    geom_col(fill = "steelblue") +
-    scale_y_continuous(n.breaks = max(df$number)) +
-    theme_classic() +
-    labs(x = "", y = "number of options")
+  # one colour per analytical choice (Dark2 palette)
+  pal <- c("raw data" = "grey30", model = "#1b9e77", x = "#d95f02", y = "#7570b3",
+           controls = "#e7298a", subsets = "#66a61e")
+  n_specs <- nrow(x$specs)
+  n_nodes <- table(lay$level)
+  point_size <- ifelse(n_nodes[as.character(lay$level)] > 60, 0.9, 2.2)
 
-  df <- x$specs %>%
-    select("model", "x", "y", "controls", "subsets") %>%
-    arrange(.data$model, .data$x, .data$y, .data$controls, .data$subsets) %>%
-    mutate(start = "raw data", .before = 1) %>%
-    mutate(x = paste0(.data$x, " & ", .data$model),
-           y = paste0(.data$y, " & ", .data$x),
-           controls = paste0(.data$controls, " & ", .data$y),
-           subsets = paste0(.data$subsets, " & ", .data$controls))
-
-  # Create edges between successive levels of decisions
-  nodes <- c("start", "model", "x", "y", "controls", "subsets")
-  edge_labels <- c("model", "independent variable", "dependent variable",
-                   "control variables", "subsets")
-
-  edge_list <- purrr::map(seq_along(edge_labels), function(i) {
-    df %>%
-      select(from = all_of(nodes[i]), to = all_of(nodes[i + 1])) %>%
-      distinct() %>%
-      mutate(decisions = edge_labels[i])
-  }) %>%
-    bind_rows()
-  # Plot edges
-  p2 <- edge_list %>%
-    graph_from_data_frame %>%
-    ggraph::ggraph(layout = layout,
-                   circular = circular) +
-    ggraph::geom_edge_diagonal() +
-    ggraph::geom_node_point(fill = "white", shape = 21) +
+  p <- ggraph::ggraph(lay) +
+    ggraph::geom_edge_diagonal(colour = "grey65",
+                               edge_width = if (n_specs > 200) 0.25 else 0.45) +
+    ggraph::geom_node_point(aes(colour = .data$level), size = point_size) +
     theme_void()
 
-  # Combine plots
-  plot_grid(p1, p2,
-            labels = c("A", "B"),
-            align = "h",
-            ncol = 2)
+  if (isTRUE(labels)) {
+    # Options are written at the nodes, unless a level has too many nodes
+    # ("crowded"). In the tree, the options of a crowded level are listed
+    # below its name instead; in the circular layout, only the first group of
+    # siblings is labelled (and none on levels with more than 60 nodes).
+    first_node <- lay %>%
+      dplyr::group_by(.data$level) %>%
+      dplyr::slice_min(.data$x, n = 1, with_ties = FALSE) %>%
+      dplyr::pull(.data$name)
+    show <- !lay$crowded |
+      (circular & lay$parent %in% first_node & n_nodes[as.character(lay$level)] <= 60)
+    # in the circle, the raw data sit in the middle, between the first options
+    if (circular) show <- show & lay$level != "raw data"
 
+    # a white label without border (border.colour exists from ggplot2 3.5.0 on)
+    no_border <- if (utils::packageVersion("ggplot2") >= "3.5.0") {
+      list(border.colour = NA)
+    } else {
+      list(label.size = 0)
+    }
+    p <- p +
+      do.call(ggraph::geom_node_label,
+              c(list(mapping = aes(label = .data$option, colour = .data$level, filter = show),
+                     size = 2.8, fill = "white", label.padding = unit(0.08, "lines"),
+                     vjust = -0.45, show.legend = FALSE),
+                no_border))
+  }
 
+  if (!circular) {
+    # name and number of options of each choice, left of its level, and the
+    # options of crowded levels below it
+    crowded <- tapply(lay$crowded, lay$level, any)
+    levels_df <- lay %>%
+      dplyr::filter(.data$level != "raw data") %>%
+      dplyr::group_by(.data$level) %>%
+      dplyr::summarise(y = stats::median(.data$y), .groups = "drop") %>%
+      dplyr::mutate(title = paste0(paths$titles[as.character(.data$level)], " (",
+                                   paths$n_options[as.character(.data$level)], ")"),
+                    options = ifelse(isTRUE(labels) & crowded[as.character(.data$level)],
+                                     paths$option_list[as.character(.data$level)], ""))
+    width <- diff(range(lay$x))
+    x_min <- min(lay$x) - if (width > 0) width * 0.02 else 0.15
+    p <- p +
+      geom_text(data = levels_df,
+                aes(x = x_min, y = .data$y, label = .data$title, colour = .data$level),
+                hjust = 1, vjust = -0.1, size = 3.4, fontface = "bold", inherit.aes = FALSE) +
+      geom_text(data = levels_df,
+                aes(x = x_min, y = .data$y, label = .data$options),
+                hjust = 1, vjust = 1.25, size = 2.8, lineheight = 0.95, colour = "grey35",
+                inherit.aes = FALSE) +
+      scale_colour_manual(values = pal, guide = "none") +
+      # (a single path has no width; it then gets a fixed one)
+      scale_x_continuous(expand = if (width > 0) {
+        expansion(mult = c(0.3, 0.03))
+      } else {
+        expansion(add = c(1.5, 0.5))
+      }) +
+      scale_y_continuous(expand = expansion(mult = c(if (isTRUE(levels_df$options[nrow(levels_df)] != "")) 0.15 else 0.06, 0.08)))
+  } else {
+    p <- p +
+      scale_colour_manual(values = pal, breaks = choices,
+                          labels = paste0(paths$titles, " (", paths$n_options, ")"),
+                          name = NULL) +
+      guides(colour = guide_legend(override.aes = list(size = 3))) +
+      coord_fixed()
+  }
+
+  p +
+    labs(caption = paste0(n_specs, if (n_specs == 1) " specification" else " specifications")) +
+    theme(plot.caption = element_text(hjust = 0.5, size = 10, colour = "grey30"))
 }
 
 

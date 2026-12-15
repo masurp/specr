@@ -4,6 +4,8 @@
 
 * New function `explore_curve()` to explore the specification curve interactively. It writes the results of `specr()` to a self-contained HTML page and opens it in the web browser. Every option of every analytical choice can be switched on and off, and the curve, the choice panel, and a summary (median estimate, share of positive, non-significant and negative estimates) are updated accordingly. Hovering over the curve shows the details of each specification. The page needs no internet connection and can be saved and shared (argument `file`). Adapted from the explainer "Build a specification curve" of the specr workshop.
 
+* `plot()` of a `specr.setup` object draws a clearer garden of forking paths: a single labelled tree instead of a bar chart next to an unlabelled tree. Each level is named after its analytical choice and number of options, the options are written at the nodes (or listed below the name of the level if there are too many nodes), each choice has its own colour, and the number of specifications is shown below the tree. Options keep the order given in `setup()`. The new argument `labels = FALSE` leaves out the options.
+
 # specr 1.1.0
 
 CRAN release: 2026-10-16
