@@ -93,6 +93,8 @@ results <- specr(specs)
 plot(results)
 ```
 
+In the development version, `explore_curve(results)` opens the specification curve as an interactive page in the web browser, in which every analytical choice can be switched on and off. See [this article](https://masurp.github.io/specr/articles/explore-curve.html) for a live demo.
+
 ### How to cite this package
 
 ```{r}
