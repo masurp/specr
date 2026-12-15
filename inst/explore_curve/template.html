@@ -30,7 +30,7 @@
     --neg:#e41a1c; --ns:#a9a9a9; --pos:#377eb8;   /* the colours of plot() */
     --font:ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
     --mono:ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-    --r-sm:7px; --r-md:9px; --r-lg:12px;
+    --r-sm:3px; --r-md:4px; --r-lg:4px;
   }
   body.dark{
     --ink:#ececf1; --ink-2:#d4d4dc; --ink-3:#b9b9c4; --muted:#9a9aa8; --faint:#7d7d8a;
@@ -47,9 +47,9 @@
   svg text{font-family:var(--font); fill:var(--ink)}
   .mono{font-family:var(--mono)}
 
-  .head{flex:0 0 auto; padding:14px 22px 8px}
-  .head h1{margin:0; font-size:17px; line-height:1.3; color:var(--ink)}
-  .head .sub{margin-top:2px; font-size:12.5px; color:var(--muted)}
+  .head{flex:0 0 auto; padding:16px 22px 10px}
+  .head h1{margin:0; font-size:23px; font-weight:700; line-height:1.25; letter-spacing:-.01em; color:var(--ink)}
+  .head .sub{margin-top:3px; font-size:13px; color:var(--muted)}
 
   button{font-family:var(--font); font-size:12px; font-weight:600; padding:.4rem .6rem;
          border-radius:var(--r-sm); border:1px solid var(--border); background:var(--surface);
@@ -68,13 +68,17 @@
   .group legend .mono{font-size:10.5px; text-transform:none; letter-spacing:0; font-weight:500; color:var(--faint)}
   .chips{display:flex; flex-wrap:wrap; gap:5px}
   .chip{display:inline-flex; align-items:center; gap:.4rem; font-size:12px; font-weight:500;
-        padding:.3rem .62rem; line-height:1.25; border-radius:999px; max-width:100%;
+        padding:.28rem .55rem; line-height:1.25; border-radius:var(--r-sm); max-width:100%;
         text-align:left; color:var(--muted); user-select:none}
   .chip .txt{overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
-  .chip .box{width:9px; height:9px; border-radius:50%; border:1.5px solid var(--faint); flex:0 0 auto}
-  .chip.on{background:var(--accent-tint); border-color:var(--accent); color:var(--accent-deep); font-weight:700}
+  .chip .box{position:relative; width:11px; height:11px; border-radius:2px; border:1.5px solid var(--faint);
+             background:var(--surface); flex:0 0 auto}
+  .chip.on{background:var(--accent-tint); border-color:var(--accent); color:var(--accent-deep); font-weight:600}
   body.dark .chip.on{color:var(--ink)}
   .chip.on .box{background:var(--accent); border-color:var(--accent)}
+  /* the check mark */
+  .chip.on .box::after{content:""; position:absolute; left:2.5px; top:0; width:3px; height:6px;
+                       border:solid #fff; border-width:0 1.5px 1.5px 0; transform:rotate(45deg)}
   .chip[aria-disabled="true"]{cursor:default}
   .tools{display:flex; gap:5px; margin-top:2px}
   .hint{min-height:1.5em; margin-top:6px; font-size:11.5px}
@@ -84,9 +88,10 @@
   .stage:focus-visible{outline:2px solid var(--accent); outline-offset:2px}
   .stage svg{position:absolute; inset:0; width:100%; height:100%; display:block}
 
-  .summary{flex:0 0 auto; margin-top:8px; padding:0 0 7px; overflow:hidden}
-  .stats{display:flex; flex-wrap:wrap; align-items:stretch; padding:7px 4px 0}
+  .summary{flex:0 0 auto; margin-top:8px; padding:8px 0 8px; overflow:hidden}
+  .stats{display:flex; flex-wrap:wrap; align-items:stretch; padding:0 4px}
   .stat{padding:1px 14px; border-left:1px solid var(--hair); min-width:0}
+  .stat.share{min-width:120px}
   .stat:first-child{border-left:0}
   .stat .num{font-size:19px; font-weight:700; line-height:1.15; display:block; white-space:nowrap;
              font-variant-numeric:tabular-nums; letter-spacing:-.01em}
@@ -94,11 +99,14 @@
   .stat .lab{display:flex; align-items:center; gap:5px; white-space:nowrap}
   .dot{width:9px; height:9px; border-radius:50%; flex:0 0 auto; display:inline-block}
   .dot.pos{background:var(--pos)} .dot.ns{background:var(--ns)} .dot.neg{background:var(--neg)}
-  .sharebar{display:flex; height:6px; background:var(--hair)}
-  .sharebar span{display:block; height:100%; transition:width .45s ease}
-  .sharebar .neg{background:var(--neg)} .sharebar .ns{background:var(--ns)} .sharebar .pos{background:var(--pos)}
+  /* share of a class: a thin bar under its percentage */
+  .meter{display:block; height:3px; margin:4px 0 3px; background:var(--hair); border-radius:1px; overflow:hidden}
+  .meter span{display:block; height:100%}
+  .meter .neg{background:var(--neg)} .meter .ns{background:var(--ns)} .meter .pos{background:var(--pos)}
 
-  .foot{flex:0 0 auto; padding:7px 22px 10px}
+  .foot{flex:0 0 auto; display:flex; justify-content:space-between; align-items:baseline;
+        gap:6px 24px; flex-wrap:wrap; padding:7px 2px 10px}
+  .foot .credit{white-space:nowrap}
 
   /* ---- the figure ------------------------------------------------------- */
   .grid{stroke:var(--hair); stroke-width:1}
@@ -113,7 +121,7 @@
   .grouplab{font-size:9.5px; font-weight:700; letter-spacing:.08em; fill:var(--muted)}
   .col{transition:transform .5s cubic-bezier(.3,.1,.2,1), opacity .3s ease}
   .col.out{opacity:0; pointer-events:none}
-  .noanim .col, .noanim .sharebar span, .noanim .rowlab{transition:none}
+  .noanim .col, .noanim .rowlab{transition:none}
   .col line{stroke-linecap:butt}
   .col.neg line{stroke:var(--neg)} .col.neg circle{fill:var(--neg)}
   .col.ns line{stroke:var(--ns)}   .col.ns circle{fill:var(--ns)}
@@ -146,12 +154,12 @@
 
   @media (max-width:700px){
     .main{grid-template-columns:minmax(0,1fr); gap:6px; padding-left:12px; padding-right:12px}
-    .head, .foot{padding-left:12px; padding-right:12px}
+    .head{padding-left:12px; padding-right:12px}
     .stage{min-height:460px}
     .stat{padding:1px 10px}
   }
   @media (prefers-reduced-motion:reduce){
-    .col, .sharebar span, .rowlab{transition:none}
+    .col, .rowlab{transition:none}
   }
 </style>
 </head>
@@ -178,10 +186,12 @@
       <div class="sr" id="tip-sr" aria-live="polite"></div>
     </div>
     <div class="summary panel" id="summary" aria-live="polite" aria-atomic="true"></div>
+    <div class="foot note" id="foot">
+      <div id="caption"></div>
+      <div class="credit" id="credit"></div>
+    </div>
   </div>
 </div>
-
-<div class="foot note" id="foot"></div>
 
 <script>
 /*__SPECR_DATA__*/
@@ -215,12 +225,13 @@
   document.title = DATA.title;
   document.getElementById("title").textContent = DATA.title;
   document.getElementById("subtitle").textContent = DATA.subtitle;
-  document.getElementById("foot").innerHTML = DATA.hasCI
+  document.getElementById("caption").innerHTML = DATA.hasCI
     ? 'Each point is the estimate of one specification, with its confidence interval. ' +
       '<span class="dot pos"></span> interval above ' + esc(NULL_TXT) +
       ', <span class="dot neg"></span> interval below ' + esc(NULL_TXT) +
-      ', <span class="dot ns"></span> interval includes ' + esc(NULL_TXT) + '. ' + esc(DATA.footnote)
-    : 'Each point is the estimate of one specification (the results contain no confidence intervals). ' + esc(DATA.footnote);
+      ', <span class="dot ns"></span> interval includes ' + esc(NULL_TXT) + '.'
+    : 'Each point is the estimate of one specification (the results contain no confidence intervals).';
+  document.getElementById("credit").textContent = DATA.footnote;
 
   // ----------------------------------------------------------------- state
   var active = C.stateFromQuery(query, GROUPS);
@@ -513,20 +524,17 @@
   function renderSummary() {
     var s = C.summarize(shown, NULLV);
     var stat = function (num, lab) { return '<div class="stat"><span class="num">' + num + '</span><span class="lab">' + lab + "</span></div>"; };
-    var html = "";
-    if (DATA.hasCI) {
-      html += '<div class="sharebar" aria-hidden="true">' +
-        '<span class="neg" style="width:' + s.shareNeg * 100 + '%"></span>' +
-        '<span class="ns" style="width:' + s.shareNs * 100 + '%"></span>' +
-        '<span class="pos" style="width:' + s.sharePos * 100 + '%"></span></div>';
-    }
-    html += '<div class="stats">' +
+    // a share: its percentage, a thin bar of that length, and the class
+    var share = function (cls, value) {
+      return '<div class="stat share"><span class="num">' + C.fmtShare(value) + '</span>' +
+        '<span class="meter" aria-hidden="true"><span class="' + cls + '" style="width:' + value * 100 + '%"></span></span>' +
+        '<span class="lab"><span class="dot ' + cls + '"></span>' + esc(CLASS_TEXT[cls]) + '</span></div>';
+    };
+    var html = '<div class="stats">' +
       stat(s.n + " <small>of " + TOTAL + "</small>", s.n === 1 ? "Specification" : "Specifications") +
       stat(fmtEst(s.median), "Median estimate");
     if (DATA.hasCI) {
-      html += stat(C.fmtShare(s.sharePos), '<span class="dot pos"></span>' + esc(CLASS_TEXT.pos)) +
-              stat(C.fmtShare(s.shareNs), '<span class="dot ns"></span>' + esc(CLASS_TEXT.ns)) +
-              stat(C.fmtShare(s.shareNeg), '<span class="dot neg"></span>' + esc(CLASS_TEXT.neg));
+      html += share("pos", s.sharePos) + share("ns", s.shareNs) + share("neg", s.shareNeg);
     }
     summaryEl.innerHTML = html + "</div>";
   }
