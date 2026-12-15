@@ -161,7 +161,7 @@ of two control variables and in different subsets of the data.
 `#> `\
 `#>   Class:                          specr.object -- version: 1.1.0.9000 `\
 `#>   Cores used:                     1 `\
-`#>   Duration of fitting process:    0.072 sec elapsed `\
+`#>   Duration of fitting process:    0.069 sec elapsed `\
 `#>   Number of specifications:       24 `\
 `#> `\
 `#> Descriptive summary of the specification curve:`\
@@ -217,7 +217,7 @@ reproducible.
 `#> `\
 `#>   Class:                           specr.infer -- version: 1.1.0.9000 `\
 `#>   Cores used:                      1 `\
-`#>   Duration of fitting process:     0.887 sec elapsed `\
+`#>   Duration of fitting process:     0.874 sec elapsed `\
 `#>   Number of specifications:        24 `\
 `#>   Number of bootstrap samples:     1000 `\
 `#> `\

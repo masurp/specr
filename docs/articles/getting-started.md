@@ -171,7 +171,7 @@ overview of results.
 `#> `\
 `#>   Class:                          specr.object -- version: 1.1.0.9000 `\
 `#>   Cores used:                     1 `\
-`#>   Duration of fitting process:    1.352 sec elapsed `\
+`#>   Duration of fitting process:    1.384 sec elapsed `\
 `#>   Number of specifications:       384 `\
 `#> `\
 `#> Descriptive summary of the specification curve:`\

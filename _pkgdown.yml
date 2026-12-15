@@ -59,20 +59,22 @@ navbar:
       text: Articles
       menu:
       - text: Basics
-      - text: Setting up different types of specifications
+      - text: Setting up specifications
         href: articles/different-specifications.html
-      - text: Visualizing specification curve analyses
+      - text: Visualizing the curve
         href: articles/custom-plot.html
-      - text: Exploring the specification curve interactively
+      - text: Exploring the curve interactively
         href: articles/explore-curve.html
-      - text: Investigating specific specifications
+      - text: -------
+      - text: Going further
+      - text: Investigating individual specifications
         href: articles/invest-spec.html
-      - text: Inferences with specification curve analysis
+      - text: Inference on the curve
         href: articles/inferences.html
-      - text: Parallelization
+      - text: Running models in parallel
         href: articles/parallelization.html
       - text: -------
-      - text: Incorporating specific models
+      - text: Specific models
       - text: Structural equation models
         href: articles/measurement-models.html
       - text: Multilevel models

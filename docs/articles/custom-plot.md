@@ -106,7 +106,7 @@ generic [`summary()`](https://rdrr.io/r/base/summary.html) function.
     ## 
     ##   Class:                          specr.object -- version: 1.1.0.9000 
     ##   Cores used:                     1 
-    ##   Duration of fitting process:    0.381 sec elapsed 
+    ##   Duration of fitting process:    0.384 sec elapsed 
     ##   Number of specifications:       192 
     ## 
     ## Descriptive summary of the specification curve:
