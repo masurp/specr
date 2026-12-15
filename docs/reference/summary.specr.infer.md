@@ -89,7 +89,7 @@ p-values, only the median can be tested.
 ## References
 
 - Simonsohn, U., Simmons, J.P. & Nelson, L.D. (2020). Specification
-  curve analysis. *Nature Human Behaviour, 4*, 1208–1214.
+  curve analysis. *Nature Human Behaviour, 4*, 1208-1214.
   https://doi.org/10.1038/s41562-020-0912-z
 
 ## See also

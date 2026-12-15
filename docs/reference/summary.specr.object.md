@@ -98,9 +98,9 @@ summary(results)
 #> -------------------
 #> Technical details:
 #> 
-#>   Class:                          specr.object -- version: 1.1.0 
+#>   Class:                          specr.object -- version: 1.1.0.9000 
 #>   Cores used:                     1 
-#>   Duration of fitting process:    0.119 sec elapsed 
+#>   Duration of fitting process:    0.116 sec elapsed 
 #>   Number of specifications:       64 
 #> 
 #> Descriptive summary of the specification curve:

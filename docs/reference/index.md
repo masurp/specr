@@ -37,6 +37,8 @@ visualizations.
   : Plot specification curve and analytic choices
 - [`plot(`*`<specr.infer>`*`)`](https://masurp.github.io/specr/reference/plot.specr.infer.md)
   : Plot specification curve against curves under the null
+- [`explore_curve()`](https://masurp.github.io/specr/reference/explore_curve.md)
+  : Explore the specification curve interactively
 
 ## Data set(s)
 

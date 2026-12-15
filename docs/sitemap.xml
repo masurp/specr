@@ -5,6 +5,7 @@
 <url><loc>https://masurp.github.io/specr/LICENSE.html</loc></url>
 <url><loc>https://masurp.github.io/specr/articles/custom-plot.html</loc></url>
 <url><loc>https://masurp.github.io/specr/articles/different-specifications.html</loc></url>
+<url><loc>https://masurp.github.io/specr/articles/explore-curve.html</loc></url>
 <url><loc>https://masurp.github.io/specr/articles/getting-started.html</loc></url>
 <url><loc>https://masurp.github.io/specr/articles/index.html</loc></url>
 <url><loc>https://masurp.github.io/specr/articles/inferences.html</loc></url>
@@ -14,6 +15,7 @@
 <url><loc>https://masurp.github.io/specr/articles/parallel-bayesian-models.html</loc></url>
 <url><loc>https://masurp.github.io/specr/articles/parallelization.html</loc></url>
 <url><loc>https://masurp.github.io/specr/authors.html</loc></url>
+<url><loc>https://masurp.github.io/specr/explore-curve-demo.html</loc></url>
 <url><loc>https://masurp.github.io/specr/index.html</loc></url>
 <url><loc>https://masurp.github.io/specr/news/index.html</loc></url>
 <url><loc>https://masurp.github.io/specr/reference/as.data.frame.specr.infer.html</loc></url>
@@ -23,6 +25,7 @@
 <url><loc>https://masurp.github.io/specr/reference/as_tibble.specr.object.html</loc></url>
 <url><loc>https://masurp.github.io/specr/reference/as_tibble.specr.setup.html</loc></url>
 <url><loc>https://masurp.github.io/specr/reference/example_data.html</loc></url>
+<url><loc>https://masurp.github.io/specr/reference/explore_curve.html</loc></url>
 <url><loc>https://masurp.github.io/specr/reference/icc_specs.html</loc></url>
 <url><loc>https://masurp.github.io/specr/reference/index.html</loc></url>
 <url><loc>https://masurp.github.io/specr/reference/infer_curve.html</loc></url>

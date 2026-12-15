@@ -4,6 +4,7 @@ pkgdown_sha: ~
 articles:
   custom-plot: custom-plot.html
   different-specifications: different-specifications.html
+  articles/explore-curve: explore-curve.html
   getting-started: getting-started.html
   inferences: inferences.html
   invest-spec: invest-spec.html
@@ -11,7 +12,7 @@ articles:
   multilevel-models: multilevel-models.html
   parallel-bayesian-models: parallel-bayesian-models.html
   parallelization: parallelization.html
-last_built: 2026-10-14T18:28Z
+last_built: 2026-12-15T09:52Z
 urls:
   reference: https://masurp.github.io/specr/reference
   article: https://masurp.github.io/specr/articles

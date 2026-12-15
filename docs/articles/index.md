@@ -6,6 +6,8 @@
   analyses](https://masurp.github.io/specr/articles/custom-plot.md):
 - [Setting up different types of
   specifications](https://masurp.github.io/specr/articles/different-specifications.md):
+- [Exploring the specification curve
+  interactively](https://masurp.github.io/specr/articles/explore-curve.md):
 - [An introduction to
   specr](https://masurp.github.io/specr/articles/getting-started.md):
 - [Inference with specification curve

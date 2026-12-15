@@ -90,7 +90,7 @@ function to get a quick overview of the multiverse.
 [`summary`](https://rdrr.io/r/base/summary.html)`(``specs``, rows ``=`` ``20``)`\
 `#> Setup for the Specification Curve Analysis`\
 `#> -------------------------------------------`\
-`#> Class:                      specr.setup -- version: 1.1.0 `\
+`#> Class:                      specr.setup -- version: 1.1.0.9000 `\
 `#> Number of specifications:   384 `\
 `#> `\
 `#> Specifications:`\
@@ -169,9 +169,9 @@ overview of results.
 `#> -------------------`\
 `#> Technical details:`\
 `#> `\
-`#>   Class:                          specr.object -- version: 1.1.0 `\
+`#>   Class:                          specr.object -- version: 1.1.0.9000 `\
 `#>   Cores used:                     1 `\
-`#>   Duration of fitting process:    1.351 sec elapsed `\
+`#>   Duration of fitting process:    1.352 sec elapsed `\
 `#>   Number of specifications:       384 `\
 `#> `\
 `#> Descriptive summary of the specification curve:`\

@@ -35,7 +35,7 @@ and provide them as alternative choices in setup.
 
     ## Setup for the Specification Curve Analysis
     ## -------------------------------------------
-    ## Class:                      specr.setup -- version: 1.1.0 
+    ## Class:                      specr.setup -- version: 1.1.0.9000 
     ## Number of specifications:   12 
     ## 
     ## Specifications:
@@ -167,7 +167,7 @@ data frame that includes the specifications (here `specs$specs` or
 
     ## Setup for the Specification Curve Analysis
     ## -------------------------------------------
-    ## Class:                      specr.setup -- version: 1.1.0 
+    ## Class:                      specr.setup -- version: 1.1.0.9000 
     ## Number of specifications:   8 
     ## 
     ## Specifications:
@@ -292,7 +292,7 @@ models.
 
     ## Setup for the Specification Curve Analysis
     ## -------------------------------------------
-    ## Class:                      specr.setup -- version: 1.1.0 
+    ## Class:                      specr.setup -- version: 1.1.0.9000 
     ## Number of specifications:   24 
     ## 
     ## Specifications:
@@ -349,7 +349,7 @@ models.
 
     ## Setup for the Specification Curve Analysis
     ## -------------------------------------------
-    ## Class:                      specr.setup -- version: 1.1.0 
+    ## Class:                      specr.setup -- version: 1.1.0.9000 
     ## Number of specifications:   12 
     ## 
     ## Specifications:
@@ -611,7 +611,7 @@ factors.
 
     ## Setup for the Specification Curve Analysis
     ## -------------------------------------------
-    ## Class:                      specr.setup -- version: 1.1.0 
+    ## Class:                      specr.setup -- version: 1.1.0.9000 
     ## Number of specifications:   96 
     ## 
     ## Specifications:
@@ -722,7 +722,7 @@ specifications.
 
     ## Setup for the Specification Curve Analysis
     ## -------------------------------------------
-    ## Class:                      specr.setup -- version: 1.1.0 
+    ## Class:                      specr.setup -- version: 1.1.0.9000 
     ## Number of specifications:   112 
     ## 
     ## Specifications:

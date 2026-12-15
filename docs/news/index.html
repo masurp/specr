@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">specr</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.1.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.1.0.9000</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -22,6 +22,7 @@
   <ul class="dropdown-menu" aria-labelledby="dropdown-articles"><li><h6 class="dropdown-header" data-toc-skip>Basics</h6></li>
     <li><a class="dropdown-item" href="../articles/different-specifications.html">Setting up different types of specifications</a></li>
     <li><a class="dropdown-item" href="../articles/custom-plot.html">Visualizing specification curve analyses</a></li>
+    <li><a class="dropdown-item" href="../articles/explore-curve.html">Exploring the specification curve interactively</a></li>
     <li><a class="dropdown-item" href="../articles/invest-spec.html">Investigating specific specifications</a></li>
     <li><a class="dropdown-item" href="../articles/inferences.html">Inferences with specification curve analysis</a></li>
     <li><a class="dropdown-item" href="../articles/parallelization.html">Parallelization</a></li>
@@ -48,7 +49,14 @@
     </div>
 
     <div class="section level2">
-<h2 class="pkg-version" data-toc-text="1.1.0" id="specr-110">specr 1.1.0<a class="anchor" aria-label="anchor" href="#specr-110"></a></h2>
+<h2 class="pkg-version" data-toc-text="development version" id="specr-development-version">specr (development version)<a class="anchor" aria-label="anchor" href="#specr-development-version"></a></h2>
+<div class="section level3">
+<h3 id="new-features-development-version">New features<a class="anchor" aria-label="anchor" href="#new-features-development-version"></a></h3>
+<ul><li>New function <code><a href="../reference/explore_curve.html">explore_curve()</a></code> to explore the specification curve interactively. It writes the results of <code><a href="../reference/specr.html">specr()</a></code> to a self-contained HTML page and opens it in the web browser. Every option of every analytical choice can be switched on and off, and the curve, the choice panel, and a summary (median estimate, share of positive, non-significant and negative estimates) are updated accordingly. Hovering over the curve shows the details of each specification. The page needs no internet connection and can be saved and shared (argument <code>file</code>). Adapted from the explainer “Build a specification curve” of the specr workshop.</li>
+</ul></div>
+</div>
+    <div class="section level2">
+<h2 class="pkg-version" data-toc-text="1.1.0" id="specr-110">specr 1.1.0<a class="anchor" aria-label="anchor" href="#specr-110"></a></h2><p class="text-muted">CRAN release: 2026-10-16</p>
 <p>CRAN release: 2026-10-16</p>
 <div class="section level3">
 <h3 id="new-features-1-1-0">New features<a class="anchor" aria-label="anchor" href="#new-features-1-1-0"></a></h3>

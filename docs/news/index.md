@@ -1,6 +1,28 @@
 # Changelog
 
+## specr (development version)
+
+### New features
+
+- New function
+  [`explore_curve()`](https://masurp.github.io/specr/reference/explore_curve.md)
+  to explore the specification curve interactively. It writes the
+  results of
+  [`specr()`](https://masurp.github.io/specr/reference/specr.md) to a
+  self-contained HTML page and opens it in the web browser. Every option
+  of every analytical choice can be switched on and off, and the curve,
+  the choice panel, and a summary (median estimate, share of positive,
+  non-significant and negative estimates) are updated accordingly.
+  Hovering over the curve shows the details of each specification. The
+  page needs no internet connection and can be saved and shared
+  (argument `file`). Adapted from the explainer “Build a specification
+  curve” of the specr workshop.
+
 ## specr 1.1.0
+
+CRAN release: 2026-10-16
+
+CRAN release: 2026-10-16
 
 ### New features
 

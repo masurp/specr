@@ -27,6 +27,7 @@ reference:
       - plot.specr.setup
       - plot.specr.object
       - plot.specr.infer
+      - explore_curve
   - title: "Data set(s)"
     contents:
       - example_data
@@ -62,6 +63,8 @@ navbar:
         href: articles/different-specifications.html
       - text: Visualizing specification curve analyses
         href: articles/custom-plot.html
+      - text: Exploring the specification curve interactively
+        href: articles/explore-curve.html
       - text: Investigating specific specifications
         href: articles/invest-spec.html
       - text: Inferences with specification curve analysis

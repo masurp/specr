@@ -63,7 +63,7 @@ specs <- setup(data = example_data,
 summary(specs)
 #> Setup for the Specification Curve Analysis
 #> -------------------------------------------
-#> Class:                      specr.setup -- version: 1.1.0 
+#> Class:                      specr.setup -- version: 1.1.0.9000 
 #> Number of specifications:   256 
 #> 
 #> Specifications:

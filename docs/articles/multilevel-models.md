@@ -70,7 +70,7 @@ such objects.
 [`summary`](https://rdrr.io/r/base/summary.html)`(``specs``)`\
 `#> Setup for the Specification Curve Analysis`\
 `#> -------------------------------------------`\
-`#> Class:                      specr.setup -- version: 1.1.0 `\
+`#> Class:                      specr.setup -- version: 1.1.0.9000 `\
 `#> Number of specifications:   2 `\
 `#> `\
 `#> Specifications:`\
@@ -167,7 +167,7 @@ fixed effect between GDP per capita and life expectancy.
 [`summary`](https://rdrr.io/r/base/summary.html)`(``specs``)`\
 `#> Setup for the Specification Curve Analysis`\
 `#> -------------------------------------------`\
-`#> Class:                      specr.setup -- version: 1.1.0 `\
+`#> Class:                      specr.setup -- version: 1.1.0.9000 `\
 `#> Number of specifications:   8 `\
 `#> `\
 `#> Specifications:`\

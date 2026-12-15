@@ -48,7 +48,7 @@ included in the package.
 
     ## Setup for the Specification Curve Analysis
     ## -------------------------------------------
-    ## Class:                      specr.setup -- version: 1.1.0 
+    ## Class:                      specr.setup -- version: 1.1.0.9000 
     ## Number of specifications:   192 
     ## 
     ## Specifications:
@@ -104,9 +104,9 @@ generic [`summary()`](https://rdrr.io/r/base/summary.html) function.
     ## -------------------
     ## Technical details:
     ## 
-    ##   Class:                          specr.object -- version: 1.1.0 
+    ##   Class:                          specr.object -- version: 1.1.0.9000 
     ##   Cores used:                     1 
-    ##   Duration of fitting process:    0.361 sec elapsed 
+    ##   Duration of fitting process:    0.381 sec elapsed 
     ##   Number of specifications:       192 
     ## 
     ## Descriptive summary of the specification curve:

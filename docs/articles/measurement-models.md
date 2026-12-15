@@ -185,7 +185,7 @@ converge or have other issues.
 [`summary`](https://rdrr.io/r/base/summary.html)`(``specs``, rows ``=`` ``10``)`\
 `#> Setup for the Specification Curve Analysis`\
 `#> -------------------------------------------`\
-`#> Class:                      specr.setup -- version: 1.1.0 `\
+`#> Class:                      specr.setup -- version: 1.1.0.9000 `\
 `#> Number of specifications:   54 `\
 `#> `\
 `#> Specifications:`\

@@ -118,7 +118,7 @@ effect.
 ## References
 
 - Simonsohn, U., Simmons, J.P. & Nelson, L.D. (2020). Specification
-  curve analysis. *Nature Human Behaviour, 4*, 1208–1214.
+  curve analysis. *Nature Human Behaviour, 4*, 1208-1214.
   https://doi.org/10.1038/s41562-020-0912-z
 
 - Steegen, S., Tuerlinckx, F., Gelman, A., & Vanpaemel, W. (2016).
@@ -158,9 +158,9 @@ summary(results)
 #> -------------------
 #> Technical details:
 #> 
-#>   Class:                          specr.object -- version: 1.1.0 
+#>   Class:                          specr.object -- version: 1.1.0.9000 
 #>   Cores used:                     1 
-#>   Duration of fitting process:    0.118 sec elapsed 
+#>   Duration of fitting process:    0.115 sec elapsed 
 #>   Number of specifications:       64 
 #> 
 #> Descriptive summary of the specification curve:

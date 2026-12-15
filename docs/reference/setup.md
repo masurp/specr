@@ -160,7 +160,7 @@ to view the dedicated help page.
 ## References
 
 - Simonsohn, U., Simmons, J.P. & Nelson, L.D. (2020). Specification
-  curve analysis. *Nature Human Behaviour, 4*, 1208–1214.
+  curve analysis. *Nature Human Behaviour, 4*, 1208-1214.
   https://doi.org/10.1038/s41562-020-0912-z
 
 - Steegen, S., Tuerlinckx, F., Gelman, A., & Vanpaemel, W. (2016).
@@ -197,7 +197,7 @@ specs <- setup(data = example_data,
 summary(specs, rows = 18)
 #> Setup for the Specification Curve Analysis
 #> -------------------------------------------
-#> Class:                      specr.setup -- version: 1.1.0 
+#> Class:                      specr.setup -- version: 1.1.0.9000 
 #> Number of specifications:   240 
 #> 
 #> Specifications:
@@ -255,7 +255,7 @@ specs <- setup(data = example_data,
 summary(specs)
 #> Setup for the Specification Curve Analysis
 #> -------------------------------------------
-#> Class:                      specr.setup -- version: 1.1.0 
+#> Class:                      specr.setup -- version: 1.1.0.9000 
 #> Number of specifications:   144 
 #> 
 #> Specifications:
@@ -310,7 +310,7 @@ specs <- setup(data = example_data,
 summary(specs)
 #> Setup for the Specification Curve Analysis
 #> -------------------------------------------
-#> Class:                      specr.setup -- version: 1.1.0 
+#> Class:                      specr.setup -- version: 1.1.0.9000 
 #> Number of specifications:   4 
 #> 
 #> Specifications:
@@ -329,7 +329,7 @@ summary(specs)
 #>     fit$full_model = list(x)
 #>     return(fit)
 #> }
-#> <environment: 0x74f96324d8>
+#> <environment: 0x7763b30510>
 #> 
 #> 
 #> Head of specifications table (first 6 rows):
@@ -363,7 +363,7 @@ specs <- setup(data = example_data,
 summary(specs)
 #> Setup for the Specification Curve Analysis
 #> -------------------------------------------
-#> Class:                      specr.setup -- version: 1.1.0 
+#> Class:                      specr.setup -- version: 1.1.0.9000 
 #> Number of specifications:   8 
 #> 
 #> Specifications:

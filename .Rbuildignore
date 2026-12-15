@@ -15,3 +15,5 @@
 ^Rplots\.pdf$
 ^vignettes/.*\.orig$
 ^CRAN-SUBMISSION$
+^vignettes/articles$
+^pkgdown$

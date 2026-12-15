@@ -1,10 +1,23 @@
 # specr
 
-![](reference/figures/specr_logo.png)
+![specr logo](reference/figures/specr_logo.png)
 
 ## Conducting and Visualizing Specification Curve Analyses
 
 ### News
+
+- 16 October 2026: specr version 1.1.0 is now available via
+  [CRAN](https://cran.r-project.org/package=specr). It adds the function
+  [`infer_curve()`](https://masurp.github.io/specr/reference/infer_curve.md)
+  to conduct inference on the specification curve (the third step
+  outlined by Simonsohn et al., 2020), accepts a named list of model
+  functions in
+  [`setup()`](https://masurp.github.io/specr/reference/setup.md), can
+  show the choice labels on the left side of the plot, and fixes several
+  bugs. See [this
+  vignette](https://masurp.github.io/specr/articles/inferences.html) and
+  the [version history](https://masurp.github.io/specr/news/index.html)
+  for details.
 
 - 14 October 2026: The inference procedure of the development version
   (specr version 1.0.1) has been rewritten. The new function
@@ -106,7 +119,9 @@ function such as `summary` or `plot`.
 `# Plot Specification Curve ----`\
 [`plot`](https://rdrr.io/r/graphics/plot.default.html)`(``results``)`
 
-![](reference/figures/README-unnamed-chunk-2-1.png)
+![Specification curve (estimates ranked from lowest to highest with
+confidence intervals) and the analytical choices of each
+specification](reference/figures/README-unnamed-chunk-2-1.png)
 
 ### How to cite this package
 
@@ -377,6 +392,8 @@ visualizations.
   : Plot specification curve and analytic choices
 - [`plot(`*`<specr.infer>`*`)`](https://masurp.github.io/specr/reference/plot.specr.infer.md)
   : Plot specification curve against curves under the null
+- [`explore_curve()`](https://masurp.github.io/specr/reference/explore_curve.md)
+  : Explore the specification curve interactively
 
 ## Data set(s)
 
@@ -419,6 +436,8 @@ from version 1.0.0 on.
   analyses](https://masurp.github.io/specr/articles/custom-plot.md):
 - [Setting up different types of
   specifications](https://masurp.github.io/specr/articles/different-specifications.md):
+- [Exploring the specification curve
+  interactively](https://masurp.github.io/specr/articles/explore-curve.md):
 - [An introduction to
   specr](https://masurp.github.io/specr/articles/getting-started.md):
 - [Inference with specification curve
