@@ -5,7 +5,14 @@ The function
 rather simple, but it is in fact very versatile and allows to
 incorporate (almost) any analytic choice that one might engage in during
 data analysis. In this vignette, I am going to exemplify how this
-function can be used to create several analytical choices.
+function can be used to create several analytical choices: different
+[variables](#different-independent-and-dependent-variables), [control
+variables](#control-variables), [subsets](#subset-analyses), and [types
+of models](#other-types-of-models). It also covers how to deal with
+[missing values](#missing-values), how to extract [other
+estimates](#extracting-other-estimates) than that of the independent
+variable (e.g., interactions or factor contrasts), and what happens if
+[single models fail](#specifications-that-fail).
 
 \
 [`library`](https://rdrr.io/r/base/library.html)`(`[`tidyverse`](https://tidyverse.tidyverse.org)`)`\
@@ -761,6 +768,125 @@ specifications.
 
 ![](different-specifications_files/figure-html/unnamed-chunk-12-1.png)
 
+## Missing values
+
+Most models drop all rows with missing values in the variables they
+include. If, e.g., a control variable contains missing values,
+specifications with and without it are based on different observations,
+and differences between their estimates may be due to the different
+samples instead of the control variable.
+[`setup()`](https://masurp.github.io/specr/reference/setup.md) therefore
+warns if this is the case:
+
+\
+`# Add some missing values`\
+`example_na`` ``<-`` ``example_data`\
+`example_na``$``c1``[``1``:``300``]`` ``<-`` ``NA`\
+\
+`specs`` ``<-`` `[`setup`](https://masurp.github.io/specr/reference/setup.md)`(``data ``=`` ``example_na``,`\
+`               x ``=`` ``"x1"``,`\
+`               y ``=`` ``"y1"``,`\
+`               model ``=`` ``"lm"``,`\
+`               controls ``=`` `[`c`](https://rdrr.io/r/base/c.html)`(``"c1"``, ``"c2"``)``)`
+
+    ## Warning: Because of missing values, the specifications are not based on the
+    ## same observations (700 to 1000 of 1000 rows, before subsetting), so estimates
+    ## may differ due to the sample. Use `complete_cases = TRUE` to use the same
+    ## observations in all specifications, or `complete_cases = FALSE` to keep them as
+    ## they are without this warning.
+
+With `complete_cases = TRUE`, only rows without missing values in any of
+the variables are used, so that all specifications are based on the same
+observations (apart from subsets). If the differing samples are
+intended, `complete_cases = FALSE` switches off the warning.
+
+\
+`specs`` ``<-`` `[`setup`](https://masurp.github.io/specr/reference/setup.md)`(``data ``=`` ``example_na``,`\
+`               x ``=`` ``"x1"``,`\
+`               y ``=`` ``"y1"``,`\
+`               model ``=`` ``"lm"``,`\
+`               controls ``=`` `[`c`](https://rdrr.io/r/base/c.html)`(``"c1"``, ``"c2"``)``,`\
+`               complete_cases ``=`` ``TRUE``)`
+
+    ## complete_cases = TRUE: 300 of 1000 rows with missing values are removed for all specifications.
+
+\
+`# All specifications are now based on the same 700 observations`\
+[`specr`](https://masurp.github.io/specr/reference/specr.md)`(``specs``)``$``data`` `[`%>%`](https://magrittr.tidyverse.org/reference/pipe.html)\
+`  `[`select`](https://dplyr.tidyverse.org/reference/select.html)`(``controls``, ``estimate``, ``fit_nobs``)`
+
+    ## # A tibble: 4 × 3
+    ##   controls      estimate fit_nobs
+    ##   <chr>            <dbl>    <int>
+    ## 1 no covariates    0.577      700
+    ## 2 c1               0.573      700
+    ## 3 c2               0.568      700
+    ## 4 c1 + c2          0.564      700
+
+The following should be kept in mind:
+
+- A row is removed if any variable that is used in any of the formulas
+  is missing (independent, dependent, and control variables, as well as
+  variables in `add_to_formula`). A single control variable with many
+  missing values can thus reduce the sample of the entire analysis.
+- Missing values in subset variables do not remove a row. It is still
+  used in the specifications without this subset.
+- Variables that are only used within custom model functions (e.g.,
+  weights) cannot be detected.
+- [`infer_curve()`](https://masurp.github.io/specr/reference/infer_curve.md)
+  has to be based on the same data. Pass the setup instead of the
+  original data set: `infer_curve(results, specs)`.
+
+Note that estimates can be biased in both cases (with and without
+`complete_cases = TRUE`) if values are not missing completely at random.
+
+## Extracting other estimates
+
+By default,
+[`specr()`](https://masurp.github.io/specr/reference/specr.md) extracts
+the estimate of the independent variable. The argument `term` allows to
+extract any other estimate instead. `{x}` and `{y}` are placeholders for
+the variables of each specification, which can also be used in
+`add_to_formula`. Here, we extract the interaction of each independent
+variable with `c1`:
+
+\
+`specs`` ``<-`` `[`setup`](https://masurp.github.io/specr/reference/setup.md)`(``data ``=`` ``example_data``,`\
+`               x ``=`` `[`c`](https://rdrr.io/r/base/c.html)`(``"x1"``, ``"x2"``)``,`\
+`               y ``=`` ``"y1"``,`\
+`               model ``=`` ``"lm"``,`\
+`               controls ``=`` ``"c2"``,`\
+`               add_to_formula ``=`` ``"c1 + {x}:c1"``,`\
+`               term ``=`` ``"{x}:c1"``)`\
+\
+`# Check the terms`\
+`specs``$``specs`` `[`%>%`](https://magrittr.tidyverse.org/reference/pipe.html)\
+`  `[`select`](https://dplyr.tidyverse.org/reference/select.html)`(``x``, ``controls``, ``term``, ``formula``)`
+
+    ## # A tibble: 4 × 4
+    ##   x     controls      term  formula                  
+    ##   <chr> <chr>         <chr> <glue>                   
+    ## 1 x1    no covariates x1:c1 y1 ~ x1 + 1 + c1 + x1:c1 
+    ## 2 x1    c2            x1:c1 y1 ~ x1 + c2 + c1 + x1:c1
+    ## 3 x2    no covariates x2:c1 y1 ~ x2 + 1 + c1 + x2:c1 
+    ## 4 x2    c2            x2:c1 y1 ~ x2 + c2 + c1 + x2:c1
+
+If several terms are given, each is treated as a specification of its
+own. This way, all contrasts of a factor can be included:
+
+\
+`specs`` ``<-`` `[`setup`](https://masurp.github.io/specr/reference/setup.md)`(``data ``=`` ``example_data``,`\
+`               x ``=`` ``"group1"``,`\
+`               y ``=`` `[`c`](https://rdrr.io/r/base/c.html)`(``"y1"``, ``"y2"``)``,`\
+`               model ``=`` ``"lm"``,`\
+`               controls ``=`` ``"c1"``,`\
+`               term ``=`` `[`c`](https://rdrr.io/r/base/c.html)`(``"group1old"``, ``"group1young"``)``)`\
+\
+`results`` ``<-`` `[`specr`](https://masurp.github.io/specr/reference/specr.md)`(``specs``)`\
+[`plot`](https://rdrr.io/r/graphics/plot.default.html)`(``results``)`
+
+![](different-specifications_files/figure-html/unnamed-chunk-16-1.png)
+
 ## Other types of models
 
 The argument `model` in
@@ -778,7 +904,8 @@ As [`specr()`](https://masurp.github.io/specr/reference/specr.md)
 extracts the estimate whose term equals the independent variable, the
 extraction function (`fun1`) has to return a term that is named like
 `x`. The independent variables should hence be numeric (factors result
-in terms such as “xB”; recode them as dummy variables instead).
+in terms such as “xB”; see [above](#extracting-other-estimates) for how
+to extract these).
 
 ### Weighted regression
 
@@ -809,7 +936,7 @@ variable and compare unweighted and weighted models:
 `results`` ``<-`` `[`specr`](https://masurp.github.io/specr/reference/specr.md)`(``specs``)`\
 [`plot`](https://rdrr.io/r/graphics/plot.default.html)`(``results``, choices ``=`` `[`c`](https://rdrr.io/r/base/c.html)`(``"x"``, ``"model"``, ``"controls"``)``)`
 
-![](different-specifications_files/figure-html/unnamed-chunk-13-1.png)
+![](different-specifications_files/figure-html/unnamed-chunk-17-1.png)
 
 For complex survey designs, wrappers around e.g. `survey::svyglm()` can
 be used in the same way.
@@ -844,13 +971,20 @@ the significant specifications correctly.
 `               y ``=`` ``"Surv(time, status)"``,`\
 `               model ``=`` `[`list`](https://rdrr.io/r/base/list.html)`(``cox ``=`` ``cox_model``)``,`\
 `               controls ``=`` `[`c`](https://rdrr.io/r/base/c.html)`(``"sex"``, ``"obstruct"``, ``"perfor"``)``,`\
-`               fun1 ``=`` ``function``(``x``)`` ``broom``::`[`tidy`](https://generics.r-lib.org/reference/tidy.html)`(``x``, exponentiate ``=`` ``TRUE``, conf.int ``=`` ``TRUE``)``)`\
+`               fun1 ``=`` ``function``(``x``)`` ``broom``::`[`tidy`](https://generics.r-lib.org/reference/tidy.html)`(``x``, exponentiate ``=`` ``TRUE``, conf.int ``=`` ``TRUE``)``)`
+
+    ## Warning: Because of missing values, the specifications are not based on the
+    ## same observations (911 to 929 of 929 rows, before subsetting), so estimates may
+    ## differ due to the sample. Use `complete_cases = TRUE` to use the same
+    ## observations in all specifications, or `complete_cases = FALSE` to keep them as
+    ## they are without this warning.
+
 \
 `# Run analysis and plot results (hazard ratios)`\
 `results`` ``<-`` `[`specr`](https://masurp.github.io/specr/reference/specr.md)`(``specs``)`\
 [`plot`](https://rdrr.io/r/graphics/plot.default.html)`(``results``, null ``=`` ``1``, choices ``=`` `[`c`](https://rdrr.io/r/base/c.html)`(``"x"``, ``"controls"``)``)`
 
-![](different-specifications_files/figure-html/unnamed-chunk-14-1.png)
+![](different-specifications_files/figure-html/unnamed-chunk-18-1.png)
 
 ### Fixed effects models
 
@@ -882,7 +1016,7 @@ and also set the type of standard errors:
 `results`` ``<-`` `[`specr`](https://masurp.github.io/specr/reference/specr.md)`(``specs``)`\
 [`plot`](https://rdrr.io/r/graphics/plot.default.html)`(``results``, choices ``=`` `[`c`](https://rdrr.io/r/base/c.html)`(``"x"``, ``"y"``, ``"model"``, ``"controls"``)``)`
 
-![](different-specifications_files/figure-html/unnamed-chunk-15-1.png)
+![](different-specifications_files/figure-html/unnamed-chunk-19-1.png)
 
 ### Multilevel models with p-values
 
@@ -908,6 +1042,59 @@ For more details on multilevel models, see
 \
 `results`` ``<-`` `[`specr`](https://masurp.github.io/specr/reference/specr.md)`(``specs``)`\
 [`plot`](https://rdrr.io/r/graphics/plot.default.html)`(``results``)`
+
+## Specifications that fail
+
+In a large multiverse, some models may stop with an error, e.g., because
+a subset is too small.
+[`specr()`](https://masurp.github.io/specr/reference/specr.md) drops
+such specifications with a warning and keeps all others. In this
+example, only two persons belong to the subset “tiny”, which is not
+enough to estimate the models (here, we use a model function that
+requires at least 30 observations):
+
+\
+`example_tiny`` ``<-`` ``example_data`` `[`%>%`](https://magrittr.tidyverse.org/reference/pipe.html)\
+`  `[`mutate`](https://dplyr.tidyverse.org/reference/mutate.html)`(``size ``=`` `[`c`](https://rdrr.io/r/base/c.html)`(``"tiny"``, ``"tiny"``, `[`rep`](https://rdrr.io/r/base/rep.html)`(``"large"``, `[`n`](https://dplyr.tidyverse.org/reference/context.html)`(``)`` ``-`` ``2``)``)``)`\
+\
+`lm_min_30`` ``<-`` ``function``(``formula``, ``data``)`` ``{`\
+`  ``if`` ``(`[`nrow`](https://rdrr.io/r/base/nrow.html)`(``data``)`` ``<`` ``30``)`` `[`stop`](https://rdrr.io/r/base/stop.html)`(``"only "``, `[`nrow`](https://rdrr.io/r/base/nrow.html)`(``data``)``, ``" observations"``)`\
+`  `[`lm`](https://rdrr.io/r/stats/lm.html)`(``formula``, data ``=`` ``data``)`\
+`}`\
+\
+`specs`` ``<-`` `[`setup`](https://masurp.github.io/specr/reference/setup.md)`(``data ``=`` ``example_tiny``,`\
+`               x ``=`` ``"x1"``,`\
+`               y ``=`` ``"y1"``,`\
+`               model ``=`` `[`list`](https://rdrr.io/r/base/list.html)`(``lm ``=`` ``lm_min_30``)``,`\
+`               controls ``=`` ``"c1"``,`\
+`               subsets ``=`` `[`list`](https://rdrr.io/r/base/list.html)`(``size ``=`` `[`c`](https://rdrr.io/r/base/c.html)`(``"tiny"``, ``"large"``)``)``)`\
+\
+`results`` ``<-`` `[`specr`](https://masurp.github.io/specr/reference/specr.md)`(``specs``)`
+
+    ## Warning: 2 of 6 specification(s) could not be fitted and were dropped. First
+    ## error: only 2 observations (lm: y1 ~ x1 + 1). See `$failed` of the results for
+    ## all errors.
+
+The dropped specifications are listed with their error messages:
+
+\
+`results``$``failed`` `[`%>%`](https://magrittr.tidyverse.org/reference/pipe.html)\
+`  `[`select`](https://dplyr.tidyverse.org/reference/select.html)`(``x``, ``y``, ``controls``, ``subsets``, ``error``)`
+
+    ## # A tibble: 2 × 5
+    ##   x     y     controls      subsets error              
+    ##   <chr> <chr> <chr>         <chr>   <chr>              
+    ## 1 x1    y1    no covariates tiny    only 2 observations
+    ## 2 x1    y1    c1            tiny    only 2 observations
+
+This also includes specifications whose model did not return the
+requested estimate.
+[`specr()`](https://masurp.github.io/specr/reference/specr.md) only
+stops if all models fail. Models that only give a warning (e.g.,
+[`lme4::lmer()`](https://rdrr.io/pkg/lme4/man/lmer.html) if it does not
+converge) are kept, so warnings should be checked. The number of dropped
+specifications should be reported (see
+[`vignette("reporting")`](https://masurp.github.io/specr/articles/reporting.md)).
 
 There are of course many more types of analytical decisions. For some
 more examples, see some of the other vignettes. If you have a specific

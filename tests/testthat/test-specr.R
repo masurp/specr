@@ -58,9 +58,7 @@ test_that("Subsets are fitted on the right rows, sequentially and in parallel", 
                nrow(example_data))
 
   skip_on_cran()
-  skip_on_os("windows")
-  skip_if_not(future::supportsMulticore())
-  old_plan <- future::plan(future::multicore, workers = 2)
+  old_plan <- future::plan(future::multisession, workers = 2)
   on.exit(future::plan(old_plan), add = TRUE)
   parallel <- specr(specs_sub)
   expect_equal(parallel$data$estimate, sequential$data$estimate)

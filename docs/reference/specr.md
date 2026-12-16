@@ -33,10 +33,8 @@ specr(x, data = NULL, ...)
   Further arguments that can be passed to `future_pmap`. This only
   becomes important if parallelization is used (they are ignored if the
   specifications are fitted sequentially). For example, `furrr_options`
-  can be passed to the argument `.options`. When a plan for
-  parallelization is set, one can also set `.progress = TRUE` to print a
-  progress bar during the fitting process. See details for more
-  information on parallelization.
+  can be passed to the argument `.options`. See details for more
+  information on parallelization and progress bars.
 
 ## Value
 
@@ -50,7 +48,8 @@ the function
 Several other aspects and information are included in the resulting
 class (e.g., number of specifications, time elapsed, subsets included in
 the analyses). Use `methods(class = "specr.object")` for an overview on
-available methods.
+available methods. Specifications that could not be fitted are listed
+with their error messages in the element `failed` (see details).
 
 ## Details
 
@@ -103,6 +102,25 @@ see
 [`vignette("parallelization")`](https://masurp.github.io/specr/articles/parallelization.md)
 and the [reference
 page](https://future.futureverse.org/reference/plan.html) for `plan()`.
+
+**Progress bars**
+
+Progress is reported via the package `progressr` (if it is installed),
+both for sequential and parallel fitting. Wrap the call to see a
+progress bar, `progressr::with_progress(results <- specr(specs))`, or
+switch progress bars on for the entire session with
+`progressr::handlers(global = TRUE)`.
+
+**Specifications that fail**
+
+If a model cannot be fitted in some specifications (e.g., because a
+subset is too small or a model function throws an error), these
+specifications are dropped with a warning and all others are kept. The
+element `failed` of the resulting object (or the attribute `"failed"`,
+if `x` is a tibble) lists the dropped specifications with the respective
+`error`. This includes specifications whose model did not return the
+requested term. If all models fail, `specr()` stops with the first
+error.
 
 **Disclaimer**
 
@@ -160,7 +178,7 @@ summary(results)
 #> 
 #>   Class:                          specr.object -- version: 1.1.0.9000 
 #>   Cores used:                     1 
-#>   Duration of fitting process:    0.116 sec elapsed 
+#>   Duration of fitting process:    0.122 sec elapsed 
 #>   Number of specifications:       64 
 #> 
 #> Descriptive summary of the specification curve:

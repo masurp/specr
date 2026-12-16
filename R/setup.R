@@ -36,7 +36,9 @@
 #' @param controls A vector of the control variables that should be included.
 #'    Defaults to NULL.
 #' @param add_to_formula A string specifying aspects that should always be
-#'    included in the formula (e.g. a constant covariate, random effect structures...)
+#'    included in the formula (e.g. a constant covariate, random effect structures...).
+#'    The placeholders `{x}` and `{y}` are replaced by the independent and dependent
+#'    variable of each specification (e.g., `"{x}:c1"` to add an interaction).
 #' @param fun1 A function that extracts the parameters of interest from the
 #'    fitted models. Defaults to [tidy][broom::broom-package], which works
 #'    with a large range of different models.
@@ -51,6 +53,21 @@
 #'    individually, each combination between each variable, all variables). If
 #'    TRUE, only no covariates, each individually, and all covariates are included
 #'    as specifications (akin to the default in specr version 0.2.1).
+#' @param term A character vector naming the estimate(s) that should be extracted
+#'    from the models. By default (`NULL`), this is the estimate whose term equals `x`.
+#'    Use it to extract other parameters, such as an interaction (`"{x}:c1"`) or the
+#'    contrasts of a factor (`c("groupB", "groupC")`). The placeholders `{x}` and `{y}`
+#'    are replaced by the variables of each specification. The names have to
+#'    match the column `term` returned by `fun1`. If several terms are given, each of
+#'    them is treated as a specification of its own.
+#' @param complete_cases How should missing values be handled? Most models drop rows
+#'    with missing values in the variables they include, so that specifications
+#'    may be based on different observations. By default (`NULL`), `setup()` warns if this is
+#'    the case. If `TRUE`, all rows with a missing value in any variable that
+#'    is used in any of the formulas are removed, so that all specifications are based on
+#'    the same observations (apart from subsetting). If `FALSE`, each specification
+#'    uses all rows available to it, without a warning. Subset variables and variables
+#'    that are only used within custom model functions (e.g., weights) are not considered.
 #'
 #' @return An object of class \code{specr.setup} which includes all possible
 #'    specifications based on combinations of the analytic choices. The
@@ -83,9 +100,10 @@
 #'    Afterwards you pass the resulting object of a class \code{specr.setup} to the
 #'    function \code{specr()} to run the specification curve analysis.
 #'
-#'    As \code{specr()} extracts the estimate whose term equals \code{x}, the
+#'    By default, \code{specr()} extracts the estimate whose term equals \code{x}, so the
 #'    independent variables should be numeric. For factor or character variables,
-#'    models return terms such as "xB", so recode them as (dummy) variables instead.
+#'    models return terms such as "xB", so either recode them as (dummy) variables or
+#'    name the contrasts that should be extracted with the argument \code{term}.
 #'
 #'    Note, the resulting class of \code{specr.setup} allows to use generic functions.
 #'    Use \code{methods(class = "specr.setup")} for an overview on available methods and
@@ -174,6 +192,28 @@
 #'
 #' # Check specifications
 #' summary(specs)
+#'
+#'
+#' ## Example 5 ----
+#' # Extracting other estimates than that of x: an interaction...
+#' specs <- setup(data = example_data,
+#'    x = c("x1", "x2"),
+#'    y = "y1",
+#'    model = "lm",
+#'    controls = "c2",
+#'    add_to_formula = "c1 + {x}:c1",
+#'    term = "{x}:c1")
+#'
+#' # ... or the contrasts of a factor
+#' specs <- setup(data = example_data,
+#'    x = "group1",
+#'    y = c("y1", "y2"),
+#'    model = "lm",
+#'    controls = "c1",
+#'    term = c("group1old", "group1young"))
+#'
+#' # Check specifications
+#' summary(specs)
 setup <- function(data,
                   x,
                   y,
@@ -183,7 +223,9 @@ setup <- function(data,
                   add_to_formula = NULL,
                   fun1 = function(x) broom::tidy(x, conf.int = TRUE),
                   fun2 = function(x) broom::glance(x),
-                  simplify = FALSE) {
+                  simplify = FALSE,
+                  term = NULL,
+                  complete_cases = NULL) {
 
   . <- group_var <- NULL
 
@@ -218,15 +260,24 @@ setup <- function(data,
     stop("`model` must be a character vector with the name(s) of the model function(s), e.g. \"lm\", or a named list of functions, e.g. `list(ols = lm)`.")
   }
 
+  if (!is.null(term) && (!is.character(term) || length(term) == 0 || anyNA(term) || any(duplicated(term)))) {
+    stop("`term` must be a character vector with the (unique) names of the terms to extract, e.g. \"{x}:c1\".")
+  }
+
+  if (!is.null(complete_cases) && !isTRUE(complete_cases) && !isFALSE(complete_cases)) {
+    stop("`complete_cases` must be TRUE, FALSE, or NULL.")
+  }
+
   # Independent variables must be numeric, as only the estimate whose term
   # equals x is extracted (factors would result in terms such as "xB")
   x_in_data <- x[x %in% names(data)]
   non_numeric <- x_in_data[!purrr::map_lgl(x_in_data, function(v) is.numeric(data[[v]]))]
-  if (length(non_numeric) > 0) {
+  if (is.null(term) && length(non_numeric) > 0) {
     warning("The independent variable(s) ", paste(non_numeric, collapse = ", "), " are not numeric. ",
             "specr() extracts the estimate whose term equals `x`, but for factor, character, or logical ",
             "variables, models return terms such as '", non_numeric[1], "B' instead, so that no estimates ",
-            "would be extracted. Please recode such variables as numeric (e.g., dummy) variables.",
+            "would be extracted. Please recode such variables as numeric (e.g., dummy) variables, ",
+            "or choose the estimate(s) with `term`.",
             call. = FALSE)
   }
 
@@ -244,7 +295,7 @@ setup <- function(data,
       stop("Each element of `subsets` must be named after a grouping variable in the data, and names must be unique (e.g., `list(group2 = c(\"female\", \"male\"))`).")
     }
 
-    reserved <- c("x", "y", "model", "controls", "subsets", "formula", "model_function")
+    reserved <- c("x", "y", "model", "controls", "subsets", "formula", "model_function", "term")
     if (any(names(subsets) %in% reserved)) {
       stop("Subset variables cannot be named ", paste0("'", reserved, "'", collapse = ", "), ".")
     }
@@ -322,7 +373,33 @@ setup <- function(data,
   } else {
 
     grid <- grid %>%
-      mutate(formula = str_glue("{y} ~ {x} + {controls} + {add_to_formula}"))
+      mutate(formula = str_glue("{y} ~ {x} + {controls} + {fill_placeholders(add_to_formula, x, y)}"))
+  }
+
+  # Missing values: by default, warn if they differ between specifications
+  n_removed <- 0
+  lost <- missing_by_spec(grid$formula, data)
+
+  if (isTRUE(complete_cases) && any(lost)) {
+
+    incomplete <- rowSums(lost) > 0
+    if (all(incomplete)) {
+      stop("`complete_cases = TRUE` would remove all rows, as each has a missing value in at least one variable.")
+    }
+    n_removed <- sum(incomplete)
+    message("complete_cases = TRUE: ", n_removed, " of ", nrow(data),
+            " rows with missing values are removed for all specifications.")
+    data <- data[!incomplete, , drop = FALSE]
+
+  } else if (is.null(complete_cases) && !is.null(lost) &&
+             any(rowSums(lost) %in% seq_len(NCOL(lost) - 1))) {
+
+    n_complete <- range(colSums(!lost))
+    warning("Because of missing values, the specifications are not based on the same observations (",
+            if (n_complete[1] == n_complete[2]) n_complete[1] else paste(n_complete, collapse = " to "),
+            " of ", nrow(data), " rows, before subsetting), so estimates may differ due to the sample. ",
+            "Use `complete_cases = TRUE` to use the same observations in all specifications, ",
+            "or `complete_cases = FALSE` to keep them as they are without this warning.", call. = FALSE)
   }
 
   # Transform model string into actual function that also extracts parameters
@@ -364,6 +441,14 @@ setup <- function(data,
 
   }
 
+  # Add the term(s) that should be extracted, one specification per term
+  if (!is.null(term)) {
+
+    grid <- grid[rep(seq_len(nrow(grid)), each = length(term)), ]
+    grid$term <- fill_placeholders(rep(term, length.out = nrow(grid)), grid$x, grid$y)
+    grid <- dplyr::relocate(grid, "term", .before = "formula")
+  }
+
     # Create list of relevant objects
     res <- list(specs = grid,
                 n_specs = nrow(grid),
@@ -375,6 +460,8 @@ setup <- function(data,
                 fun1 = fun1,
                 fun2 = fun2,
                 add_to_formula = add_to_formula,
+                term = term,
+                n_removed = n_removed,
                 data = data)
 
     # Set class

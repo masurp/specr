@@ -1,0 +1,187 @@
+---
+title: "Reporting a specification curve analysis"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Reporting a specification curve analysis}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(
+  collapse = TRUE,
+  comment = "#>",
+  out.width = "100%",
+  fig.retina = 2
+)
+options(width = 85)
+```
+
+A specification curve analysis summarizes many models at once. Readers can only evaluate it if they know which analytical choices were considered, how many specifications resulted from them, and what happened to specifications that could not be estimated. `specr` includes two functions that help to report this information: `report_choices()` creates a table of all analytical choices, and `report_curve()` writes a first draft of the methods and results paragraphs. This vignette follows an analysis from the preregistration to the paper.
+
+```{r, message = F, warning = F}
+library(specr)
+```
+
+
+# Before the analysis: Preregistration
+
+The specifications can be defined before any model is fitted. `setup()` only requires a data set that contains the variables, so a pilot or simulated data set works as well.
+
+```{r}
+specs <- setup(data = example_data,
+               x = c("x1", "x2"),
+               y = c("y1", "y2"),
+               model = "lm",
+               controls = c("c1", "c2"),
+               subsets = list(group2 = c("female", "male")))
+```
+
+If it is given a setup, `report_curve()` writes a methods paragraph in future tense:
+
+```{r}
+report_curve(specs)
+```
+
+With the argument `labels`, the names of the variables can be replaced by descriptions that readers understand. The same labels can be used in `report_choices()` and `explore_curve()`.
+
+```{r}
+labels <- c(x1 = "social media use", x2 = "messenger use",
+            y1 = "life satisfaction", y2 = "positive affect",
+            c1 = "age", c2 = "income")
+
+report_curve(specs, labels = labels)
+```
+
+`report_choices()` lists every option and the number of specifications that include it. Such a table is a good place to add a justification for each choice:
+
+```{r}
+choices <- report_choices(specs, labels = labels)
+choices$justification <- ""     # to be filled in
+knitr::kable(choices)
+```
+
+
+# After the analysis: Methods and results
+
+We run the analysis and, if it is part of the plan, the joint tests (see `vignette("inferences")` for when these are appropriate). At least 1,000 bootstrap samples should be used for results that are reported.
+
+```{r}
+results <- specr(specs)
+
+set.seed(42)
+inference <- infer_curve(results, specs, n_samples = 1000)
+```
+
+The report now includes a methods paragraph in past tense and a results paragraph:
+
+```{r}
+report_curve(results, inference, labels = labels)
+```
+
+The joint tests are only reported if the result of `infer_curve()` is provided. `report_curve()` checks whether it belongs to the same specifications. If the direction of the effect was predicted in advance, use `direction = "greater"` or `direction = "less"`.
+
+`report_choices()` additionally summarizes the estimates for each option, including the number of significant positive and negative estimates:
+
+```{r}
+knitr::kable(report_choices(results, labels = labels), digits = 2)
+```
+
+The figure of the specification curve complements both (see `vignette("custom-plot")` for how to adapt it):
+
+```{r, fig.height=8, fig.width=8, message=F, warning = F}
+plot(results)
+```
+
+
+# Using the text in a manuscript
+
+The report is a character vector with the elements `methods` and `results`. In Quarto or R Markdown, both can be included in the text with inline code, so that they are updated whenever the analysis changes:
+
+````{verbatim}
+```{r}
+report <- report_curve(results, inference, labels = labels)
+```
+
+`r report[["methods"]]`
+
+`r report[["results"]]`
+````
+
+For other word processors, the text can be saved to a file:
+
+```{r, eval = FALSE}
+report <- report_curve(results, inference, labels = labels)
+writeLines(paste(report, collapse = "\n\n"), "report.txt")
+```
+
+Please treat the text as a draft. The function can describe which specifications were included, but not why. 
+
+
+# Missing values, failed models, and effect sizes
+
+Some decisions and problems that readers should know about are mentioned automatically. In this example, 100 values of a control variable are missing. We only use complete cases, and one type of model fails for some of the specifications:
+
+```{r, warning = TRUE}
+d <- example_data
+d$c1[1:100] <- NA
+
+# A model that cannot be fitted with c2 (for illustration)
+fragile <- function(formula, data) {
+  if (grepl("c2", formula)) stop("did not converge")
+  lm(formula, data = data)
+}
+
+specs_2 <- setup(data = d,
+                 x = "x1",
+                 y = c("y1", "y2"),
+                 model = list(ols = lm, fragile = fragile),
+                 controls = c("c1", "c2"),
+                 complete_cases = TRUE)
+
+results_2 <- specr(specs_2)
+```
+
+The report contains the number of excluded observations and failed specifications. If the estimates were standardized (see `vignette("standardization")`), the type of effect size is named as well:
+
+```{r}
+report_curve(standardize_curve(results_2, specs_2))
+```
+
+Which specifications failed, and why, is listed in the results:
+
+```{r}
+results_2$failed[c("y", "model", "controls", "error")]
+```
+
+If models fail systematically, as here, the remaining curve is not a neutral selection of all specifications. This should be discussed in the paper.
+
+
+# Checklist
+
+A report of a specification curve analysis should answer the following questions.
+
+**Covered by `report_curve()` and `report_choices()`:**
+
+- Which analytical choices were considered, and which options did each of them have?
+- How many specifications were estimated?
+- Did models fail, and how many observations were excluded with `complete_cases = TRUE`?
+- What are the median and the range of the estimates?
+- How many estimates were significant, and in which direction?
+
+**To be added by hand:**
+
+- Why are the options of each choice defensible alternatives?
+- Which choices were held constant, and why?
+- Was the set of specifications defined before the results were known (e.g., preregistered)?
+- If possible combinations were left out or models failed: why?
+- In which unit are the estimates, and how large are they in substantive terms?
+- Which choices are responsible for the differences between the estimates? (`plot(results, type = "variance")` and `report_choices()` help to describe this.)
+- If joint tests are reported: are the specifications really equivalent alternatives (Del Giudice & Gangestad, 2021)?
+
+
+# References
+
+- Del Giudice, M., & Gangestad, S. W. (2021). A traveler's guide to the multiverse: Promises, pitfalls, and a framework for the evaluation of analytic decisions. *Advances in Methods and Practices in Psychological Science, 4*(1). https://doi.org/10.1177/2515245920954925
+
+- Simonsohn, U., Simmons, J.P. & Nelson, L.D. (2020). Specification curve analysis. *Nature Human Behaviour, 4*, 1208-1214. https://doi.org/10.1038/s41562-020-0912-z

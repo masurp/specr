@@ -55,7 +55,10 @@ infer_curve(x, data, n_samples = 500, fast = TRUE, ...)
   Further arguments passed to
   [`furrr::future_map()`](https://furrr.futureverse.org/reference/future_map.html),
   e.g. `.progress = TRUE`. The argument `.options` cannot be set,
-  because the resampling always uses `furrr_options(seed = TRUE)`.
+  because the resampling always uses `furrr_options(seed = TRUE)`. For
+  progress bars that also work sequentially, use
+  [`progressr::with_progress()`](https://progressr.futureverse.org/reference/with_progress.html)
+  (see [`specr()`](https://masurp.github.io/specr/reference/specr.md)).
 
 ## Value
 
@@ -92,8 +95,13 @@ resampling, `infer_curve()` refits every specification on the full data
 with \\y^\*\_k\\ and stops if the estimate is not zero, which catches
 models and extraction functions for which this does not hold (e.g.,
 logistic regression). Structural equation models (`lavaan`) are not
-supported. Note that rows are resampled independently, which ignores
-clustering (e.g., in multilevel data).
+supported. If another estimate than that of `x` was extracted (see
+`term` in
+[`setup()`](https://masurp.github.io/specr/reference/setup.md)), e.g. an
+interaction or a contrast of a factor, the null is imposed on this
+estimate, which is only possible for models fitted with `lm` (and
+`fast = TRUE`). Note that rows are resampled independently, which
+ignores clustering (e.g., in multilevel data).
 
 **Interpretation**
 

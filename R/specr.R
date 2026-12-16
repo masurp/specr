@@ -16,9 +16,7 @@
 #' @param ... Further arguments that can be passed to \code{future_pmap}. This only becomes
 #'    important if parallelization is used (they are ignored if the specifications are
 #'    fitted sequentially). For example, `furrr_options` can be passed to the argument `.options`.
-#'    When a plan for parallelization is set, one can also set `.progress = TRUE`
-#'    to print a progress bar during the fitting process. See details for more information
-#'    on parallelization.
+#'    See details for more information on parallelization and progress bars.
 #'
 #' @return An object of class \code{specr.object}, which includes a data frame
 #'   with all specifications their respective results along with many other useful
@@ -27,7 +25,8 @@
 #'   \code{broom::glance()}. Several other aspects and information are included in
 #'   the resulting class (e.g., number of specifications, time elapsed, subsets
 #'   included in the analyses). Use \code{methods(class = "specr.object")} for
-#'   an overview on available methods.
+#'   an overview on available methods. Specifications that could not be fitted are
+#'   listed with their error messages in the element `failed` (see details).
 #'
 #' @details Empirical results are often contingent on analytical decisions that
 #'    are equally defensible, often arbitrary, and motivated by different reasons.
@@ -71,6 +70,22 @@
 #'    [reference page](https://future.futureverse.org/reference/plan.html)
 #'    for `plan()`.
 #'
+#'    \bold{Progress bars}
+#'
+#'    Progress is reported via the package `progressr` (if it is installed), both
+#'    for sequential and parallel fitting. Wrap the call to see a progress bar,
+#'    `progressr::with_progress(results <- specr(specs))`, or switch progress bars on
+#'    for the entire session with `progressr::handlers(global = TRUE)`.
+#'
+#'    \bold{Specifications that fail}
+#'
+#'    If a model cannot be fitted in some specifications (e.g., because a subset is
+#'    too small or a model function throws an error), these specifications are dropped
+#'    with a warning and all others are kept. The element `failed` of the resulting
+#'    object (or the attribute `"failed"`, if `x` is a tibble) lists the dropped
+#'    specifications with the respective `error`. This includes specifications whose
+#'    model did not return the requested term. If all models fail, `specr()` stops with
+#'    the first error.
 #'
 #'    \bold{Disclaimer}
 #'
@@ -134,7 +149,7 @@ specr <- function(x,
   # Start timing
   start <- Sys.time()
 
-  . <- out <- term <- y <- NULL
+  . <- out <- term <- .term <- y <- NULL
 
   if(!inherits(x, c("specr.setup", "data.frame"))) {
     stop("You need to provide an object of class 'specr.setup' (or a tibble or data frame of the specification setup).\n  Use 'setup()' to create such a specification setup.")
@@ -167,6 +182,14 @@ specr <- function(x,
   # Number the specifications to detect those that return no parameter for x
   specs$.spec_id <- seq_len(nrow(specs))
 
+  # The requested term (see `term` in setup(); by default the term that equals x).
+  # Stored under another name, because the results have a column `term`, too
+  specs$.term <- if ("term" %in% names(specs)) specs$term else NA_character_
+  specs$term <- NULL
+
+  # Reports progress, if progressr is installed and progress bars are switched on
+  progress <- make_progress(nrow(specs))
+
   # Fit one specification (a row of the specification grid). The helper is bound
   # locally so that parallel workers receive it together with this function
   subset_mask <- spec_subset_mask
@@ -179,47 +202,91 @@ specr <- function(x,
     # Create relevant subset
     s <- subset_mask(l, data, sub_cols)
 
-    do.call(
-      what = l$model_function,
-      args = list(
-        formula = l$formula,
-        data = data[s,])
-    )
+    # A model that fails should not stop all others: keep its error message instead
+    res <- tryCatch(
+      do.call(
+        what = l$model_function,
+        args = list(
+          formula = l$formula,
+          data = data[s,])
+      ),
+      error = function(e) conditionMessage(e))
+
+    if (!is.null(progress)) progress()
+
+    res
   }
 
   # Differentiate between 1 and >1 workers
   if(methods::is(plan(), "sequential")) {
 
     res <- specs %>%
-      dplyr::mutate(out = pmap(., fit_spec)) %>%
-      tidyr::unnest(out)
+      dplyr::mutate(out = pmap(., fit_spec))
 
   } else {
 
     res <- specs %>%
-      dplyr::mutate(out = future_pmap(., fit_spec, ...)) %>%
-      tidyr::unnest(out)
+      dplyr::mutate(out = future_pmap(., fit_spec, ...))
 
   }
+
+  # Specifications that failed returned their error message
+  is_failed <- vapply(res$out, is.character, logical(1))
+  error <- rep(NA_character_, nrow(specs))
+  error[is_failed] <- vapply(res$out[is_failed], paste, character(1), collapse = " ")
+
+  if (any(is_failed)) {
+    first <- which(is_failed)[1]
+    first_error <- paste0(error[first], " (", specs$model[first], ": ", specs$formula[first], ")")
+    if (all(is_failed)) {
+      stop("None of the specifications could be fitted. First error: ", first_error, call. = FALSE)
+    }
+    warning(sum(is_failed), " of ", nrow(specs), " specification(s) could not be fitted and were dropped. ",
+            "First error: ", first_error, ". See ",
+            if (inherits(x, "specr.setup")) "`$failed`" else "`attr(, \"failed\")`",
+            " of the results for all errors.", call. = FALSE)
+  }
+
+  res <- res[!is_failed, ] %>%
+    tidyr::unnest(out)
+  all_terms <- res[c(".spec_id", "term")]
 
   # Select relevant term
   if("op" %in% names(res)) {
     res <- res %>%
-      dplyr::filter(term == paste(y, "~", x))
+      dplyr::filter(term == dplyr::coalesce(.term, paste(y, "~", x)))
   } else {
     res <- res %>%
-      dplyr::filter(term == x)
+      dplyr::filter(term == dplyr::coalesce(.term, as.character(x)))
   }
 
-  # Warn about specifications that did not return a parameter for x
-  n_dropped <- nrow(specs) - length(unique(res$.spec_id))
-  if (n_dropped > 0) {
-    warning(n_dropped, " of ", nrow(specs), " specification(s) returned no estimate for the independent variable ",
-            "(no term equal to `x`) and were dropped. This happens, for example, if `x` is a factor or ",
-            "character variable (with terms such as 'xB'). Please recode such variables as numeric ",
-            "(e.g., dummy) variables.", call. = FALSE)
+  # Warn about specifications that did not return the requested parameter
+  no_term <- !is_failed & !specs$.spec_id %in% res$.spec_id
+  if (any(no_term)) {
+    available <- unique(all_terms$term[all_terms$.spec_id %in% which(no_term)])
+    available <- paste0(paste0("'", utils::head(available, 8), "'", collapse = ", "),
+                        if (length(available) > 8) ", ...")
+    if (any(is.na(specs$.term[no_term]))) {
+      warning(sum(no_term), " of ", nrow(specs), " specification(s) returned no estimate for the independent variable ",
+              "(no term equal to `x`) and were dropped. This happens, for example, if `x` is a factor or ",
+              "character variable (with terms such as 'xB'). Please recode such variables as numeric ",
+              "(e.g., dummy) variables, or choose the estimate with `term` in setup(). ",
+              "Terms in these models: ", available, ".", call. = FALSE)
+    } else {
+      warning(sum(no_term), " of ", nrow(specs), " specification(s) returned no estimate for the requested `term` ",
+              "(e.g., '", specs$.term[no_term][1], "') and were dropped. ",
+              "Terms in these models: ", available, ".", call. = FALSE)
+    }
+    error[no_term] <- "The model returned no estimate for the requested term."
   }
   res$.spec_id <- NULL
+  res$.term <- NULL
+
+  # List of all dropped specifications
+  failed <- specs
+  if (any(!is.na(specs$.term))) failed$term <- specs$.term
+  failed$error <- error
+  failed <- as_tibble(failed[!is.na(error), setdiff(names(failed), c(".spec_id", ".term", "model_function"))])
 
   # Compute time
   time <- difftime(Sys.time(), start, units = "secs")
@@ -236,6 +303,9 @@ specr <- function(x,
                  model = x$model,
                  controls = x$controls,
                  subsets = x$subsets,
+                 add_to_formula = x$add_to_formula,
+                 n_removed = x$n_removed,
+                 failed = failed,
                  workers = nbrOfWorkers(),
                  time = time)
 
@@ -246,6 +316,7 @@ specr <- function(x,
 
   # Create tibble
   output <- as_tibble(res)
+  if (nrow(failed) > 0) attr(output, "failed") <- failed
 
   }
 

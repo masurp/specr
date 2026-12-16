@@ -19,9 +19,7 @@ pass to \code{specr()}.}
 \item{...}{Further arguments that can be passed to \code{future_pmap}. This only becomes
 important if parallelization is used (they are ignored if the specifications are
 fitted sequentially). For example, \code{furrr_options} can be passed to the argument \code{.options}.
-When a plan for parallelization is set, one can also set \code{.progress = TRUE}
-to print a progress bar during the fitting process. See details for more information
-on parallelization.}
+See details for more information on parallelization and progress bars.}
 }
 \value{
 An object of class \code{specr.object}, which includes a data frame
@@ -31,7 +29,8 @@ to \code{setup}. By default this is \code{broom::tidy()} and the function
 \code{broom::glance()}. Several other aspects and information are included in
 the resulting class (e.g., number of specifications, time elapsed, subsets
 included in the analyses). Use \code{methods(class = "specr.object")} for
-an overview on available methods.
+an overview on available methods. Specifications that could not be fitted are
+listed with their error messages in the element \code{failed} (see details).
 }
 \description{
 Runs the specification/multiverse analysis across specified models.
@@ -82,6 +81,23 @@ different strategy than \code{multisession}. For more information, see
 \code{vignette("parallelization")} and the
 \href{https://future.futureverse.org/reference/plan.html}{reference page}
 for \code{plan()}.
+
+\bold{Progress bars}
+
+Progress is reported via the package \code{progressr} (if it is installed), both
+for sequential and parallel fitting. Wrap the call to see a progress bar,
+\code{progressr::with_progress(results <- specr(specs))}, or switch progress bars on
+for the entire session with \code{progressr::handlers(global = TRUE)}.
+
+\bold{Specifications that fail}
+
+If a model cannot be fitted in some specifications (e.g., because a subset is
+too small or a model function throws an error), these specifications are dropped
+with a warning and all others are kept. The element \code{failed} of the resulting
+object (or the attribute \code{"failed"}, if \code{x} is a tibble) lists the dropped
+specifications with the respective \code{error}. This includes specifications whose
+model did not return the requested term. If all models fail, \code{specr()} stops with
+the first error.
 
 \bold{Disclaimer}
 

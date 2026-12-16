@@ -29,6 +29,65 @@
   [`setup()`](https://masurp.github.io/specr/reference/setup.md). The
   new argument `labels = FALSE` leaves out the options.
 
+- [`specr()`](https://masurp.github.io/specr/reference/specr.md) no
+  longer stops if a single model fails. Specifications that cannot be
+  fitted are dropped with a warning, all others are kept, and the new
+  element `failed` of the results lists the dropped specifications with
+  their error messages.
+  [`specr()`](https://masurp.github.io/specr/reference/specr.md) still
+  stops if none of the models can be fitted.
+
+- [`setup()`](https://masurp.github.io/specr/reference/setup.md) gains
+  the argument `term` to extract other estimates than that of `x`,
+  e.g. interactions (`term = "{x}:c1"`) or the contrasts of a factor
+  (`term = c("groupB", "groupC")`). Several terms are treated as
+  separate specifications and shown as an additional choice in plots and
+  summaries. The placeholders `{x}` and `{y}` are replaced by the
+  variables of each specification and can also be used in
+  `add_to_formula` (GitHub issues
+  [\#42](https://github.com/masurp/specr/issues/42) and
+  [\#47](https://github.com/masurp/specr/issues/47)).
+  [`infer_curve()`](https://masurp.github.io/specr/reference/infer_curve.md)
+  supports other terms for models fitted with `lm`.
+
+- [`setup()`](https://masurp.github.io/specr/reference/setup.md) warns
+  if specifications are based on different observations because of
+  missing values. With the new argument `complete_cases = TRUE`, all
+  specifications use the same observations; `complete_cases = FALSE`
+  switches off the warning.
+
+- New function
+  [`standardize_curve()`](https://masurp.github.io/specr/reference/standardize_curve.md)
+  to convert the estimates into comparable effect sizes: standardized
+  regression coefficients, standardized mean differences, or partial
+  correlations. See
+  [`vignette("standardization")`](https://masurp.github.io/specr/articles/standardization.md).
+
+- New functions
+  [`report_curve()`](https://masurp.github.io/specr/reference/report_curve.md),
+  which writes a methods and a results paragraph (or a methods paragraph
+  for a preregistration), and
+  [`report_choices()`](https://masurp.github.io/specr/reference/report_choices.md),
+  which creates a table of all analytical choices. See
+  [`vignette("reporting")`](https://masurp.github.io/specr/articles/reporting.md).
+
+- [`specr()`](https://masurp.github.io/specr/reference/specr.md) and
+  [`infer_curve()`](https://masurp.github.io/specr/reference/infer_curve.md)
+  report their progress via the package `progressr`, sequentially and in
+  parallel: use `progressr::with_progress(specr(specs))` to see a
+  progress bar.
+
+### Other changes
+
+- [`vignette("different-specifications")`](https://masurp.github.io/specr/articles/different-specifications.md)
+  has new sections on missing values, extracting other estimates, and
+  specifications that fail.
+
+- The tests no longer use
+  [`future::supportsMulticore()`](https://parallelly.futureverse.org/reference/supportsMulticore.html),
+  which will be removed from the package future (GitHub issue
+  [\#49](https://github.com/masurp/specr/issues/49)).
+
 ## specr 1.1.0
 
 CRAN release: 2026-10-16

@@ -35,7 +35,7 @@ In order to understand what type of analytical choices exists and how they could
 head(example_data)
 ```
 
-In this example, we assume that `x` represents independent variables, `y` represents dependent variables, `c` represents control variables, and `group` denotes potential grouping variables that can be used for subsetting the data. The independent variables should be numeric, as specr extracts the estimate of the term that equals `x` (factors would result in terms such as "xB"; recode them as dummy variables instead). Grouping variables, in contrast, can be character, factor, or numeric variables. 
+In this example, we assume that `x` represents independent variables, `y` represents dependent variables, `c` represents control variables, and `group` denotes potential grouping variables that can be used for subsetting the data. The independent variables should be numeric, as specr extracts the estimate of the term that equals `x` (factors result in terms such as "xB", which can be extracted with the argument `term`, see `vignette("different-specifications")`). Grouping variables, in contrast, can be character, factor, or numeric variables. 
 
 ## Defining analytical choices
 
@@ -156,3 +156,19 @@ Finally, we can estimate how much variance in the specification curve is related
 plot(results, type = "variance")
 ```
 
+## Standardizing and reporting the results
+
+`report_curve()` writes a first draft of the methods and results paragraphs, and `report_choices()` creates a table of all analytical choices:
+
+```{r}
+report_curve(results)
+```
+
+See `vignette("reporting")` for more details, including how to use these functions for a preregistration. If variables are measured on different scales, their estimates are not directly comparable. `vignette("standardization")` shows how to convert them into standardized effect sizes with `standardize_curve()`.
+
+## Where to go from here
+
+- `vignette("different-specifications")`: more types of analytical choices, missing values, interactions and factor contrasts, and other types of models
+- `vignette("custom-plot")`: adapting the visualizations
+- `vignette("inferences")`: joint tests across all specifications
+- `vignette("parallelization")`: fitting many models in parallel and showing progress bars

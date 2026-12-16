@@ -23,7 +23,9 @@ setup(
   add_to_formula = NULL,
   fun1 = function(x) broom::tidy(x, conf.int = TRUE),
   fun2 = function(x) broom::glance(x),
-  simplify = FALSE
+  simplify = FALSE,
+  term = NULL,
+  complete_cases = NULL
 )
 ```
 
@@ -79,7 +81,10 @@ setup(
 - add_to_formula:
 
   A string specifying aspects that should always be included in the
-  formula (e.g. a constant covariate, random effect structures...)
+  formula (e.g. a constant covariate, random effect structures...). The
+  placeholders `{x}` and `{y}` are replaced by the independent and
+  dependent variable of each specification (e.g., `"{x}:c1"` to add an
+  interaction).
 
 - fun1:
 
@@ -107,6 +112,29 @@ setup(
   variables). If TRUE, only no covariates, each individually, and all
   covariates are included as specifications (akin to the default in
   specr version 0.2.1).
+
+- term:
+
+  A character vector naming the estimate(s) that should be extracted
+  from the models. By default (`NULL`), this is the estimate whose term
+  equals `x`. Use it to extract other parameters, such as an interaction
+  (`"{x}:c1"`) or the contrasts of a factor (`c("groupB", "groupC")`).
+  The placeholders `{x}` and `{y}` are replaced by the variables of each
+  specification. The names have to match the column `term` returned by
+  `fun1`. If several terms are given, each of them is treated as a
+  specification of its own.
+
+- complete_cases:
+
+  How should missing values be handled? Most models drop rows with
+  missing values in the variables they include, so that specifications
+  may be based on different observations. By default (`NULL`), `setup()`
+  warns if this is the case. If `TRUE`, all rows with a missing value in
+  any variable that is used in any of the formulas are removed, so that
+  all specifications are based on the same observations (apart from
+  subsetting). If `FALSE`, each specification uses all rows available to
+  it, without a warning. Subset variables and variables that are only
+  used within custom model functions (e.g., weights) are not considered.
 
 ## Value
 
@@ -146,10 +174,12 @@ a class `specr.setup` to the function
 [`specr()`](https://masurp.github.io/specr/reference/specr.md) to run
 the specification curve analysis.
 
-As [`specr()`](https://masurp.github.io/specr/reference/specr.md)
-extracts the estimate whose term equals `x`, the independent variables
-should be numeric. For factor or character variables, models return
-terms such as "xB", so recode them as (dummy) variables instead.
+By default,
+[`specr()`](https://masurp.github.io/specr/reference/specr.md) extracts
+the estimate whose term equals `x`, so the independent variables should
+be numeric. For factor or character variables, models return terms such
+as "xB", so either recode them as (dummy) variables or name the
+contrasts that should be extracted with the argument `term`.
 
 Note, the resulting class of `specr.setup` allows to use generic
 functions. Use `methods(class = "specr.setup")` for an overview on
@@ -329,7 +359,7 @@ summary(specs)
 #>     fit$full_model = list(x)
 #>     return(fit)
 #> }
-#> <environment: 0x7a8c9d8698>
+#> <environment: 0x7990565e70>
 #> 
 #> 
 #> Head of specifications table (first 6 rows):
@@ -392,4 +422,58 @@ summary(specs)
 #> 4 x1    y1    weighted c1            all     y1 ~ x1 + c1
 #> 5 x2    y1    ols      no covariates all     y1 ~ x2 + 1 
 #> 6 x2    y1    ols      c1            all     y1 ~ x2 + c1
+
+
+## Example 5 ----
+# Extracting other estimates than that of x: an interaction...
+specs <- setup(data = example_data,
+   x = c("x1", "x2"),
+   y = "y1",
+   model = "lm",
+   controls = "c2",
+   add_to_formula = "c1 + {x}:c1",
+   term = "{x}:c1")
+
+# ... or the contrasts of a factor
+specs <- setup(data = example_data,
+   x = "group1",
+   y = c("y1", "y2"),
+   model = "lm",
+   controls = "c1",
+   term = c("group1old", "group1young"))
+
+# Check specifications
+summary(specs)
+#> Setup for the Specification Curve Analysis
+#> -------------------------------------------
+#> Class:                      specr.setup -- version: 1.1.0.9000 
+#> Number of specifications:   8 
+#> 
+#> Specifications:
+#> 
+#>   Independent variable:     group1 
+#>   Dependent variable:       y1, y2 
+#>   Models:                   lm 
+#>   Covariates:               no covariates, c1 
+#>   Subsets analyses:         all 
+#>   Extracted terms:          group1old, group1young 
+#> 
+#> Function used to extract parameters:
+#> 
+#>   function (x) 
+#> broom::tidy(x, conf.int = TRUE)
+#> <environment: namespace:specr>
+#> 
+#> 
+#> Head of specifications table (first 6 rows):
+#> 
+#> # A tibble: 6 × 7
+#>   x      y     model controls      subsets term        formula         
+#>   <chr>  <chr> <chr> <chr>         <chr>   <chr>       <glue>          
+#> 1 group1 y1    lm    no covariates all     group1old   y1 ~ group1 + 1 
+#> 2 group1 y1    lm    no covariates all     group1young y1 ~ group1 + 1 
+#> 3 group1 y1    lm    c1            all     group1old   y1 ~ group1 + c1
+#> 4 group1 y1    lm    c1            all     group1young y1 ~ group1 + c1
+#> 5 group1 y2    lm    no covariates all     group1old   y2 ~ group1 + 1 
+#> 6 group1 y2    lm    no covariates all     group1young y2 ~ group1 + 1 
 ```

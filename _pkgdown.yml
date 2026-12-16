@@ -13,6 +13,7 @@ reference:
       - setup
       - specr
       - infer_curve
+      - standardize_curve
   - title: "Summarize results"
     desc: >
       All functions above create S3 classes that can be investigated with the generic summary function and transformed to data frames.
@@ -28,6 +29,12 @@ reference:
       - plot.specr.object
       - plot.specr.infer
       - explore_curve
+  - title: "Report results"
+    desc: >
+      Text and tables for papers and preregistrations.
+    contents:
+      - report_curve
+      - report_choices
   - title: "Data set(s)"
     contents:
       - example_data
@@ -71,6 +78,10 @@ navbar:
         href: articles/invest-spec.html
       - text: Inference on the curve
         href: articles/inferences.html
+      - text: Standardizing estimates
+        href: articles/standardization.html
+      - text: Reporting the results
+        href: articles/reporting.html
       - text: Running models in parallel
         href: articles/parallelization.html
       - text: -------

@@ -22,3 +22,7 @@
   Statistics](https://masurp.github.io/specr/articles/parallel-bayesian-models.md):
 - [Using
   parallelization](https://masurp.github.io/specr/articles/parallelization.md):
+- [Reporting a specification curve
+  analysis](https://masurp.github.io/specr/articles/reporting.md):
+- [Standardizing estimates across
+  specifications](https://masurp.github.io/specr/articles/standardization.md):

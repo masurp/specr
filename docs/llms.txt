@@ -127,7 +127,14 @@ In the development version, `explore_curve(results)` opens the
 specification curve as an interactive page in the web browser, in which
 every analytical choice can be switched on and off. See [this
 article](https://masurp.github.io/specr/articles/explore-curve.html) for
-a live demo.
+a live demo. In addition,
+[`standardize_curve()`](https://masurp.github.io/specr/reference/standardize_curve.md)
+converts the estimates into [comparable effect
+sizes](https://masurp.github.io/specr/articles/standardization.html),
+and
+[`report_curve()`](https://masurp.github.io/specr/reference/report_curve.md)
+writes a draft of the [methods and results
+paragraphs](https://masurp.github.io/specr/articles/reporting.html).
 
 ### How to cite this package
 
@@ -373,6 +380,8 @@ resulting specification curve
   models across all specifications
 - [`infer_curve()`](https://masurp.github.io/specr/reference/infer_curve.md)
   : Inference on the specification curve
+- [`standardize_curve()`](https://masurp.github.io/specr/reference/standardize_curve.md)
+  : Standardize the estimates of a specification curve
 
 ## Summarize results
 
@@ -400,6 +409,15 @@ visualizations.
   : Plot specification curve against curves under the null
 - [`explore_curve()`](https://masurp.github.io/specr/reference/explore_curve.md)
   : Explore the specification curve interactively
+
+## Report results
+
+Text and tables for papers and preregistrations.
+
+- [`report_curve()`](https://masurp.github.io/specr/reference/report_curve.md)
+  : Report a specification curve analysis
+- [`report_choices()`](https://masurp.github.io/specr/reference/report_choices.md)
+  : Table of all analytical choices
 
 ## Data set(s)
 
@@ -458,3 +476,7 @@ from version 1.0.0 on.
   Statistics](https://masurp.github.io/specr/articles/parallel-bayesian-models.md):
 - [Using
   parallelization](https://masurp.github.io/specr/articles/parallelization.md):
+- [Reporting a specification curve
+  analysis](https://masurp.github.io/specr/articles/reporting.md):
+- [Standardizing estimates across
+  specifications](https://masurp.github.io/specr/articles/standardization.md):

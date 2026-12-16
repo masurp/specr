@@ -42,6 +42,8 @@
     <li><h6 class="dropdown-header" data-toc-skip>Going further</h6></li>
     <li><a class="dropdown-item" href="../articles/invest-spec.html">Investigating individual specifications</a></li>
     <li><a class="dropdown-item" href="../articles/inferences.html">Inference on the curve</a></li>
+    <li><a class="dropdown-item" href="../articles/standardization.html">Standardizing estimates</a></li>
+    <li><a class="dropdown-item" href="../articles/reporting.html">Reporting the results</a></li>
     <li><a class="dropdown-item" href="../articles/parallelization.html">Running models in parallel</a></li>
     <li><hr class="dropdown-divider"></li>
     <li><h6 class="dropdown-header" data-toc-skip>Specific models</h6></li>
@@ -256,6 +258,21 @@ many cores were used and how long the fitting process has taken.</p>
 multisession workers by switching the plan back to sequential.</p>
 <div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://future.futureverse.org/reference/plan.html" class="external-link">plan</a></span><span class="op">(</span><span class="va">sequential</span><span class="op">)</span></span></code></pre></div>
+</div>
+<div class="section level2">
+<h2 id="progress-bars">Progress bars<a class="anchor" aria-label="anchor" href="#progress-bars"></a>
+</h2>
+<p><code><a href="../reference/specr.html">specr()</a></code> and <code><a href="../reference/infer_curve.html">infer_curve()</a></code> report their
+progress via the package <a href="https://progressr.futureverse.org" class="external-link"><code>progressr</code></a>, no
+matter whether they run sequentially or in parallel. To see a progress
+bar, wrap the call in <code><a href="https://progressr.futureverse.org/reference/with_progress.html" class="external-link">with_progress()</a></code>:</p>
+<div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://progressr.futureverse.org" class="external-link">progressr</a></span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://progressr.futureverse.org/reference/with_progress.html" class="external-link">with_progress</a></span><span class="op">(</span><span class="va">results</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/specr.html">specr</a></span><span class="op">(</span><span class="va">specs</span><span class="op">)</span><span class="op">)</span></span>
+<span></span>
+<span><span class="co"># Or switch on progress bars for the entire session</span></span>
+<span><span class="fu"><a href="https://progressr.futureverse.org/reference/handlers.html" class="external-link">handlers</a></span><span class="op">(</span>global <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span>
+<span><span class="va">results</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/specr.html">specr</a></span><span class="op">(</span><span class="va">specs</span><span class="op">)</span></span></code></pre></div>
 </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>
     </nav></aside>

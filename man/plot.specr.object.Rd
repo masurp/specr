@@ -48,7 +48,8 @@ Defaults to NULL, but can be any of the present choices (e.g., x, y, controls...
 given unquoted (\code{group = x}) or as a string (\code{group = "x"}).}
 
 \item{choices}{A vector specifying which analytic choices should be plotted.
-By default, all choices (x, y, model, controls, subsets) are plotted.}
+By default, all choices (x, y, model, controls, subsets, and term, if several
+terms were extracted) are plotted.}
 
 \item{labels}{Labels for the two parts of the plot}
 

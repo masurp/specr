@@ -14,6 +14,8 @@
 <url><loc>https://masurp.github.io/specr/articles/multilevel-models.html</loc></url>
 <url><loc>https://masurp.github.io/specr/articles/parallel-bayesian-models.html</loc></url>
 <url><loc>https://masurp.github.io/specr/articles/parallelization.html</loc></url>
+<url><loc>https://masurp.github.io/specr/articles/reporting.html</loc></url>
+<url><loc>https://masurp.github.io/specr/articles/standardization.html</loc></url>
 <url><loc>https://masurp.github.io/specr/authors.html</loc></url>
 <url><loc>https://masurp.github.io/specr/explore-curve-demo.html</loc></url>
 <url><loc>https://masurp.github.io/specr/index.html</loc></url>
@@ -41,12 +43,16 @@
 <url><loc>https://masurp.github.io/specr/reference/plot_variance.html</loc></url>
 <url><loc>https://masurp.github.io/specr/reference/print.specr.infer.html</loc></url>
 <url><loc>https://masurp.github.io/specr/reference/print.specr.object.html</loc></url>
+<url><loc>https://masurp.github.io/specr/reference/print.specr.report.html</loc></url>
 <url><loc>https://masurp.github.io/specr/reference/print.specr.setup.html</loc></url>
 <url><loc>https://masurp.github.io/specr/reference/reexports.html</loc></url>
+<url><loc>https://masurp.github.io/specr/reference/report_choices.html</loc></url>
+<url><loc>https://masurp.github.io/specr/reference/report_curve.html</loc></url>
 <url><loc>https://masurp.github.io/specr/reference/run_specs.html</loc></url>
 <url><loc>https://masurp.github.io/specr/reference/setup.html</loc></url>
 <url><loc>https://masurp.github.io/specr/reference/setup_specs.html</loc></url>
 <url><loc>https://masurp.github.io/specr/reference/specr.html</loc></url>
+<url><loc>https://masurp.github.io/specr/reference/standardize_curve.html</loc></url>
 <url><loc>https://masurp.github.io/specr/reference/summarise_specs.html</loc></url>
 <url><loc>https://masurp.github.io/specr/reference/summary.specr.infer.html</loc></url>
 <url><loc>https://masurp.github.io/specr/reference/summary.specr.object.html</loc></url>

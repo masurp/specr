@@ -138,7 +138,11 @@ In the development version, `explore_curve(results)` opens the
 specification curve as an interactive page in the web browser, in which
 every analytical choice can be switched on and off. See [this
 article](https://masurp.github.io/specr/articles/explore-curve.html) for
-a live demo.
+a live demo. In addition, `standardize_curve()` converts the estimates
+into [comparable effect
+sizes](https://masurp.github.io/specr/articles/standardization.html),
+and `report_curve()` writes a draft of the [methods and results
+paragraphs](https://masurp.github.io/specr/articles/reporting.html).
 
 ### How to cite this package
 

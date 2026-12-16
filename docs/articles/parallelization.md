@@ -194,3 +194,20 @@ multisession workers by switching the plan back to sequential.
 
 \
 [`plan`](https://future.futureverse.org/reference/plan.html)`(``sequential``)`
+
+## Progress bars
+
+[`specr()`](https://masurp.github.io/specr/reference/specr.md) and
+[`infer_curve()`](https://masurp.github.io/specr/reference/infer_curve.md)
+report their progress via the package
+[`progressr`](https://progressr.futureverse.org), no matter whether they
+run sequentially or in parallel. To see a progress bar, wrap the call in
+[`with_progress()`](https://progressr.futureverse.org/reference/with_progress.html):
+
+\
+[`library`](https://rdrr.io/r/base/library.html)`(`[`progressr`](https://progressr.futureverse.org)`)`\
+[`with_progress`](https://progressr.futureverse.org/reference/with_progress.html)`(``results`` ``<-`` `[`specr`](https://masurp.github.io/specr/reference/specr.md)`(``specs``)``)`\
+\
+`# Or switch on progress bars for the entire session`\
+[`handlers`](https://progressr.futureverse.org/reference/handlers.html)`(``global ``=`` ``TRUE``)`\
+`results`` ``<-`` `[`specr`](https://masurp.github.io/specr/reference/specr.md)`(``specs``)`

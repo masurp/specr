@@ -41,6 +41,8 @@ all specifications."></head><body>
     <li><h6 class="dropdown-header" data-toc-skip>Going further</h6></li>
     <li><a class="dropdown-item" href="../articles/invest-spec.html">Investigating individual specifications</a></li>
     <li><a class="dropdown-item" href="../articles/inferences.html">Inference on the curve</a></li>
+    <li><a class="dropdown-item" href="../articles/standardization.html">Standardizing estimates</a></li>
+    <li><a class="dropdown-item" href="../articles/reporting.html">Reporting the results</a></li>
     <li><a class="dropdown-item" href="../articles/parallelization.html">Running models in parallel</a></li>
     <li><hr class="dropdown-divider"></li>
     <li><h6 class="dropdown-header" data-toc-skip>Specific models</h6></li>
@@ -88,7 +90,9 @@ all specifications.</p>
 <span>  add_to_formula <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  fun1 <span class="op">=</span> <span class="kw">function</span><span class="op">(</span><span class="va">x</span><span class="op">)</span> <span class="fu">broom</span><span class="fu">::</span><span class="fu"><a href="https://generics.r-lib.org/reference/tidy.html" class="external-link">tidy</a></span><span class="op">(</span><span class="va">x</span>, conf.int <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span>,</span>
 <span>  fun2 <span class="op">=</span> <span class="kw">function</span><span class="op">(</span><span class="va">x</span><span class="op">)</span> <span class="fu">broom</span><span class="fu">::</span><span class="fu"><a href="https://generics.r-lib.org/reference/glance.html" class="external-link">glance</a></span><span class="op">(</span><span class="va">x</span><span class="op">)</span>,</span>
-<span>  simplify <span class="op">=</span> <span class="cn">FALSE</span></span>
+<span>  simplify <span class="op">=</span> <span class="cn">FALSE</span>,</span>
+<span>  term <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  complete_cases <span class="op">=</span> <span class="cn">NULL</span></span>
 <span><span class="op">)</span></span></code></pre></div>
     </div>
 
@@ -142,7 +146,9 @@ will include "all" (no subset) and "only females". See examples for more details
 
 <dt id="arg-add-to-formula">add_to_formula<a class="anchor" aria-label="anchor" href="#arg-add-to-formula"></a></dt>
 <dd><p>A string specifying aspects that should always be
-included in the formula (e.g. a constant covariate, random effect structures...)</p></dd>
+included in the formula (e.g. a constant covariate, random effect structures...).
+The placeholders <code>{x}</code> and <code>{y}</code> are replaced by the independent and dependent
+variable of each specification (e.g., <code>"{x}:c1"</code> to add an interaction).</p></dd>
 
 
 <dt id="arg-fun-">fun1<a class="anchor" aria-label="anchor" href="#arg-fun-"></a></dt>
@@ -166,6 +172,27 @@ all combinations between the provided variables are created (none, each
 individually, each combination between each variable, all variables). If
 TRUE, only no covariates, each individually, and all covariates are included
 as specifications (akin to the default in specr version 0.2.1).</p></dd>
+
+
+<dt id="arg-term">term<a class="anchor" aria-label="anchor" href="#arg-term"></a></dt>
+<dd><p>A character vector naming the estimate(s) that should be extracted
+from the models. By default (<code>NULL</code>), this is the estimate whose term equals <code>x</code>.
+Use it to extract other parameters, such as an interaction (<code>"{x}:c1"</code>) or the
+contrasts of a factor (<code>c("groupB", "groupC")</code>). The placeholders <code>{x}</code> and <code>{y}</code>
+are replaced by the variables of each specification. The names have to
+match the column <code>term</code> returned by <code>fun1</code>. If several terms are given, each of
+them is treated as a specification of its own.</p></dd>
+
+
+<dt id="arg-complete-cases">complete_cases<a class="anchor" aria-label="anchor" href="#arg-complete-cases"></a></dt>
+<dd><p>How should missing values be handled? Most models drop rows
+with missing values in the variables they include, so that specifications
+may be based on different observations. By default (<code>NULL</code>), <code>setup()</code> warns if this is
+the case. If <code>TRUE</code>, all rows with a missing value in any variable that
+is used in any of the formulas are removed, so that all specifications are based on
+the same observations (apart from subsetting). If <code>FALSE</code>, each specification
+uses all rows available to it, without a warning. Subset variables and variables
+that are only used within custom model functions (e.g., weights) are not considered.</p></dd>
 
 </dl></div>
     <div class="section level2">
@@ -200,9 +227,10 @@ allows to (re)produce almost any analytical decision imaginable. See examples
 below for how a number of typical analytical decision can be implemented.
 Afterwards you pass the resulting object of a class <code>specr.setup</code> to the
 function <code><a href="specr.html">specr()</a></code> to run the specification curve analysis.</p>
-<p>As <code><a href="specr.html">specr()</a></code> extracts the estimate whose term equals <code>x</code>, the
+<p>By default, <code><a href="specr.html">specr()</a></code> extracts the estimate whose term equals <code>x</code>, so the
 independent variables should be numeric. For factor or character variables,
-models return terms such as "xB", so recode them as (dummy) variables instead.</p>
+models return terms such as "xB", so either recode them as (dummy) variables or
+name the contrasts that should be extracted with the argument <code>term</code>.</p>
 <p>Note, the resulting class of <code>specr.setup</code> allows to use generic functions.
 Use <code>methods(class = "specr.setup")</code> for an overview on available methods and
 e.g., <code><a href="summary.specr.setup.html">?summary.specr.setup</a></code> to view the dedicated help page.</p>
@@ -369,7 +397,7 @@ e.g., <code><a href="summary.specr.setup.html">?summary.specr.setup</a></code> t
 <span class="r-out co"><span class="r-pr">#&gt;</span>     fit$full_model = list(x)</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>     return(fit)</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> }</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> &lt;environment: 0x7a8c9d8698&gt;</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> &lt;environment: 0x7990565e70&gt;</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Head of specifications table (first 6 rows):</span>
@@ -432,6 +460,60 @@ e.g., <code><a href="summary.specr.setup.html">?summary.specr.setup</a></code> t
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">4</span> x1    y1    weighted c1            all     y1 ~ x1 + c1</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">5</span> x2    y1    ols      no covariates all     y1 ~ x2 + 1 </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">6</span> x2    y1    ols      c1            all     y1 ~ x2 + c1</span>
+<span class="r-in"><span></span></span>
+<span class="r-in"><span></span></span>
+<span class="r-in"><span><span class="co">## Example 5 ----</span></span></span>
+<span class="r-in"><span><span class="co"># Extracting other estimates than that of x: an interaction...</span></span></span>
+<span class="r-in"><span><span class="va">specs</span> <span class="op">&lt;-</span> <span class="fu">setup</span><span class="op">(</span>data <span class="op">=</span> <span class="va">example_data</span>,</span></span>
+<span class="r-in"><span>   x <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"x1"</span>, <span class="st">"x2"</span><span class="op">)</span>,</span></span>
+<span class="r-in"><span>   y <span class="op">=</span> <span class="st">"y1"</span>,</span></span>
+<span class="r-in"><span>   model <span class="op">=</span> <span class="st">"lm"</span>,</span></span>
+<span class="r-in"><span>   controls <span class="op">=</span> <span class="st">"c2"</span>,</span></span>
+<span class="r-in"><span>   add_to_formula <span class="op">=</span> <span class="st">"c1 + {x}:c1"</span>,</span></span>
+<span class="r-in"><span>   term <span class="op">=</span> <span class="st">"{x}:c1"</span><span class="op">)</span></span></span>
+<span class="r-in"><span></span></span>
+<span class="r-in"><span><span class="co"># ... or the contrasts of a factor</span></span></span>
+<span class="r-in"><span><span class="va">specs</span> <span class="op">&lt;-</span> <span class="fu">setup</span><span class="op">(</span>data <span class="op">=</span> <span class="va">example_data</span>,</span></span>
+<span class="r-in"><span>   x <span class="op">=</span> <span class="st">"group1"</span>,</span></span>
+<span class="r-in"><span>   y <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"y1"</span>, <span class="st">"y2"</span><span class="op">)</span>,</span></span>
+<span class="r-in"><span>   model <span class="op">=</span> <span class="st">"lm"</span>,</span></span>
+<span class="r-in"><span>   controls <span class="op">=</span> <span class="st">"c1"</span>,</span></span>
+<span class="r-in"><span>   term <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"group1old"</span>, <span class="st">"group1young"</span><span class="op">)</span><span class="op">)</span></span></span>
+<span class="r-in"><span></span></span>
+<span class="r-in"><span><span class="co"># Check specifications</span></span></span>
+<span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/base/summary.html" class="external-link">summary</a></span><span class="op">(</span><span class="va">specs</span><span class="op">)</span></span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Setup for the Specification Curve Analysis</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> -------------------------------------------</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Class:                      specr.setup -- version: 1.1.0.9000 </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Number of specifications:   8 </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Specifications:</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   Independent variable:     group1 </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   Dependent variable:       y1, y2 </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   Models:                   lm </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   Covariates:               no covariates, c1 </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   Subsets analyses:         all </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   Extracted terms:          group1old, group1young </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Function used to extract parameters:</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   function (x) </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> broom::tidy(x, conf.int = TRUE)</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> &lt;environment: namespace:specr&gt;</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Head of specifications table (first 6 rows):</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;"># A tibble: 6 × 7</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   x      y     model controls      subsets term        formula         </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>  <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span> <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span> <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>         <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>   <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>       <span style="color: #949494; font-style: italic;">&lt;glue&gt;</span>          </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">1</span> group1 y1    lm    no covariates all     group1old   y1 ~ group1 + 1 </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">2</span> group1 y1    lm    no covariates all     group1young y1 ~ group1 + 1 </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">3</span> group1 y1    lm    c1            all     group1old   y1 ~ group1 + c1</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">4</span> group1 y1    lm    c1            all     group1young y1 ~ group1 + c1</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">5</span> group1 y2    lm    no covariates all     group1old   y2 ~ group1 + 1 </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">6</span> group1 y2    lm    no covariates all     group1young y2 ~ group1 + 1 </span>
 </code></pre></div>
     </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>

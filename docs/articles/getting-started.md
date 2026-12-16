@@ -41,8 +41,10 @@ In this example, we assume that `x` represents independent variables,
 `y` represents dependent variables, `c` represents control variables,
 and `group` denotes potential grouping variables that can be used for
 subsetting the data. The independent variables should be numeric, as
-specr extracts the estimate of the term that equals `x` (factors would
-result in terms such as “xB”; recode them as dummy variables instead).
+specr extracts the estimate of the term that equals `x` (factors result
+in terms such as “xB”, which can be extracted with the argument `term`,
+see
+[`vignette("different-specifications")`](https://masurp.github.io/specr/articles/different-specifications.md)).
 Grouping variables, in contrast, can be character, factor, or numeric
 variables.
 
@@ -144,9 +146,15 @@ resulting “garden of forking paths” using the generic
 [`plot()`](https://rdrr.io/r/graphics/plot.default.html) function.
 
 \
-[`plot`](https://rdrr.io/r/graphics/plot.default.html)`(``specs``, circular ``=`` ``TRUE``)`
+[`plot`](https://rdrr.io/r/graphics/plot.default.html)`(``specs``)`
 
-![](getting-started_files/figure-html/unnamed-chunk-5-1.png)
+![Garden of forking paths: a tree from the raw data that branches at
+every analytical choice into its options, with one leaf per
+specification](getting-started_files/figure-html/unnamed-chunk-5-1.png)
+
+Each level of the tree is one analytical choice, and every path from the
+raw data to the bottom is one specification. With
+`plot(specs, circular = TRUE)`, the tree is drawn as a circle.
 
 ## Fit models across specifications
 
@@ -171,7 +179,7 @@ overview of results.
 `#> `\
 `#>   Class:                          specr.object -- version: 1.1.0.9000 `\
 `#>   Cores used:                     1 `\
-`#>   Duration of fitting process:    1.393 sec elapsed `\
+`#>   Duration of fitting process:    1.332 sec elapsed `\
 `#>   Number of specifications:       384 `\
 `#> `\
 `#> Descriptive summary of the specification curve:`\
@@ -290,6 +298,14 @@ on the chosen significance level, by default $`\alpha = .05`$). Blue
 represents positive and significant effects. Grey refers to
 non-significant effects.
 
+To explore the curve interactively, the function
+[`explore_curve()`](https://masurp.github.io/specr/reference/explore_curve.html)
+opens it as a page in the web browser, in which every option of every
+analytical choice can be switched on and off (available in the
+development version). See [this
+article](https://masurp.github.io/specr/articles/explore-curve.html) for
+a live demo.
+
 We can also just plot the curve and adjust the style and layout using
 ggplot2 functions. Here, I also order the curve by control variables and
 rank them in a descending order.
@@ -335,3 +351,52 @@ analytical choice accounts for which amount of variance in the curve.
 `#> 6 Residual 0.03 0.15   15.11`
 
 ![](getting-started_files/figure-html/unnamed-chunk-11-1.png)
+
+## Standardizing and reporting the results
+
+[`report_curve()`](https://masurp.github.io/specr/reference/report_curve.md)
+writes a first draft of the methods and results paragraphs, and
+[`report_choices()`](https://masurp.github.io/specr/reference/report_choices.md)
+creates a table of all analytical choices:
+
+\
+[`report_curve`](https://masurp.github.io/specr/reference/report_curve.md)`(``results``)`\
+`#> Methods`\
+`#> `\
+`#> We conducted a specification curve analysis (Simonsohn et al., 2020) with the R`\
+`#> package specr (version 1.1.0.9000; Masur & Scharkow). The analysis included 384`\
+`#> specifications, resulting from the combination of 2 independent variables (x1`\
+`#> and x2), 2 dependent variables (y1 and y2), 2 types of models (lm and`\
+`#> lm_gaussian), 4 different sets of control variables (based on c1 and c2,`\
+`#> including a set without any control variables), and 12 subsets of the data`\
+`#> (all, female, male, middle, old, young, middle & female, old & female, young &`\
+`#> female, middle & male, old & male, and young & male). Sample sizes ranged from`\
+`#> 160 to 1,000 observations.`\
+`#> `\
+`#> Results`\
+`#> `\
+`#> The median estimate across 384 specifications was 0.13 (interquartile range:`\
+`#> -0.16 to 0.44; range: -0.49 to 0.68). At an alpha level of .05, 190 (49.5%) of`\
+`#> the estimates were significantly positive, 102 (26.6%) significantly negative,`\
+`#> and 92 (24.0%) not significant.`
+
+See
+[`vignette("reporting")`](https://masurp.github.io/specr/articles/reporting.md)
+for more details, including how to use these functions for a
+preregistration. If variables are measured on different scales, their
+estimates are not directly comparable.
+[`vignette("standardization")`](https://masurp.github.io/specr/articles/standardization.md)
+shows how to convert them into standardized effect sizes with
+[`standardize_curve()`](https://masurp.github.io/specr/reference/standardize_curve.md).
+
+## Where to go from here
+
+- [`vignette("different-specifications")`](https://masurp.github.io/specr/articles/different-specifications.md):
+  more types of analytical choices, missing values, interactions and
+  factor contrasts, and other types of models
+- [`vignette("custom-plot")`](https://masurp.github.io/specr/articles/custom-plot.md):
+  adapting the visualizations
+- [`vignette("inferences")`](https://masurp.github.io/specr/articles/inferences.md):
+  joint tests across all specifications
+- [`vignette("parallelization")`](https://masurp.github.io/specr/articles/parallelization.md):
+  fitting many models in parallel and showing progress bars

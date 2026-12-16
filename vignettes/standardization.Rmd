@@ -1,0 +1,166 @@
+---
+title: "Standardizing estimates across specifications"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Standardizing estimates across specifications}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(
+  collapse = TRUE,
+  comment = "#>",
+  out.width = "100%",
+  fig.retina = 2
+)
+```
+
+A specification curve ranks estimates from the lowest to the highest. This only makes sense if the estimates are comparable. If one dependent variable is measured on a scale from 1 to 5 and another one from 0 to 100, unstandardized coefficients differ simply because of the scales, and the curve mostly shows which variable was used. The function `standardize_curve()` converts the estimates of all specifications into a common effect size. This vignette explains when this is useful, which effect sizes are available, and what to keep in mind when interpreting them.
+
+```{r, message = F, warning = F}
+library(specr)
+library(ggplot2)
+```
+
+
+# The problem: estimates on different scales
+
+We use the example data, but multiply `y1` by 10, as if it had been measured on a wider scale than `y2`.
+
+```{r}
+d <- example_data
+d$y1 <- d$y1 * 10
+
+specs <- setup(data = d,
+               x = c("x1", "x2"),
+               y = c("y1", "y2"),
+               model = "lm",
+               controls = c("c1", "c2"))
+
+results <- specr(specs)
+```
+
+```{r, fig.height=7, fig.width=8, message=F, warning = F}
+plot(results)
+```
+
+All specifications with `y1` seem to have huge effects, whereas those with `y2` are hardly distinguishable from zero. Summaries across all specifications, such as the median, mix both scales and have no meaningful interpretation.
+
+```{r}
+summary(results, type = "curve", group = "y")
+```
+
+
+# Standardizing the curve
+
+`standardize_curve()` takes the results and the setup (or the data set) and returns the same type of object. It can thus be summarized and plotted as usual.
+
+```{r, fig.height=7, fig.width=8, message=F, warning = F}
+results_std <- standardize_curve(results, specs)
+summary(results_std, type = "curve", group = "y")
+plot(results_std)
+```
+
+Now, both dependent variables can be compared: an estimate of 0.40 means that a difference of one standard deviation in the independent variable is associated with a difference of 0.40 standard deviations in the dependent variable.
+
+The original values are kept in additional columns that end with `_raw`:
+
+```{r}
+head(as_tibble(results_std)[c("x", "y", "controls", "estimate", "conf.low", "conf.high", "estimate_raw")])
+```
+
+The standard errors and confidence intervals are converted in the same way as the estimates. P-values do not change, and an estimate that was significant before is still significant afterwards.
+
+
+# Which effect size?
+
+Three effect sizes are available with the argument `method`:
+
+| Method | Effect size | Suited for |
+|:--|:----|:----|
+| `"beta"` (default) | Standardized regression coefficient: the estimate multiplied by SD(x) / SD(y) | Continuous independent and dependent variables |
+| `"d"` | Standardized mean difference: the difference between two groups divided by the pooled standard deviation within the groups | Independent variables with two values, e.g., experimental conditions |
+| `"r"` | Partial correlation between x and y given all other predictors | Comparisons across models with different predictors, and other terms than `x` |
+
+## Standardized mean differences
+
+Standardized regression coefficients are hard to interpret if the independent variable only has two values, because "one standard deviation" of a group variable has no useful meaning. For such variables, `method = "d"` provides the difference between both groups in standard deviations of the dependent variable. Without control variables, this is Cohen's *d*. With control variables, it is the adjusted difference, divided by the same standard deviation.
+
+```{r}
+# Numeric variable with two values
+d$female <- as.numeric(d$group2 == "female")
+
+specs_d <- setup(data = d,
+                 x = "female",
+                 y = c("y1", "y2"),
+                 model = "lm",
+                 controls = "c1")
+
+results_d <- standardize_curve(specr(specs_d), specs_d, method = "d")
+as_tibble(results_d)[c("x", "y", "controls", "estimate", "conf.low", "conf.high")]
+```
+
+## Partial correlations
+
+Partial correlations are computed from the test statistics and do not require the data. They are also available if another estimate than that of `x` was extracted, e.g. an interaction (see the argument `term` in `setup()`).
+
+```{r}
+results_r <- standardize_curve(results, method = "r")
+summary(results_r, type = "curve", group = "y")
+```
+
+They are exact for models fitted with `lm`. For other models, they are approximations. Particularly for multilevel models, the degrees of freedom on which they are based may ignore the clustering of the data, so that they should be interpreted with care.
+
+
+# Things to keep in mind
+
+**Standardizing is not always an improvement.** If all specifications use the same, meaningful scale (e.g., minutes per day), unstandardized estimates are easier to interpret.
+
+**Standard deviations differ between specifications.** They are computed for the observations used in each specification. If specifications are based on different subsets (or lose different observations due to missing values), standardized estimates can differ even though the unstandardized estimates are the same, simply because a variable varies less in one of the groups. Comparisons of standardized estimates across subsets should thus be checked against the unstandardized ones:
+
+```{r}
+specs_sub <- setup(data = d,
+                   x = "x1",
+                   y = "y1",
+                   model = "lm",
+                   subsets = list(group1 = c("young", "middle", "old")))
+
+results_sub <- standardize_curve(specr(specs_sub), specs_sub)
+as_tibble(results_sub)[c("subsets", "estimate", "estimate_raw")]
+```
+
+**Not all models can be standardized afterwards.** `"beta"` and `"d"` require models that are linear in the dependent variable, such as `lm`, `lmer`, or `glm` with a gaussian family. `standardize_curve()` checks this and stops otherwise, e.g. for logistic regressions. For structural equation models, the standardized solution can be extracted directly when the models are fitted (with a custom function `fun1` that returns the column `std.all` of `broom::tidy()` as `estimate`; see `vignette("measurement-models")` for how to fit such models).
+
+**The uncertainty in the standard deviations is ignored**, as is common for standardized coefficients. Confidence intervals around large effects are therefore slightly too narrow.
+
+
+# Inference on curves with different scales
+
+The joint tests of `infer_curve()` (see `vignette("inferences")`) are based on the unstandardized results. If the variables are measured on different scales, the number of significant specifications and the aggregated z-value can still be used, because they do not depend on the scale. The median does, however. There are two solutions. First, the tests can be computed separately for each dependent variable:
+
+```{r}
+set.seed(42)
+inference <- infer_curve(results, specs, n_samples = 500)
+summary(inference, group = "y")
+```
+
+Second, the variables can be standardized *before* the analysis. All specifications, including subsets, then use the standard deviations of the full data set:
+
+```{r}
+vars <- c("x1", "x2", "y1", "y2")
+d_z <- d
+d_z[vars] <- lapply(d_z[vars], function(v) (v - mean(v)) / sd(v))
+
+specs_z <- setup(data = d_z,
+                 x = c("x1", "x2"),
+                 y = c("y1", "y2"),
+                 model = "lm",
+                 controls = c("c1", "c2"))
+results_z <- specr(specs_z)
+
+set.seed(42)
+summary(infer_curve(results_z, specs_z, n_samples = 500))
+```
+
+For how to report standardized curves, see `vignette("reporting")`.

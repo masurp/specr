@@ -101,7 +101,10 @@ estimates.
 checks this before resampling (by refitting every specification on its
 modified dependent variable, which has to yield an estimate of zero) and
 stops otherwise. For example, logistic regression models or structural
-equation models are not supported.
+equation models are not supported. If the dependent variables are
+measured on different scales, see
+[`vignette("standardization")`](https://masurp.github.io/specr/articles/standardization.md)
+for how to obtain a meaningful median.
 
 ## Preparations
 
@@ -161,7 +164,7 @@ of two control variables and in different subsets of the data.
 `#> `\
 `#>   Class:                          specr.object -- version: 1.1.0.9000 `\
 `#>   Cores used:                     1 `\
-`#>   Duration of fitting process:    0.069 sec elapsed `\
+`#>   Duration of fitting process:    0.071 sec elapsed `\
 `#>   Number of specifications:       24 `\
 `#> `\
 `#> Descriptive summary of the specification curve:`\
@@ -217,7 +220,7 @@ reproducible.
 `#> `\
 `#>   Class:                           specr.infer -- version: 1.1.0.9000 `\
 `#>   Cores used:                      1 `\
-`#>   Duration of fitting process:     0.883 sec elapsed `\
+`#>   Duration of fitting process:     0.885 sec elapsed `\
 `#>   Number of specifications:        24 `\
 `#>   Number of bootstrap samples:     1000 `\
 `#> `\

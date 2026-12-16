@@ -24,7 +24,8 @@
 #'    all specifications with their original model function. Defaults to `TRUE`.
 #' @param ... Further arguments passed to [furrr::future_map()], e.g.
 #'    `.progress = TRUE`. The argument `.options` cannot be set, because the
-#'    resampling always uses `furrr_options(seed = TRUE)`.
+#'    resampling always uses `furrr_options(seed = TRUE)`. For progress bars that also
+#'    work sequentially, use `progressr::with_progress()` (see [specr()]).
 #'
 #' @details \bold{Procedure}
 #'
@@ -49,7 +50,10 @@
 #'    specification on the full data with \eqn{y^*_k} and stops if the estimate is
 #'    not zero, which catches models and extraction functions for which this does
 #'    not hold (e.g., logistic regression). Structural equation models (`lavaan`)
-#'    are not supported. Note that rows are resampled independently, which ignores
+#'    are not supported. If another estimate than that of `x` was extracted (see `term`
+#'    in [setup()]), e.g. an interaction or a contrast of a factor, the null is imposed
+#'    on this estimate, which is only possible for models fitted with `lm` (and
+#'    `fast = TRUE`). Note that rows are resampled independently, which ignores
 #'    clustering (e.g., in multilevel data).
 #'
 #'    \bold{Interpretation}
@@ -160,7 +164,8 @@ infer_curve <- function(x,
                              data = prep$data,
                              fitters = prep$fitters,
                              ols = ols_coef_p,
-                             refit = refit_spec)
+                             refit = refit_spec,
+                             progress = make_progress(n_samples))
 
   # Each bootstrap sample gets its own random number stream, so that results are
   # reproducible with set.seed() and independent of the plan and number of workers
@@ -211,11 +216,18 @@ prepare_null_specs <- function(results, data, fast = TRUE) {
     stop("`infer_curve()` does not support structural equation models (lavaan).")
   }
 
-  if (anyDuplicated(as.data.frame(results[intersect(c("formula", "model", "subsets"), names(results))])) > 0) {
+  if ("estimate_raw" %in% names(results)) {
+    stop("`infer_curve()` requires unstandardized estimates. Please use the results of `specr()` before `standardize_curve()`.")
+  }
+
+  if (anyDuplicated(as.data.frame(results[intersect(c("formula", "model", "subsets", "term"), names(results))])) > 0) {
     stop("`x` contains more than one estimate per specification. `infer_curve()` needs exactly one row per specification.")
   }
 
-  for (v in unique(c(results$x, results$y))) {
+  # The extracted estimate is that of x, unless another `term` was requested in setup()
+  terms <- if ("term" %in% names(results)) as.character(results$term) else as.character(results$x)
+
+  for (v in unique(c(results$x[terms == results$x], results$y))) {
     if (!v %in% names(data)) {
       stop("`", v, "` is not a variable in `data`. `infer_curve()` requires that x and y are names of variables in the data set.")
     }
@@ -269,7 +281,7 @@ prepare_null_specs <- function(results, data, fast = TRUE) {
     spec <- NULL
 
     if (fast && is_lm[[results$model[k]]]) {
-      ols <- prepare_ols_spec(formulas[k], results$x[k], results$estimate[k], p_obs[k],
+      ols <- prepare_ols_spec(formulas[k], terms[k], results$estimate[k], p_obs[k],
                               data, masks[[mask_id[k]]])
       if (!is.null(ols)) {
         # Specifications with the same predictors and rows share one design matrix
@@ -291,6 +303,10 @@ prepare_null_specs <- function(results, data, fast = TRUE) {
     }
 
     if (is.null(spec)) {
+      if (terms[k] != results$x[k]) {
+        stop("The null hypothesis can only be imposed on other terms than `x` (here: '", terms[k],
+             "') for models fitted with `lm` and `fast = TRUE`.")
+      }
       spec <- list(fast = FALSE,
                    mask = mask_id[k],
                    x = results$x[k],
@@ -324,7 +340,8 @@ prepare_null_specs <- function(results, data, fast = TRUE) {
          "(e.g., lm, lmer, or glm with a gaussian family) and unstandardized estimates.")
   }
 
-  keys <- intersect(c("x", "y", "model", "controls", "subsets", sub_cols), names(results))
+  keys <- intersect(c("x", "y", "model", "controls", "subsets", sub_cols,
+                      if (any(terms != results$x)) "term"), names(results))
   observed <- tibble::as_tibble(as.data.frame(results[keys]))
   observed$estimate <- results$estimate
   observed$std.error <- se_obs
@@ -339,7 +356,8 @@ prepare_null_specs <- function(results, data, fast = TRUE) {
 }
 
 
-# Design matrix and null outcome for the fast least-squares route. Returns NULL
+# Design matrix and null outcome for the fast least-squares route (`x` is the term
+# whose estimate was extracted, i.e. a column of the design matrix). Returns NULL
 # if the fast route does not reproduce the observed estimate and p-value
 prepare_ols_spec <- function(formula, x, b, p_obs, data, keep) {
 
@@ -417,10 +435,10 @@ lean_model_function <- function(model_function) {
 # Builds the function that refits all specifications on one bootstrap sample.
 # Everything it needs is passed in, so that parallel workers receive a small,
 # self-contained function
-make_null_worker <- function(n, specs, designs, masks, data, fitters, ols, refit) {
+make_null_worker <- function(n, specs, designs, masks, data, fitters, ols, refit, progress = NULL) {
 
   force(n); force(specs); force(designs); force(masks); force(data)
-  force(fitters); force(ols); force(refit)
+  force(fitters); force(ols); force(refit); force(progress)
 
   function(i) {
 
@@ -447,6 +465,8 @@ make_null_worker <- function(n, specs, designs, masks, data, fitters, ols, refit
       estimate[k] <- res[1]
       p.value[k] <- res[2]
     }
+
+    if (!is.null(progress)) progress()
 
     list(estimate = estimate, p.value = p.value)
   }

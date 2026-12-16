@@ -47,7 +47,14 @@ summary.specr.setup <- function(object,
   cat("  Dependent variable:      ", paste0(unique(object$y), collapse = ", "), "\n")
   cat("  Models:                  ", paste0(unique(object$model), collapse = ", "), "\n")
   cat("  Covariates:              ", paste0(unique(object$specs$controls), collapse = ", "), "\n")
-  cat("  Subsets analyses:        ", paste0(unique(object$specs$subsets), collapse = ", "), "\n\n")
+  cat("  Subsets analyses:        ", paste0(unique(object$specs$subsets), collapse = ", "), "\n")
+  if ("term" %in% names(object$specs)) {
+  cat("  Extracted terms:         ", paste0(unique(object$specs$term), collapse = ", "), "\n")
+  }
+  if (isTRUE(object$n_removed > 0)) {
+  cat("  Complete cases:          ", nrow(object$data), "rows (", object$n_removed, "rows with missing values removed )\n")
+  }
+  cat("\n")
 
 
   cat("Function used to extract parameters:\n\n")
@@ -131,7 +138,7 @@ plot.specr.setup <- function(x,
 
   # one colour per analytical choice (Dark2 palette)
   pal <- c("raw data" = "grey30", model = "#1b9e77", x = "#d95f02", y = "#7570b3",
-           controls = "#e7298a", subsets = "#66a61e")
+           controls = "#e7298a", subsets = "#66a61e", term = "#e6ab02")
   n_specs <- nrow(x$specs)
   n_nodes <- table(lay$level)
   point_size <- ifelse(n_nodes[as.character(lay$level)] > 60, 0.9, 2.2)
@@ -183,7 +190,12 @@ plot.specr.setup <- function(x,
                     options = ifelse(isTRUE(labels) & crowded[as.character(.data$level)],
                                      paths$option_list[as.character(.data$level)], ""))
     width <- diff(range(lay$x))
-    x_min <- min(lay$x) - if (width > 0) width * 0.02 else 0.15
+    # labels are centred at their node; long ones at the margins need more space
+    # (a label of 110 characters fills the width of the tree, see forking_paths())
+    half_label <- ifelse(isTRUE(labels) & !lay$crowded, nchar(lay$option) / 2 / 110 * width, 0)
+    over_left <- max(0, min(lay$x) - (lay$x - half_label))
+    over_right <- max(0, (lay$x + half_label) - max(lay$x))
+    x_min <- min(lay$x) - if (width > 0) over_left + width * 0.02 else 0.15
     p <- p +
       geom_text(data = levels_df,
                 aes(x = x_min, y = .data$y, label = .data$title, colour = .data$level),
@@ -195,7 +207,7 @@ plot.specr.setup <- function(x,
       scale_colour_manual(values = pal, guide = "none") +
       # (a single path has no width; it then gets a fixed one)
       scale_x_continuous(expand = if (width > 0) {
-        expansion(mult = c(0.3, 0.03))
+        expansion(mult = c(0.3, 0.03 + over_right / width))
       } else {
         expansion(add = c(1.5, 0.5))
       }) +
@@ -318,7 +330,14 @@ summary.specr.object <- function(object,
     cat("  Class:                         ", class(object), "-- version:", as.character(utils::packageVersion("specr")), "\n")
     cat("  Cores used:                    ", object$workers, "\n")
     cat("  Duration of fitting process:   ", object$time, "\n")
-    cat("  Number of specifications:      ", as.numeric(object$n_specs), "\n\n")
+    cat("  Number of specifications:      ", as.numeric(object$n_specs), "\n")
+    if (isTRUE(nrow(object$failed) > 0)) {
+    cat("  Dropped specifications:        ", nrow(object$failed), "(see `$failed`)\n")
+    }
+    if ("effect_size" %in% names(object$data)) {
+    cat("  Standardized estimates:        ", unique(object$data$effect_size), "(see ?standardize_curve)\n")
+    }
+    cat("\n")
 
     # Short descriptive analysis across all specifications
     cat("Descriptive summary of the specification curve:\n\n")
@@ -349,7 +368,7 @@ summary.specr.object <- function(object,
     # Head of the result table
     cat("Head of the specification results (first", rows, "rows): \n\n")
     object$data %>%
-      select(-"model_function", -"term") %>%
+      select(-"model_function", -any_of(if (!term_is_choice(object$data)) "term")) %>%
       mutate_if(is.numeric, round, digits) %>%
       utils::head(n = rows) %>%
       print
@@ -407,6 +426,9 @@ summary.specr.object <- function(object,
 print.specr.object <- function(x, ...) {
 
   cat("Models fitted based on", nrow(x$data), "specifications\n")
+  if (isTRUE(nrow(x$failed) > 0)) {
+    cat("Dropped specifications (see `$failed`):", nrow(x$failed), "\n")
+  }
   cat("Number of cores used:", x$workers, "\n\n")
 
   # Short descriptive analysis across all specifications
@@ -454,7 +476,8 @@ print.specr.object <- function(x, ...) {
 #'    Defaults to NULL, but can be any of the present choices (e.g., x, y, controls...),
 #'    given unquoted (`group = x`) or as a string (`group = "x"`).
 #' @param choices A vector specifying which analytic choices should be plotted.
-#'     By default, all choices (x, y, model, controls, subsets) are plotted.
+#'     By default, all choices (x, y, model, controls, subsets, and term, if several
+#'     terms were extracted) are plotted.
 #' @param labels Labels for the two parts of the plot
 #' @param rel_heights vector indicating the relative heights of the plot.
 #' @param desc Logical value indicating whether the curve should the arranged in
@@ -578,6 +601,9 @@ plot.specr.object <- function(x,
   group <- enquo(group)
   type <- match.arg(type, c("default", "curve", "choices", "boxplot", "variance", "samplesizes"))
   choice_labels <- match.arg(choice_labels)
+
+  # Several extracted terms (see `term` in setup()) are a choice of their own
+  if (missing(choices) && term_is_choice(x$data)) choices <- c(choices, "term")
 
   # `group` can also be given as a string (as in summary())
   if (is.character(rlang::quo_get_expr(group))) {
@@ -743,11 +769,17 @@ plot.specr.object <- function(x,
       var_subsets = ""
     }
 
-    if(all(c(var_x, var_y, var_model, var_controls, var_subsets) == "")) {
+    if(term_is_choice(x$data)) {
+      var_term = "+ (1|term)"
+    } else {
+      var_term = ""
+    }
+
+    if(all(c(var_x, var_y, var_model, var_controls, var_subsets, var_term) == "")) {
       stop("The variance decomposition requires at least one analytical choice with more than one option.")
     }
 
-    formula <- paste("estimate ~ 1", var_x, var_y, var_model, var_controls, var_subsets)
+    formula <- paste("estimate ~ 1", var_x, var_y, var_model, var_controls, var_subsets, var_term)
 
    }
 

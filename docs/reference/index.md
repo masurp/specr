@@ -12,6 +12,8 @@ resulting specification curve
   models across all specifications
 - [`infer_curve()`](https://masurp.github.io/specr/reference/infer_curve.md)
   : Inference on the specification curve
+- [`standardize_curve()`](https://masurp.github.io/specr/reference/standardize_curve.md)
+  : Standardize the estimates of a specification curve
 
 ## Summarize results
 
@@ -39,6 +41,15 @@ visualizations.
   : Plot specification curve against curves under the null
 - [`explore_curve()`](https://masurp.github.io/specr/reference/explore_curve.md)
   : Explore the specification curve interactively
+
+## Report results
+
+Text and tables for papers and preregistrations.
+
+- [`report_curve()`](https://masurp.github.io/specr/reference/report_curve.md)
+  : Report a specification curve analysis
+- [`report_choices()`](https://masurp.github.io/specr/reference/report_choices.md)
+  : Table of all analytical choices
 
 ## Data set(s)
 

@@ -170,5 +170,15 @@ At the end of our analysis, it makes sense to explicitly close multisession work
 plan(sequential)
 ```
 
+## Progress bars
 
+`specr()` and `infer_curve()` report their progress via the package [`progressr`](https://progressr.futureverse.org), no matter whether they run sequentially or in parallel. To see a progress bar, wrap the call in `with_progress()`:
 
+```r
+library(progressr)
+with_progress(results <- specr(specs))
+
+# Or switch on progress bars for the entire session
+handlers(global = TRUE)
+results <- specr(specs)
+```

@@ -42,6 +42,8 @@
     <li><h6 class="dropdown-header" data-toc-skip>Going further</h6></li>
     <li><a class="dropdown-item" href="../articles/invest-spec.html">Investigating individual specifications</a></li>
     <li><a class="dropdown-item" href="../articles/inferences.html">Inference on the curve</a></li>
+    <li><a class="dropdown-item" href="../articles/standardization.html">Standardizing estimates</a></li>
+    <li><a class="dropdown-item" href="../articles/reporting.html">Reporting the results</a></li>
     <li><a class="dropdown-item" href="../articles/parallelization.html">Running models in parallel</a></li>
     <li><hr class="dropdown-divider"></li>
     <li><h6 class="dropdown-header" data-toc-skip>Specific models</h6></li>
@@ -248,6 +250,11 @@ messages may appear if models do not converge or have other issues.</p>
 <span>               controls <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"grade"</span><span class="op">)</span>,</span>
 <span>               subsets <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>sex <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/unique.html" class="external-link">unique</a></span><span class="op">(</span><span class="va">d</span><span class="op">$</span><span class="va">sex</span><span class="op">)</span>,</span>
 <span>                              school <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/unique.html" class="external-link">unique</a></span><span class="op">(</span><span class="va">d</span><span class="op">$</span><span class="va">school</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="co">#&gt; Warning: Because of missing values, the specifications are not based on the</span></span>
+<span><span class="co">#&gt; same observations (300 to 301 of 301 rows, before subsetting), so estimates may</span></span>
+<span><span class="co">#&gt; differ due to the sample. Use `complete_cases = TRUE` to use the same</span></span>
+<span><span class="co">#&gt; observations in all specifications, or `complete_cases = FALSE` to keep them as</span></span>
+<span><span class="co">#&gt; they are without this warning.</span></span>
 <span></span>
 <span><span class="co"># Summarize specifications</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/summary.html" class="external-link">summary</a></span><span class="op">(</span><span class="va">specs</span>, rows <span class="op">=</span> <span class="fl">10</span><span class="op">)</span></span>

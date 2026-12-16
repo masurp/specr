@@ -42,6 +42,8 @@
     <li><h6 class="dropdown-header" data-toc-skip>Going further</h6></li>
     <li><a class="dropdown-item" href="../articles/invest-spec.html">Investigating individual specifications</a></li>
     <li><a class="dropdown-item" href="../articles/inferences.html">Inference on the curve</a></li>
+    <li><a class="dropdown-item" href="../articles/standardization.html">Standardizing estimates</a></li>
+    <li><a class="dropdown-item" href="../articles/reporting.html">Reporting the results</a></li>
     <li><a class="dropdown-item" href="../articles/parallelization.html">Running models in parallel</a></li>
     <li><hr class="dropdown-divider"></li>
     <li><h6 class="dropdown-header" data-toc-skip>Specific models</h6></li>
@@ -83,7 +85,12 @@
 fact very versatile and allows to incorporate (almost) any analytic
 choice that one might engage in during data analysis. In this vignette,
 I am going to exemplify how this function can be used to create several
-analytical choices.</p>
+analytical choices: different <a href="#different-independent-and-dependent-variables">variables</a>, <a href="#control-variables">control variables</a>, <a href="#subset-analyses">subsets</a>, and <a href="#other-types-of-models">types of models</a>. It also covers how to
+deal with <a href="#missing-values">missing values</a>, how to extract
+<a href="#extracting-other-estimates">other estimates</a> than that of
+the independent variable (e.g., interactions or factor contrasts), and
+what happens if <a href="#specifications-that-fail">single models
+fail</a>.</p>
 <div class="sourceCode" id="cb1"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://tidyverse.tidyverse.org" class="external-link">tidyverse</a></span><span class="op">)</span></span>
 <span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://masurp.github.io/specr/">specr</a></span><span class="op">)</span></span></code></pre></div>
@@ -798,6 +805,116 @@ case, these are just 7 different types of specifications.</p>
 </div>
 </div>
 <div class="section level2">
+<h2 id="missing-values">Missing values<a class="anchor" aria-label="anchor" href="#missing-values"></a>
+</h2>
+<p>Most models drop all rows with missing values in the variables they
+include. If, e.g., a control variable contains missing values,
+specifications with and without it are based on different observations,
+and differences between their estimates may be due to the different
+samples instead of the control variable. <code><a href="../reference/setup.html">setup()</a></code> therefore
+warns if this is the case:</p>
+<div class="sourceCode" id="cb37"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="co"># Add some missing values</span></span>
+<span><span class="va">example_na</span> <span class="op">&lt;-</span> <span class="va">example_data</span></span>
+<span><span class="va">example_na</span><span class="op">$</span><span class="va">c1</span><span class="op">[</span><span class="fl">1</span><span class="op">:</span><span class="fl">300</span><span class="op">]</span> <span class="op">&lt;-</span> <span class="cn">NA</span></span>
+<span></span>
+<span><span class="va">specs</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/setup.html">setup</a></span><span class="op">(</span>data <span class="op">=</span> <span class="va">example_na</span>,</span>
+<span>               x <span class="op">=</span> <span class="st">"x1"</span>,</span>
+<span>               y <span class="op">=</span> <span class="st">"y1"</span>,</span>
+<span>               model <span class="op">=</span> <span class="st">"lm"</span>,</span>
+<span>               controls <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"c1"</span>, <span class="st">"c2"</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
+<pre><code><span><span class="co">## Warning: Because of missing values, the specifications are not based on the</span></span>
+<span><span class="co">## same observations (700 to 1000 of 1000 rows, before subsetting), so estimates</span></span>
+<span><span class="co">## may differ due to the sample. Use `complete_cases = TRUE` to use the same</span></span>
+<span><span class="co">## observations in all specifications, or `complete_cases = FALSE` to keep them as</span></span>
+<span><span class="co">## they are without this warning.</span></span></code></pre>
+<p>With <code>complete_cases = TRUE</code>, only rows without missing
+values in any of the variables are used, so that all specifications are
+based on the same observations (apart from subsets). If the differing
+samples are intended, <code>complete_cases = FALSE</code> switches off
+the warning.</p>
+<div class="sourceCode" id="cb39"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">specs</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/setup.html">setup</a></span><span class="op">(</span>data <span class="op">=</span> <span class="va">example_na</span>,</span>
+<span>               x <span class="op">=</span> <span class="st">"x1"</span>,</span>
+<span>               y <span class="op">=</span> <span class="st">"y1"</span>,</span>
+<span>               model <span class="op">=</span> <span class="st">"lm"</span>,</span>
+<span>               controls <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"c1"</span>, <span class="st">"c2"</span><span class="op">)</span>,</span>
+<span>               complete_cases <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span></code></pre></div>
+<pre><code><span><span class="co">## complete_cases = TRUE: 300 of 1000 rows with missing values are removed for all specifications.</span></span></code></pre>
+<div class="sourceCode" id="cb41"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="co"># All specifications are now based on the same 700 observations</span></span>
+<span><span class="fu"><a href="../reference/specr.html">specr</a></span><span class="op">(</span><span class="va">specs</span><span class="op">)</span><span class="op">$</span><span class="va">data</span> <span class="op"><a href="https://magrittr.tidyverse.org/reference/pipe.html" class="external-link">%&gt;%</a></span></span>
+<span>  <span class="fu"><a href="https://dplyr.tidyverse.org/reference/select.html" class="external-link">select</a></span><span class="op">(</span><span class="va">controls</span>, <span class="va">estimate</span>, <span class="va">fit_nobs</span><span class="op">)</span></span></code></pre></div>
+<pre><code><span><span class="co">## <span style="color: #949494;"># A tibble: 4 × 3</span></span></span>
+<span><span class="co">##   controls      estimate fit_nobs</span></span>
+<span><span class="co">##   <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>            <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>    <span style="color: #949494; font-style: italic;">&lt;int&gt;</span></span></span>
+<span><span class="co">## <span style="color: #BCBCBC;">1</span> no covariates    0.577      700</span></span>
+<span><span class="co">## <span style="color: #BCBCBC;">2</span> c1               0.573      700</span></span>
+<span><span class="co">## <span style="color: #BCBCBC;">3</span> c2               0.568      700</span></span>
+<span><span class="co">## <span style="color: #BCBCBC;">4</span> c1 + c2          0.564      700</span></span></code></pre>
+<p>The following should be kept in mind:</p>
+<ul>
+<li>A row is removed if any variable that is used in any of the formulas
+is missing (independent, dependent, and control variables, as well as
+variables in <code>add_to_formula</code>). A single control variable
+with many missing values can thus reduce the sample of the entire
+analysis.</li>
+<li>Missing values in subset variables do not remove a row. It is still
+used in the specifications without this subset.</li>
+<li>Variables that are only used within custom model functions (e.g.,
+weights) cannot be detected.</li>
+<li>
+<code><a href="../reference/infer_curve.html">infer_curve()</a></code> has to be based on the same data. Pass
+the setup instead of the original data set:
+<code>infer_curve(results, specs)</code>.</li>
+</ul>
+<p>Note that estimates can be biased in both cases (with and without
+<code>complete_cases = TRUE</code>) if values are not missing completely
+at random.</p>
+</div>
+<div class="section level2">
+<h2 id="extracting-other-estimates">Extracting other estimates<a class="anchor" aria-label="anchor" href="#extracting-other-estimates"></a>
+</h2>
+<p>By default, <code><a href="../reference/specr.html">specr()</a></code> extracts the estimate of the
+independent variable. The argument <code>term</code> allows to extract
+any other estimate instead. <code>{x}</code> and <code>{y}</code> are
+placeholders for the variables of each specification, which can also be
+used in <code>add_to_formula</code>. Here, we extract the interaction of
+each independent variable with <code>c1</code>:</p>
+<div class="sourceCode" id="cb43"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">specs</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/setup.html">setup</a></span><span class="op">(</span>data <span class="op">=</span> <span class="va">example_data</span>,</span>
+<span>               x <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"x1"</span>, <span class="st">"x2"</span><span class="op">)</span>,</span>
+<span>               y <span class="op">=</span> <span class="st">"y1"</span>,</span>
+<span>               model <span class="op">=</span> <span class="st">"lm"</span>,</span>
+<span>               controls <span class="op">=</span> <span class="st">"c2"</span>,</span>
+<span>               add_to_formula <span class="op">=</span> <span class="st">"c1 + {x}:c1"</span>,</span>
+<span>               term <span class="op">=</span> <span class="st">"{x}:c1"</span><span class="op">)</span></span>
+<span></span>
+<span><span class="co"># Check the terms</span></span>
+<span><span class="va">specs</span><span class="op">$</span><span class="va">specs</span> <span class="op"><a href="https://magrittr.tidyverse.org/reference/pipe.html" class="external-link">%&gt;%</a></span></span>
+<span>  <span class="fu"><a href="https://dplyr.tidyverse.org/reference/select.html" class="external-link">select</a></span><span class="op">(</span><span class="va">x</span>, <span class="va">controls</span>, <span class="va">term</span>, <span class="va">formula</span><span class="op">)</span></span></code></pre></div>
+<pre><code><span><span class="co">## <span style="color: #949494;"># A tibble: 4 × 4</span></span></span>
+<span><span class="co">##   x     controls      term  formula                  </span></span>
+<span><span class="co">##   <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span> <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>         <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span> <span style="color: #949494; font-style: italic;">&lt;glue&gt;</span>                   </span></span>
+<span><span class="co">## <span style="color: #BCBCBC;">1</span> x1    no covariates x1:c1 y1 ~ x1 + 1 + c1 + x1:c1 </span></span>
+<span><span class="co">## <span style="color: #BCBCBC;">2</span> x1    c2            x1:c1 y1 ~ x1 + c2 + c1 + x1:c1</span></span>
+<span><span class="co">## <span style="color: #BCBCBC;">3</span> x2    no covariates x2:c1 y1 ~ x2 + 1 + c1 + x2:c1 </span></span>
+<span><span class="co">## <span style="color: #BCBCBC;">4</span> x2    c2            x2:c1 y1 ~ x2 + c2 + c1 + x2:c1</span></span></code></pre>
+<p>If several terms are given, each is treated as a specification of its
+own. This way, all contrasts of a factor can be included:</p>
+<div class="sourceCode" id="cb45"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">specs</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/setup.html">setup</a></span><span class="op">(</span>data <span class="op">=</span> <span class="va">example_data</span>,</span>
+<span>               x <span class="op">=</span> <span class="st">"group1"</span>,</span>
+<span>               y <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"y1"</span>, <span class="st">"y2"</span><span class="op">)</span>,</span>
+<span>               model <span class="op">=</span> <span class="st">"lm"</span>,</span>
+<span>               controls <span class="op">=</span> <span class="st">"c1"</span>,</span>
+<span>               term <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"group1old"</span>, <span class="st">"group1young"</span><span class="op">)</span><span class="op">)</span></span>
+<span></span>
+<span><span class="va">results</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/specr.html">specr</a></span><span class="op">(</span><span class="va">specs</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">results</span><span class="op">)</span></span></code></pre></div>
+<p><img src="different-specifications_files/figure-html/unnamed-chunk-16-1.png" class="r-plt" alt="" width="768"></p>
+</div>
+<div class="section level2">
 <h2 id="other-types-of-models">Other types of models<a class="anchor" aria-label="anchor" href="#other-types-of-models"></a>
 </h2>
 <p>The argument <code>model</code> in <code><a href="../reference/setup.html">setup()</a></code> accepts any
@@ -814,7 +931,8 @@ labels for the models.</p>
 independent variable, the extraction function (<code>fun1</code>) has to
 return a term that is named like <code>x</code>. The independent
 variables should hence be numeric (factors result in terms such as “xB”;
-recode them as dummy variables instead).</p>
+see <a href="#extracting-other-estimates">above</a> for how to extract
+these).</p>
 <div class="section level3">
 <h3 id="weighted-regression">Weighted regression<a class="anchor" aria-label="anchor" href="#weighted-regression"></a>
 </h3>
@@ -822,7 +940,7 @@ recode them as dummy variables instead).</p>
 variable in the data set, a custom function can pass them on to
 <code><a href="https://rdrr.io/r/stats/lm.html" class="external-link">lm()</a></code>. Here, we simulate a weight variable and compare
 unweighted and weighted models:</p>
-<div class="sourceCode" id="cb37"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb46"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># Simulate weights</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/Random.html" class="external-link">set.seed</a></span><span class="op">(</span><span class="fl">42</span><span class="op">)</span></span>
 <span><span class="va">data_weights</span> <span class="op">&lt;-</span> <span class="va">example_data</span> <span class="op"><a href="https://magrittr.tidyverse.org/reference/pipe.html" class="external-link">%&gt;%</a></span></span>
@@ -843,7 +961,7 @@ unweighted and weighted models:</p>
 <span><span class="co"># Run analysis and plot results</span></span>
 <span><span class="va">results</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/specr.html">specr</a></span><span class="op">(</span><span class="va">specs</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">results</span>, choices <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"x"</span>, <span class="st">"model"</span>, <span class="st">"controls"</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
-<p><img src="different-specifications_files/figure-html/unnamed-chunk-13-1.png" class="r-plt" alt="" width="700"></p>
+<p><img src="different-specifications_files/figure-html/unnamed-chunk-17-1.png" class="r-plt" alt="" width="700"></p>
 <p>For complex survey designs, wrappers around
 e.g. <code>survey::svyglm()</code> can be used in the same way.</p>
 </div>
@@ -859,7 +977,7 @@ around <code><a href="https://rdrr.io/pkg/survival/man/coxph.html" class="extern
 ratios. As no effect corresponds to a hazard ratio of 1, we pass
 <code>null = 1</code> to <code><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot()</a></code> to highlight the
 significant specifications correctly.</p>
-<div class="sourceCode" id="cb38"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb47"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://github.com/therneau/survival" class="external-link">survival</a></span><span class="op">)</span></span>
 <span></span>
 <span><span class="co"># Deaths in the data set `colon` from the package survival</span></span>
@@ -877,12 +995,17 @@ significant specifications correctly.</p>
 <span>               y <span class="op">=</span> <span class="st">"Surv(time, status)"</span>,</span>
 <span>               model <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>cox <span class="op">=</span> <span class="va">cox_model</span><span class="op">)</span>,</span>
 <span>               controls <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"sex"</span>, <span class="st">"obstruct"</span>, <span class="st">"perfor"</span><span class="op">)</span>,</span>
-<span>               fun1 <span class="op">=</span> <span class="kw">function</span><span class="op">(</span><span class="va">x</span><span class="op">)</span> <span class="fu">broom</span><span class="fu">::</span><span class="fu"><a href="https://generics.r-lib.org/reference/tidy.html" class="external-link">tidy</a></span><span class="op">(</span><span class="va">x</span>, exponentiate <span class="op">=</span> <span class="cn">TRUE</span>, conf.int <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span><span class="op">)</span></span>
-<span></span>
-<span><span class="co"># Run analysis and plot results (hazard ratios)</span></span>
+<span>               fun1 <span class="op">=</span> <span class="kw">function</span><span class="op">(</span><span class="va">x</span><span class="op">)</span> <span class="fu">broom</span><span class="fu">::</span><span class="fu"><a href="https://generics.r-lib.org/reference/tidy.html" class="external-link">tidy</a></span><span class="op">(</span><span class="va">x</span>, exponentiate <span class="op">=</span> <span class="cn">TRUE</span>, conf.int <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
+<pre><code><span><span class="co">## Warning: Because of missing values, the specifications are not based on the</span></span>
+<span><span class="co">## same observations (911 to 929 of 929 rows, before subsetting), so estimates may</span></span>
+<span><span class="co">## differ due to the sample. Use `complete_cases = TRUE` to use the same</span></span>
+<span><span class="co">## observations in all specifications, or `complete_cases = FALSE` to keep them as</span></span>
+<span><span class="co">## they are without this warning.</span></span></code></pre>
+<div class="sourceCode" id="cb49"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="co"># Run analysis and plot results (hazard ratios)</span></span>
 <span><span class="va">results</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/specr.html">specr</a></span><span class="op">(</span><span class="va">specs</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">results</span>, null <span class="op">=</span> <span class="fl">1</span>, choices <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"x"</span>, <span class="st">"controls"</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
-<p><img src="different-specifications_files/figure-html/unnamed-chunk-14-1.png" class="r-plt" alt="" width="700"></p>
+<p><img src="different-specifications_files/figure-html/unnamed-chunk-18-1.png" class="r-plt" alt="" width="700"></p>
 </div>
 <div class="section level3">
 <h3 id="fixed-effects-models">Fixed effects models<a class="anchor" aria-label="anchor" href="#fixed-effects-models"></a>
@@ -891,7 +1014,7 @@ significant specifications correctly.</p>
 <code>|</code> in the formula. A wrapper can add the fixed effects to
 the formula that <code><a href="../reference/setup.html">setup()</a></code> creates and also set the type of
 standard errors:</p>
-<div class="sourceCode" id="cb39"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb50"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># Custom model function (fixed effects for group3 and heteroskedasticity-robust</span></span>
 <span><span class="co"># standard errors; with real panel data, they can be clustered e.g. via `cluster = ~id`)</span></span>
 <span><span class="va">feols_fe</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">formula</span>, <span class="va">data</span><span class="op">)</span> <span class="op">{</span></span>
@@ -911,7 +1034,7 @@ standard errors:</p>
 <span><span class="co"># Run analysis and plot results</span></span>
 <span><span class="va">results</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/specr.html">specr</a></span><span class="op">(</span><span class="va">specs</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">results</span>, choices <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"x"</span>, <span class="st">"y"</span>, <span class="st">"model"</span>, <span class="st">"controls"</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
-<p><img src="different-specifications_files/figure-html/unnamed-chunk-15-1.png" class="r-plt" alt="" width="700"></p>
+<p><img src="different-specifications_files/figure-html/unnamed-chunk-19-1.png" class="r-plt" alt="" width="700"></p>
 </div>
 <div class="section level3">
 <h3 id="multilevel-models-with-p-values">Multilevel models with p-values<a class="anchor" aria-label="anchor" href="#multilevel-models-with-p-values"></a>
@@ -921,7 +1044,7 @@ Using <code><a href="https://rdrr.io/pkg/lmerTest/man/lmer.html" class="external
 with p-values (based on Satterthwaite’s degrees of freedom), which are
 extracted with <code><a href="https://generics.r-lib.org/reference/tidy.html" class="external-link">broom.mixed::tidy()</a></code>. For more details on
 multilevel models, see <code><a href="../articles/multilevel-models.html">vignette("multilevel-models")</a></code>.</p>
-<div class="sourceCode" id="cb40"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb51"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">specs</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/setup.html">setup</a></span><span class="op">(</span>data <span class="op">=</span> <span class="va">example_data</span>,</span>
 <span>               x <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"x1"</span>, <span class="st">"x2"</span><span class="op">)</span>,</span>
 <span>               y <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"y1"</span>, <span class="st">"y2"</span><span class="op">)</span>,</span>
@@ -933,11 +1056,56 @@ multilevel models, see <code><a href="../articles/multilevel-models.html">vignet
 <span></span>
 <span><span class="va">results</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/specr.html">specr</a></span><span class="op">(</span><span class="va">specs</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">results</span><span class="op">)</span></span></code></pre></div>
+</div>
+</div>
+<div class="section level2">
+<h2 id="specifications-that-fail">Specifications that fail<a class="anchor" aria-label="anchor" href="#specifications-that-fail"></a>
+</h2>
+<p>In a large multiverse, some models may stop with an error, e.g.,
+because a subset is too small. <code><a href="../reference/specr.html">specr()</a></code> drops such
+specifications with a warning and keeps all others. In this example,
+only two persons belong to the subset “tiny”, which is not enough to
+estimate the models (here, we use a model function that requires at
+least 30 observations):</p>
+<div class="sourceCode" id="cb52"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">example_tiny</span> <span class="op">&lt;-</span> <span class="va">example_data</span> <span class="op"><a href="https://magrittr.tidyverse.org/reference/pipe.html" class="external-link">%&gt;%</a></span></span>
+<span>  <span class="fu"><a href="https://dplyr.tidyverse.org/reference/mutate.html" class="external-link">mutate</a></span><span class="op">(</span>size <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"tiny"</span>, <span class="st">"tiny"</span>, <span class="fu"><a href="https://rdrr.io/r/base/rep.html" class="external-link">rep</a></span><span class="op">(</span><span class="st">"large"</span>, <span class="fu"><a href="https://dplyr.tidyverse.org/reference/context.html" class="external-link">n</a></span><span class="op">(</span><span class="op">)</span> <span class="op">-</span> <span class="fl">2</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span>
+<span></span>
+<span><span class="va">lm_min_30</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">formula</span>, <span class="va">data</span><span class="op">)</span> <span class="op">{</span></span>
+<span>  <span class="kw">if</span> <span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/nrow.html" class="external-link">nrow</a></span><span class="op">(</span><span class="va">data</span><span class="op">)</span> <span class="op">&lt;</span> <span class="fl">30</span><span class="op">)</span> <span class="kw"><a href="https://rdrr.io/r/base/stop.html" class="external-link">stop</a></span><span class="op">(</span><span class="st">"only "</span>, <span class="fu"><a href="https://rdrr.io/r/base/nrow.html" class="external-link">nrow</a></span><span class="op">(</span><span class="va">data</span><span class="op">)</span>, <span class="st">" observations"</span><span class="op">)</span></span>
+<span>  <span class="fu"><a href="https://rdrr.io/r/stats/lm.html" class="external-link">lm</a></span><span class="op">(</span><span class="va">formula</span>, data <span class="op">=</span> <span class="va">data</span><span class="op">)</span></span>
+<span><span class="op">}</span></span>
+<span></span>
+<span><span class="va">specs</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/setup.html">setup</a></span><span class="op">(</span>data <span class="op">=</span> <span class="va">example_tiny</span>,</span>
+<span>               x <span class="op">=</span> <span class="st">"x1"</span>,</span>
+<span>               y <span class="op">=</span> <span class="st">"y1"</span>,</span>
+<span>               model <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>lm <span class="op">=</span> <span class="va">lm_min_30</span><span class="op">)</span>,</span>
+<span>               controls <span class="op">=</span> <span class="st">"c1"</span>,</span>
+<span>               subsets <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>size <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"tiny"</span>, <span class="st">"large"</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span>
+<span></span>
+<span><span class="va">results</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/specr.html">specr</a></span><span class="op">(</span><span class="va">specs</span><span class="op">)</span></span></code></pre></div>
+<pre><code><span><span class="co">## Warning: 2 of 6 specification(s) could not be fitted and were dropped. First</span></span>
+<span><span class="co">## error: only 2 observations (lm: y1 ~ x1 + 1). See `$failed` of the results for</span></span>
+<span><span class="co">## all errors.</span></span></code></pre>
+<p>The dropped specifications are listed with their error messages:</p>
+<div class="sourceCode" id="cb54"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">results</span><span class="op">$</span><span class="va">failed</span> <span class="op"><a href="https://magrittr.tidyverse.org/reference/pipe.html" class="external-link">%&gt;%</a></span></span>
+<span>  <span class="fu"><a href="https://dplyr.tidyverse.org/reference/select.html" class="external-link">select</a></span><span class="op">(</span><span class="va">x</span>, <span class="va">y</span>, <span class="va">controls</span>, <span class="va">subsets</span>, <span class="va">error</span><span class="op">)</span></span></code></pre></div>
+<pre><code><span><span class="co">## <span style="color: #949494;"># A tibble: 2 × 5</span></span></span>
+<span><span class="co">##   x     y     controls      subsets error              </span></span>
+<span><span class="co">##   <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span> <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span> <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>         <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>   <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>              </span></span>
+<span><span class="co">## <span style="color: #BCBCBC;">1</span> x1    y1    no covariates tiny    only 2 observations</span></span>
+<span><span class="co">## <span style="color: #BCBCBC;">2</span> x1    y1    c1            tiny    only 2 observations</span></span></code></pre>
+<p>This also includes specifications whose model did not return the
+requested estimate. <code><a href="../reference/specr.html">specr()</a></code> only stops if all models fail.
+Models that only give a warning (e.g., <code><a href="https://rdrr.io/pkg/lme4/man/lmer.html" class="external-link">lme4::lmer()</a></code> if it
+does not converge) are kept, so warnings should be checked. The number
+of dropped specifications should be reported (see
+<code><a href="../articles/reporting.html">vignette("reporting")</a></code>).</p>
 <p>There are of course many more types of analytical decisions. For some
 more examples, see some of the other vignettes. If you have a specific
 type of analytical decision that you don’t know how to include, feel
 free to open an issue on github.</p>
-</div>
 </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>
     </nav></aside>

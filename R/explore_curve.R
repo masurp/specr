@@ -107,9 +107,13 @@ explore_curve <- function(x,
     stop("`digits` must be a single non-negative number.", call. = FALSE)
   }
 
+  # Several extracted terms (see `term` in setup()) are a choice of their own
+  choices_given <- !missing(choices)
+  if (!choices_given && term_is_choice(df)) choices <- c(choices, "term")
+
   payload <- curve_payload(df,
                            choices = choices,
-                           choices_given = !missing(choices),
+                           choices_given = choices_given,
                            labels = labels,
                            null = null,
                            desc = isTRUE(desc),
@@ -273,7 +277,7 @@ choice_options <- function(col, values) {
 choice_title <- function(key, labels) {
   if (!is.null(labels) && key %in% names(labels)) return(unname(labels[[key]]))
   defaults <- c(x = "Independent variable", y = "Dependent variable", model = "Model",
-                controls = "Controls", subsets = "Subsets")
+                controls = "Controls", subsets = "Subsets", term = "Term")
   if (key %in% names(defaults)) unname(defaults[[key]]) else key
 }
 

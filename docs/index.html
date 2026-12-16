@@ -44,6 +44,8 @@
     <li><h6 class="dropdown-header" data-toc-skip>Going further</h6></li>
     <li><a class="dropdown-item" href="articles/invest-spec.html">Investigating individual specifications</a></li>
     <li><a class="dropdown-item" href="articles/inferences.html">Inference on the curve</a></li>
+    <li><a class="dropdown-item" href="articles/standardization.html">Standardizing estimates</a></li>
+    <li><a class="dropdown-item" href="articles/reporting.html">Reporting the results</a></li>
     <li><a class="dropdown-item" href="articles/parallelization.html">Running models in parallel</a></li>
     <li><hr class="dropdown-divider"></li>
     <li><h6 class="dropdown-header" data-toc-skip>Specific models</h6></li>
@@ -133,7 +135,7 @@
 <span><span class="co"># Plot Specification Curve ----</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">results</span><span class="op">)</span></span></code></pre></div>
 <p><img src="reference/figures/README-unnamed-chunk-2-1.png" alt="Specification curve (estimates ranked from lowest to highest with confidence intervals) and the analytical choices of each specification" width="100%"></p>
-<p>In the development version, <code>explore_curve(results)</code> opens the specification curve as an interactive page in the web browser, in which every analytical choice can be switched on and off. See <a href="https://masurp.github.io/specr/articles/explore-curve.html">this article</a> for a live demo.</p>
+<p>In the development version, <code>explore_curve(results)</code> opens the specification curve as an interactive page in the web browser, in which every analytical choice can be switched on and off. See <a href="https://masurp.github.io/specr/articles/explore-curve.html">this article</a> for a live demo. In addition, <code><a href="reference/standardize_curve.html">standardize_curve()</a></code> converts the estimates into <a href="https://masurp.github.io/specr/articles/standardization.html">comparable effect sizes</a>, and <code><a href="reference/report_curve.html">report_curve()</a></code> writes a draft of the <a href="https://masurp.github.io/specr/articles/reporting.html">methods and results paragraphs</a>.</p>
 </div>
 <div class="section level3">
 <h3 id="how-to-cite-this-package">How to cite this package<a class="anchor" aria-label="anchor" href="#how-to-cite-this-package"></a>

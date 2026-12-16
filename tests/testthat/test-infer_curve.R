@@ -38,7 +38,8 @@ test_that("each specification is refitted on its own number of observations", {
   d <- example_data
   d$c1[1:50] <- NA
   specs_na <- setup(data = d, x = c("x1", "x2"), y = "y1", model = "lm",
-                    controls = c("c1", "c2"), subsets = list(group2 = c("female", "male")))
+                    controls = c("c1", "c2"), subsets = list(group2 = c("female", "male")),
+                    complete_cases = FALSE)
   results_na <- specr(specs_na)
   prep <- prepare_null_specs(results_na$data, as.data.frame(d))
   n_rows <- vapply(prep$specs, function(s) nrow(prep$designs[[s$design]]$X), numeric(1))
@@ -134,11 +135,9 @@ test_that("results are reproducible with set.seed()", {
 
 test_that("parallel and sequential resampling give identical results", {
   skip_on_cran()
-  skip_on_os("windows")
-  skip_if_not(future::supportsMulticore())
   set.seed(10)
   sequential <- infer_curve(results, specs, n_samples = 10)
-  old_plan <- future::plan(future::multicore, workers = 2)
+  old_plan <- future::plan(future::multisession, workers = 2)
   on.exit(future::plan(old_plan), add = TRUE)
   set.seed(10)
   parallel <- infer_curve(results, specs, n_samples = 10)

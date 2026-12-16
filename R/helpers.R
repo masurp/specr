@@ -128,6 +128,10 @@ forking_paths <- function(specs, max_chars = 110, max_nodes = 30) {
   choices <- c("model", "x", "y", "controls", "subsets")
   titles <- c(model = "Model", x = "Independent variable", y = "Dependent variable",
               controls = "Control variables", subsets = "Subsets")
+  if (term_is_choice(specs)) {
+    choices <- c(choices, "term")
+    titles <- c(titles, term = "Term")
+  }
 
   specs <- specs %>%
     dplyr::select(dplyr::all_of(choices)) %>%

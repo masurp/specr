@@ -24,7 +24,8 @@ all specifications with their original model function. Defaults to \code{TRUE}.}
 
 \item{...}{Further arguments passed to \code{\link[furrr:future_map]{furrr::future_map()}}, e.g.
 \code{.progress = TRUE}. The argument \code{.options} cannot be set, because the
-resampling always uses \code{furrr_options(seed = TRUE)}.}
+resampling always uses \code{furrr_options(seed = TRUE)}. For progress bars that also
+work sequentially, use \code{progressr::with_progress()} (see \code{\link[=specr]{specr()}}).}
 }
 \value{
 An object of class \code{specr.infer}, a list that includes the observed
@@ -69,7 +70,10 @@ unstandardized estimates. Before resampling, \code{infer_curve()} refits every
 specification on the full data with \eqn{y^*_k} and stops if the estimate is
 not zero, which catches models and extraction functions for which this does
 not hold (e.g., logistic regression). Structural equation models (\code{lavaan})
-are not supported. Note that rows are resampled independently, which ignores
+are not supported. If another estimate than that of \code{x} was extracted (see \code{term}
+in \code{\link[=setup]{setup()}}), e.g. an interaction or a contrast of a factor, the null is imposed
+on this estimate, which is only possible for models fitted with \code{lm} (and
+\code{fast = TRUE}). Note that rows are resampled independently, which ignores
 clustering (e.g., in multilevel data).
 
 \bold{Interpretation}

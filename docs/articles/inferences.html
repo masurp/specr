@@ -42,6 +42,8 @@
     <li><h6 class="dropdown-header" data-toc-skip>Going further</h6></li>
     <li><a class="dropdown-item" href="../articles/invest-spec.html">Investigating individual specifications</a></li>
     <li><a class="dropdown-item" href="../articles/inferences.html">Inference on the curve</a></li>
+    <li><a class="dropdown-item" href="../articles/standardization.html">Standardizing estimates</a></li>
+    <li><a class="dropdown-item" href="../articles/reporting.html">Reporting the results</a></li>
     <li><a class="dropdown-item" href="../articles/parallelization.html">Running models in parallel</a></li>
     <li><hr class="dropdown-divider"></li>
     <li><h6 class="dropdown-header" data-toc-skip>Specific models</h6></li>
@@ -181,7 +183,10 @@ independent and dependent variables, and unstandardized estimates.
 <code><a href="../reference/infer_curve.html">infer_curve()</a></code> checks this before resampling (by refitting
 every specification on its modified dependent variable, which has to
 yield an estimate of zero) and stops otherwise. For example, logistic
-regression models or structural equation models are not supported.</p>
+regression models or structural equation models are not supported. If
+the dependent variables are measured on different scales, see
+<code><a href="../articles/standardization.html">vignette("standardization")</a></code> for how to obtain a meaningful
+median.</p>
 </div>
 <div class="section level2">
 <h2 id="preparations">Preparations<a class="anchor" aria-label="anchor" href="#preparations"></a>
@@ -241,7 +246,7 @@ and in different subsets of the data.</p>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt;   Class:                          specr.object -- version: 1.1.0.9000 </span></span>
 <span><span class="co">#&gt;   Cores used:                     1 </span></span>
-<span><span class="co">#&gt;   Duration of fitting process:    0.069 sec elapsed </span></span>
+<span><span class="co">#&gt;   Duration of fitting process:    0.071 sec elapsed </span></span>
 <span><span class="co">#&gt;   Number of specifications:       24 </span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt; Descriptive summary of the specification curve:</span></span>
@@ -297,7 +302,7 @@ seed to make the results reproducible.</p>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt;   Class:                           specr.infer -- version: 1.1.0.9000 </span></span>
 <span><span class="co">#&gt;   Cores used:                      1 </span></span>
-<span><span class="co">#&gt;   Duration of fitting process:     0.883 sec elapsed </span></span>
+<span><span class="co">#&gt;   Duration of fitting process:     0.885 sec elapsed </span></span>
 <span><span class="co">#&gt;   Number of specifications:        24 </span></span>
 <span><span class="co">#&gt;   Number of bootstrap samples:     1000 </span></span>
 <span><span class="co">#&gt; </span></span>

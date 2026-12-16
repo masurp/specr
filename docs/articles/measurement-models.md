@@ -180,6 +180,11 @@ converge or have other issues.
 `               controls ``=`` `[`c`](https://rdrr.io/r/base/c.html)`(``"grade"``)``,`\
 `               subsets ``=`` `[`list`](https://rdrr.io/r/base/list.html)`(``sex ``=`` `[`unique`](https://rdrr.io/r/base/unique.html)`(``d``$``sex``)``,`\
 `                              school ``=`` `[`unique`](https://rdrr.io/r/base/unique.html)`(``d``$``school``)``)``)`\
+`#> Warning: Because of missing values, the specifications are not based on the`\
+`#> same observations (300 to 301 of 301 rows, before subsetting), so estimates may`\
+`` #> differ due to the sample. Use `complete_cases = TRUE` to use the same ``\
+`` #> observations in all specifications, or `complete_cases = FALSE` to keep them as ``\
+`#> they are without this warning.`\
 \
 `# Summarize specifications`\
 [`summary`](https://rdrr.io/r/base/summary.html)`(``specs``, rows ``=`` ``10``)`\

@@ -6,6 +6,24 @@
 
 * `plot()` of a `specr.setup` object draws a clearer garden of forking paths: a single labelled tree instead of a bar chart next to an unlabelled tree. Each level is named after its analytical choice and number of options, the options are written at the nodes (or listed below the name of the level if there are too many nodes), each choice has its own colour, and the number of specifications is shown below the tree. Options keep the order given in `setup()`. The new argument `labels = FALSE` leaves out the options.
 
+* `specr()` no longer stops if a single model fails. Specifications that cannot be fitted are dropped with a warning, all others are kept, and the new element `failed` of the results lists the dropped specifications with their error messages. `specr()` still stops if none of the models can be fitted.
+
+* `setup()` gains the argument `term` to extract other estimates than that of `x`, e.g. interactions (`term = "{x}:c1"`) or the contrasts of a factor (`term = c("groupB", "groupC")`). Several terms are treated as separate specifications and shown as an additional choice in plots and summaries. The placeholders `{x}` and `{y}` are replaced by the variables of each specification and can also be used in `add_to_formula` (GitHub issues #42 and #47). `infer_curve()` supports other terms for models fitted with `lm`.
+
+* `setup()` warns if specifications are based on different observations because of missing values. With the new argument `complete_cases = TRUE`, all specifications use the same observations; `complete_cases = FALSE` switches off the warning.
+
+* New function `standardize_curve()` to convert the estimates into comparable effect sizes: standardized regression coefficients, standardized mean differences, or partial correlations. See `vignette("standardization")`.
+
+* New functions `report_curve()`, which writes a methods and a results paragraph (or a methods paragraph for a preregistration), and `report_choices()`, which creates a table of all analytical choices. See `vignette("reporting")`.
+
+* `specr()` and `infer_curve()` report their progress via the package `progressr`, sequentially and in parallel: use `progressr::with_progress(specr(specs))` to see a progress bar.
+
+## Other changes
+
+* `vignette("different-specifications")` has new sections on missing values, extracting other estimates, and specifications that fail.
+
+* The tests no longer use `future::supportsMulticore()`, which will be removed from the package future (GitHub issue #49).
+
 # specr 1.1.0
 
 CRAN release: 2026-10-16

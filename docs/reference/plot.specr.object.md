@@ -71,7 +71,8 @@ plot(
 - choices:
 
   A vector specifying which analytic choices should be plotted. By
-  default, all choices (x, y, model, controls, subsets) are plotted.
+  default, all choices (x, y, model, controls, subsets, and term, if
+  several terms were extracted) are plotted.
 
 - labels:
 

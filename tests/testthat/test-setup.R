@@ -160,7 +160,7 @@ test_that("setup creates a specr.setup object with all elements", {
                  simplify = TRUE)
   expect_s3_class(specs, "specr.setup")
   expect_named(specs, c("specs", "n_specs", "x", "y", "model", "controls", "subsets",
-                        "fun1", "fun2", "add_to_formula", "data"))
+                        "fun1", "fun2", "add_to_formula", "term", "n_removed", "data"))
   expect_equal(specs$n_specs, nrow(specs$specs))
   expect_identical(specs$data, example_data)
   expect_equal(specs$subsets, "group1")

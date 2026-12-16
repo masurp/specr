@@ -46,6 +46,7 @@ Suggests:
     testthat (>= 3.0.0),
     tidyverse,
     performance,
+    progressr,
     rmarkdown,
     survival,
     withr

@@ -14,7 +14,9 @@ setup(
   add_to_formula = NULL,
   fun1 = function(x) broom::tidy(x, conf.int = TRUE),
   fun2 = function(x) broom::glance(x),
-  simplify = FALSE
+  simplify = FALSE,
+  term = NULL,
+  complete_cases = NULL
 )
 }
 \arguments{
@@ -51,7 +53,9 @@ subgroups (e.g. \code{list(group2 = c("female"))}). In this case, the specificat
 will include "all" (no subset) and "only females". See examples for more details. Missing values (NA) among the subset values are ignored.}
 
 \item{add_to_formula}{A string specifying aspects that should always be
-included in the formula (e.g. a constant covariate, random effect structures...)}
+included in the formula (e.g. a constant covariate, random effect structures...).
+The placeholders \code{{x}} and \code{{y}} are replaced by the independent and dependent
+variable of each specification (e.g., \code{"{x}:c1"} to add an interaction).}
 
 \item{fun1}{A function that extracts the parameters of interest from the
 fitted models. Defaults to \link[broom:broom]{tidy}, which works
@@ -69,6 +73,23 @@ all combinations between the provided variables are created (none, each
 individually, each combination between each variable, all variables). If
 TRUE, only no covariates, each individually, and all covariates are included
 as specifications (akin to the default in specr version 0.2.1).}
+
+\item{term}{A character vector naming the estimate(s) that should be extracted
+from the models. By default (\code{NULL}), this is the estimate whose term equals \code{x}.
+Use it to extract other parameters, such as an interaction (\code{"{x}:c1"}) or the
+contrasts of a factor (\code{c("groupB", "groupC")}). The placeholders \code{{x}} and \code{{y}}
+are replaced by the variables of each specification. The names have to
+match the column \code{term} returned by \code{fun1}. If several terms are given, each of
+them is treated as a specification of its own.}
+
+\item{complete_cases}{How should missing values be handled? Most models drop rows
+with missing values in the variables they include, so that specifications
+may be based on different observations. By default (\code{NULL}), \code{setup()} warns if this is
+the case. If \code{TRUE}, all rows with a missing value in any variable that
+is used in any of the formulas are removed, so that all specifications are based on
+the same observations (apart from subsetting). If \code{FALSE}, each specification
+uses all rows available to it, without a warning. Subset variables and variables
+that are only used within custom model functions (e.g., weights) are not considered.}
 }
 \value{
 An object of class \code{specr.setup} which includes all possible
@@ -113,9 +134,10 @@ below for how a number of typical analytical decision can be implemented.
 Afterwards you pass the resulting object of a class \code{specr.setup} to the
 function \code{specr()} to run the specification curve analysis.
 
-As \code{specr()} extracts the estimate whose term equals \code{x}, the
+By default, \code{specr()} extracts the estimate whose term equals \code{x}, so the
 independent variables should be numeric. For factor or character variables,
-models return terms such as "xB", so recode them as (dummy) variables instead.
+models return terms such as "xB", so either recode them as (dummy) variables or
+name the contrasts that should be extracted with the argument \code{term}.
 
 Note, the resulting class of \code{specr.setup} allows to use generic functions.
 Use \code{methods(class = "specr.setup")} for an overview on available methods and
@@ -191,6 +213,28 @@ specs <- setup(data = example_data,
    y = "y1",
    model = list(ols = lm, weighted = weighted_lm),
    controls = "c1")
+
+# Check specifications
+summary(specs)
+
+
+## Example 5 ----
+# Extracting other estimates than that of x: an interaction...
+specs <- setup(data = example_data,
+   x = c("x1", "x2"),
+   y = "y1",
+   model = "lm",
+   controls = "c2",
+   add_to_formula = "c1 + {x}:c1",
+   term = "{x}:c1")
+
+# ... or the contrasts of a factor
+specs <- setup(data = example_data,
+   x = "group1",
+   y = c("y1", "y2"),
+   model = "lm",
+   controls = "c1",
+   term = c("group1old", "group1young"))
 
 # Check specifications
 summary(specs)

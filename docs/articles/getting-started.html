@@ -42,6 +42,8 @@
     <li><h6 class="dropdown-header" data-toc-skip>Going further</h6></li>
     <li><a class="dropdown-item" href="../articles/invest-spec.html">Investigating individual specifications</a></li>
     <li><a class="dropdown-item" href="../articles/inferences.html">Inference on the curve</a></li>
+    <li><a class="dropdown-item" href="../articles/standardization.html">Standardizing estimates</a></li>
+    <li><a class="dropdown-item" href="../articles/reporting.html">Reporting the results</a></li>
     <li><a class="dropdown-item" href="../articles/parallelization.html">Running models in parallel</a></li>
     <li><hr class="dropdown-divider"></li>
     <li><h6 class="dropdown-header" data-toc-skip>Specific models</h6></li>
@@ -116,10 +118,10 @@ variables, <code>y</code> represents dependent variables, <code>c</code>
 represents control variables, and <code>group</code> denotes potential
 grouping variables that can be used for subsetting the data. The
 independent variables should be numeric, as specr extracts the estimate
-of the term that equals <code>x</code> (factors would result in terms
-such as “xB”; recode them as dummy variables instead). Grouping
-variables, in contrast, can be character, factor, or numeric
-variables.</p>
+of the term that equals <code>x</code> (factors result in terms such as
+“xB”, which can be extracted with the argument <code>term</code>, see
+<code><a href="../articles/different-specifications.html">vignette("different-specifications")</a></code>). Grouping variables,
+in contrast, can be character, factor, or numeric variables.</p>
 </div>
 <div class="section level2">
 <h2 id="defining-analytical-choices">Defining analytical choices<a class="anchor" aria-label="anchor" href="#defining-analytical-choices"></a>
@@ -209,7 +211,7 @@ the summary function to get a quick overview of the multiverse.</p>
 <span><span class="co">#&gt; <span style="color: #BCBCBC;">20</span> x1    y1    lm    c1            male            <span style="color: #BB0000;">NA</span>     male   y1 ~ x1 + c1</span></span></code></pre></div>
 <p>The resulting S3 class (“specr.setup”) includes a data frame with 384
 different specifications. We can also see that the analysis will use the
-function <code><a href="https://generics.r-lib.org/reference/tidy.html" class="external-link">tidy()</a></code> from the <a href="https://broom.tidymodels.org/" class="external-link">broom</a> package to extract
+function <code>tidy()</code> from the <a href="https://broom.tidymodels.org/" class="external-link">broom</a> package to extract
 parameters from the models.</p>
 <p>We can also get a “visual summary” of the specifications and the
 resulting “garden of forking paths” using the generic
@@ -242,7 +244,7 @@ of results.</p>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt;   Class:                          specr.object -- version: 1.1.0.9000 </span></span>
 <span><span class="co">#&gt;   Cores used:                     1 </span></span>
-<span><span class="co">#&gt;   Duration of fitting process:    1.349 sec elapsed </span></span>
+<span><span class="co">#&gt;   Duration of fitting process:    1.332 sec elapsed </span></span>
 <span><span class="co">#&gt;   Number of specifications:       384 </span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt; Descriptive summary of the specification curve:</span></span>
@@ -399,6 +401,58 @@ curve.</p>
 <span><span class="co">#&gt; 5        x 0.00 0.01    0.73</span></span>
 <span><span class="co">#&gt; 6 Residual 0.03 0.15   15.11</span></span></code></pre></div>
 <p><img src="getting-started_files/figure-html/unnamed-chunk-11-1.png" class="r-plt" alt="" width="100%"></p>
+</div>
+<div class="section level2">
+<h2 id="standardizing-and-reporting-the-results">Standardizing and reporting the results<a class="anchor" aria-label="anchor" href="#standardizing-and-reporting-the-results"></a>
+</h2>
+<p><code><a href="../reference/report_curve.html">report_curve()</a></code> writes a first draft of the methods and
+results paragraphs, and <code><a href="../reference/report_choices.html">report_choices()</a></code> creates a table of
+all analytical choices:</p>
+<div class="sourceCode" id="cb11"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="../reference/report_curve.html">report_curve</a></span><span class="op">(</span><span class="va">results</span><span class="op">)</span></span>
+<span><span class="co">#&gt; Methods</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; We conducted a specification curve analysis (Simonsohn et al., 2020) with the R</span></span>
+<span><span class="co">#&gt; package specr (version 1.1.0.9000; Masur &amp; Scharkow). The analysis included 384</span></span>
+<span><span class="co">#&gt; specifications, resulting from the combination of 2 independent variables (x1</span></span>
+<span><span class="co">#&gt; and x2), 2 dependent variables (y1 and y2), 2 types of models (lm and</span></span>
+<span><span class="co">#&gt; lm_gaussian), 4 different sets of control variables (based on c1 and c2,</span></span>
+<span><span class="co">#&gt; including a set without any control variables), and 12 subsets of the data</span></span>
+<span><span class="co">#&gt; (all, female, male, middle, old, young, middle &amp; female, old &amp; female, young &amp;</span></span>
+<span><span class="co">#&gt; female, middle &amp; male, old &amp; male, and young &amp; male). Sample sizes ranged from</span></span>
+<span><span class="co">#&gt; 160 to 1,000 observations.</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; Results</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; The median estimate across 384 specifications was 0.13 (interquartile range:</span></span>
+<span><span class="co">#&gt; -0.16 to 0.44; range: -0.49 to 0.68). At an alpha level of .05, 190 (49.5%) of</span></span>
+<span><span class="co">#&gt; the estimates were significantly positive, 102 (26.6%) significantly negative,</span></span>
+<span><span class="co">#&gt; and 92 (24.0%) not significant.</span></span></code></pre></div>
+<p>See <code><a href="../articles/reporting.html">vignette("reporting")</a></code> for more details, including
+how to use these functions for a preregistration. If variables are
+measured on different scales, their estimates are not directly
+comparable. <code><a href="../articles/standardization.html">vignette("standardization")</a></code> shows how to
+convert them into standardized effect sizes with
+<code><a href="../reference/standardize_curve.html">standardize_curve()</a></code>.</p>
+</div>
+<div class="section level2">
+<h2 id="where-to-go-from-here">Where to go from here<a class="anchor" aria-label="anchor" href="#where-to-go-from-here"></a>
+</h2>
+<ul>
+<li>
+<code><a href="../articles/different-specifications.html">vignette("different-specifications")</a></code>: more types of
+analytical choices, missing values, interactions and factor contrasts,
+and other types of models</li>
+<li>
+<code><a href="../articles/custom-plot.html">vignette("custom-plot")</a></code>: adapting the
+visualizations</li>
+<li>
+<code><a href="../articles/inferences.html">vignette("inferences")</a></code>: joint tests across all
+specifications</li>
+<li>
+<code><a href="../articles/parallelization.html">vignette("parallelization")</a></code>: fitting many models in
+parallel and showing progress bars</li>
+</ul>
 </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>
     </nav></aside>
