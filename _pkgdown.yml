@@ -14,6 +14,7 @@ reference:
       - specr
       - infer_curve
       - standardize_curve
+      - data_choices
   - title: "Summarize results"
     desc: >
       All functions above create S3 classes that can be investigated with the generic summary function and transformed to data frames.
@@ -68,6 +69,8 @@ navbar:
       - text: Basics
       - text: Setting up specifications
         href: articles/different-specifications.html
+      - text: Processing the data as analytical choice
+        href: articles/data-choices.html
       - text: Visualizing the curve
         href: articles/custom-plot.html
       - text: Exploring the curve interactively

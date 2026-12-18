@@ -128,6 +128,11 @@ forking_paths <- function(specs, max_chars = 110, max_nodes = 30) {
   choices <- c("model", "x", "y", "controls", "subsets")
   titles <- c(model = "Model", x = "Independent variable", y = "Dependent variable",
               controls = "Control variables", subsets = "Subsets")
+  # The data are processed first (see `data_choices` in setup())
+  data_cols <- data_choice_cols(specs)
+  choices <- c(data_cols, choices)
+  titles <- c(stats::setNames(ifelse(data_cols == "data_choices", "Data", paste("Data:", data_cols)), data_cols),
+              titles)
   if (term_is_choice(specs)) {
     choices <- c(choices, "term")
     titles <- c(titles, term = "Term")

@@ -43,7 +43,7 @@ meaningful interpretation.
 
 \
 [`summary`](https://rdrr.io/r/base/summary.html)`(``results``, type ``=`` ``"curve"``, group ``=`` ``"y"``)`\
-`#> ``# A tibble: 2 × 8`\
+`#> ``# A tibble: 2 x 8`\
 `#>   y     median   mad    min    max    q25     q75   obs`\
 `#>   ``<chr>``  ``<dbl>`` ``<dbl>``  ``<dbl>``  ``<dbl>``  ``<dbl>``   ``<dbl>`` ``<dbl>`\
 `#> ``1`` y1     4.32  2.60   2.35  6.20    2.57   6.05    ``1``000`\
@@ -58,7 +58,7 @@ type of object. It can thus be summarized and plotted as usual.
 \
 `results_std`` ``<-`` `[`standardize_curve`](https://masurp.github.io/specr/reference/standardize_curve.md)`(``results``, ``specs``)`\
 [`summary`](https://rdrr.io/r/base/summary.html)`(``results_std``, type ``=`` ``"curve"``, group ``=`` ``"y"``)`\
-`#> ``# A tibble: 2 × 8`\
+`#> ``# A tibble: 2 x 8`\
 `#>   y     median    mad    min    max    q25     q75   obs`\
 `#>   ``<chr>``  ``<dbl>``  ``<dbl>``  ``<dbl>``  ``<dbl>``  ``<dbl>``   ``<dbl>`` ``<dbl>`\
 `#> ``1`` y1     0.364 0.133   0.249 0.461   0.272  0.450   ``1``000`\
@@ -76,7 +76,7 @@ The original values are kept in additional columns that end with `_raw`:
 
 \
 [`head`](https://rdrr.io/r/utils/head.html)`(`[`as_tibble`](https://tibble.tidyverse.org/reference/as_tibble.html)`(``results_std``)``[`[`c`](https://rdrr.io/r/base/c.html)`(``"x"``, ``"y"``, ``"controls"``, ``"estimate"``, ``"conf.low"``, ``"conf.high"``, ``"estimate_raw"``)``]``)`\
-`#> ``# A tibble: 6 × 7`\
+`#> ``# A tibble: 6 x 7`\
 `#>   x     y     controls      estimate conf.low conf.high estimate_raw`\
 `#>   ``<chr>`` ``<chr>`` ``<chr>``            ``<dbl>``    ``<dbl>``     ``<dbl>``        ``<dbl>`\
 `#> ``1`` x1    y1    no covariates    0.461    0.406     0.516        6.20 `\
@@ -122,7 +122,7 @@ adjusted difference, divided by the same standard deviation.
 \
 `results_d`` ``<-`` `[`standardize_curve`](https://masurp.github.io/specr/reference/standardize_curve.md)`(`[`specr`](https://masurp.github.io/specr/reference/specr.md)`(``specs_d``)``, ``specs_d``, method ``=`` ``"d"``)`\
 [`as_tibble`](https://tibble.tidyverse.org/reference/as_tibble.html)`(``results_d``)``[`[`c`](https://rdrr.io/r/base/c.html)`(``"x"``, ``"y"``, ``"controls"``, ``"estimate"``, ``"conf.low"``, ``"conf.high"``)``]`\
-`#> ``# A tibble: 4 × 6`\
+`#> ``# A tibble: 4 x 6`\
 `#>   x      y     controls      estimate conf.low conf.high`\
 `#>   ``<chr>``  ``<chr>`` ``<chr>``            ``<dbl>``    ``<dbl>``     ``<dbl>`\
 `#> ``1`` female y1    no covariates   0.067``8``  -``0.056``3``    0.192 `\
@@ -140,7 +140,7 @@ of `x` was extracted, e.g. an interaction (see the argument `term` in
 \
 `results_r`` ``<-`` `[`standardize_curve`](https://masurp.github.io/specr/reference/standardize_curve.md)`(``results``, method ``=`` ``"r"``)`\
 [`summary`](https://rdrr.io/r/base/summary.html)`(``results_r``, type ``=`` ``"curve"``, group ``=`` ``"y"``)`\
-`#> ``# A tibble: 2 × 8`\
+`#> ``# A tibble: 2 x 8`\
 `#>   y     median   mad    min    max    q25     q75   obs`\
 `#>   ``<chr>``  ``<dbl>`` ``<dbl>``  ``<dbl>``  ``<dbl>``  ``<dbl>``   ``<dbl>`` ``<dbl>`\
 `#> ``1`` y1     0.359 0.137  0.229 0.461   0.262  0.444   ``1``000`\
@@ -174,7 +174,7 @@ subsets should thus be checked against the unstandardized ones:
 \
 `results_sub`` ``<-`` `[`standardize_curve`](https://masurp.github.io/specr/reference/standardize_curve.md)`(`[`specr`](https://masurp.github.io/specr/reference/specr.md)`(``specs_sub``)``, ``specs_sub``)`\
 [`as_tibble`](https://tibble.tidyverse.org/reference/as_tibble.html)`(``results_sub``)``[`[`c`](https://rdrr.io/r/base/c.html)`(``"subsets"``, ``"estimate"``, ``"estimate_raw"``)``]`\
-`#> ``# A tibble: 4 × 3`\
+`#> ``# A tibble: 4 x 3`\
 `#>   subsets estimate estimate_raw`\
 `#>   ``<chr>``      ``<dbl>``        ``<dbl>`\
 `#> ``1`` young      0.481         5.67`\
@@ -215,14 +215,14 @@ tests can be computed separately for each dependent variable:
 [`set.seed`](https://rdrr.io/r/base/Random.html)`(``42``)`\
 `inference`` ``<-`` `[`infer_curve`](https://masurp.github.io/specr/reference/infer_curve.md)`(``results``, ``specs``, n_samples ``=`` ``500``)`\
 [`summary`](https://rdrr.io/r/base/summary.html)`(``inference``, group ``=`` ``"y"``)`\
-`#> ``# A tibble: 6 × 7`\
+`#> ``# A tibble: 6 x 7`\
 `#>   y     statistic                 estimate null_lower null_upper p.value n_specs`\
 `#>   ``<chr>`` ``<chr>``                        ``<dbl>``      ``<dbl>``      ``<dbl>``   ``<dbl>``   ``<int>`\
 `#> ``1`` y1    median                       4.32     -``0.643``      0.580  0.002``00``       8`\
-`#> ``2`` y1    share significant (posit…    8         0          4.52   0.014``0``        8`\
+`#> ``2`` y1    share significant (posit~    8         0          4.52   0.014``0``        8`\
 `#> ``3`` y1    aggregated z                32.8      -``5.31``       4.84   0.002``00``       8`\
 `#> ``4`` y2    median                      -``0.156``    -``0.066``2``     0.053``2`` 0.002``00``       8`\
-`#> ``5`` y2    share significant (negat…    6         0          4      0.009``98``       8`\
+`#> ``5`` y2    share significant (negat~    6         0          4      0.009``98``       8`\
 `#> ``6`` y2    aggregated z               -``10.3``      -``5.25``       4.55   0.002``00``       8`
 
 Second, the variables can be standardized *before* the analysis. All
@@ -243,7 +243,7 @@ the full data set:
 \
 [`set.seed`](https://rdrr.io/r/base/Random.html)`(``42``)`\
 [`summary`](https://rdrr.io/r/base/summary.html)`(`[`infer_curve`](https://masurp.github.io/specr/reference/infer_curve.md)`(``results_z``, ``specs_z``, n_samples ``=`` ``500``)``)`\
-`#> ``# A tibble: 3 × 6`\
+`#> ``# A tibble: 3 x 6`\
 `#>   statistic                    estimate null_lower null_upper p.value n_specs`\
 `#>   ``<chr>``                           ``<dbl>``      ``<dbl>``      ``<dbl>``   ``<dbl>``   ``<int>`\
 `#> ``1`` median                          0.152    -``0.036``6``     0.035``8`` 0.002``00``      16`\

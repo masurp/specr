@@ -34,16 +34,16 @@ covariate.
 \
 `# Check data`\
 [`head`](https://rdrr.io/r/utils/head.html)`(``d``)`\
-`#> ``# A tibble: 6 × 15`\
+`#> ``# A tibble: 6 x 15`\
 `#>      id sex   ageyr agemo school grade    x1    x2    x3    x4    x5    x6    x7`\
 `#>   ``<int>`` ``<chr>`` ``<int>`` ``<int>`` ``<chr>``  ``<int>`` ``<dbl>`` ``<dbl>`` ``<dbl>`` ``<dbl>`` ``<dbl>`` ``<dbl>`` ``<dbl>`\
-`#> ``1``     1 1        13     1 Paste…     7  3.33  7.75 0.375  2.33  5.75 1.29   3.39`\
-`#> ``2``     2 2        13     7 Paste…     7  5.33  5.25 2.12   1.67  3    1.29   3.78`\
-`#> ``3``     3 2        13     1 Paste…     7  4.5   5.25 1.88   1     1.75 0.429  3.26`\
-`#> ``4``     4 1        13     2 Paste…     7  5.33  7.75 3      2.67  4.5  2.43   3   `\
-`#> ``5``     5 2        12     2 Paste…     7  4.83  4.75 0.875  2.67  4    2.57   3.70`\
-`#> ``6``     6 2        14     1 Paste…     7  5.33  5    2.25   1     3    0.857  4.35`\
-`#> ``# ℹ 2 more variables: x8 <dbl>, x9 <dbl>`
+`#> ``1``     1 1        13     1 Paste~     7  3.33  7.75 0.375  2.33  5.75 1.29   3.39`\
+`#> ``2``     2 2        13     7 Paste~     7  5.33  5.25 2.12   1.67  3    1.29   3.78`\
+`#> ``3``     3 2        13     1 Paste~     7  4.5   5.25 1.88   1     1.75 0.429  3.26`\
+`#> ``4``     4 1        13     2 Paste~     7  5.33  7.75 3      2.67  4.5  2.43   3   `\
+`#> ``5``     5 2        12     2 Paste~     7  4.83  4.75 0.875  2.67  4    2.57   3.70`\
+`#> ``6``     6 2        14     1 Paste~     7  5.33  5    2.25   1     3    0.857  4.35`\
+`#> ``# i 2 more variables: x8 <dbl>, x9 <dbl>`
 
 Let’s quickly run a simple structural equation model with lavaan. Note
 that there are separate regression formulas for the measurement models
@@ -71,21 +71,21 @@ however, we need to actively paste into the formula string.
 \
 `fit`` ``<-`` `[`sem`](https://rdrr.io/pkg/lavaan/man/sem.html)`(``model``, ``d``)`\
 `broom``::`[`tidy`](https://generics.r-lib.org/reference/tidy.html)`(``fit``)`\
-`#> ``# A tibble: 12 × 9`\
+`#> ``# A tibble: 12 x 9`\
 `#>    term      op    estimate std.error statistic   p.value std.lv std.all std.nox`\
 `#>    ``<chr>``     ``<chr>``    ``<dbl>``     ``<dbl>``     ``<dbl>``     ``<dbl>``  ``<dbl>``   ``<dbl>``   ``<dbl>`\
-`#> `` 1`` visual =… =~       1        0          ``NA``    ``NA``   `` ``     0.782   0.670   0.670`\
-`#> `` 2`` visual =… =~       0.732    0.130       5.62  1.96``e``- 8``  0.572   0.486   0.486`\
-`#> `` 3`` visual =… =~       0.947    0.163       5.82  5.77``e``- 9``  0.740   0.656   0.656`\
-`#> `` 4`` visual ~… ~       -``0.147``    0.061``4``     -``2.39``  1.68``e``- 2`` -``0.188``  -``0.197``  -``0.188`\
-`#> `` 5`` visual ~… ~        0.539    0.135       4.00  6.36``e``- 5``  0.690   0.345   0.690`\
+`#> `` 1`` visual =~ =~       1        0          ``NA``    ``NA``   `` ``     0.782   0.670   0.670`\
+`#> `` 2`` visual =~ =~       0.732    0.130       5.62  1.96``e``- 8``  0.572   0.486   0.486`\
+`#> `` 3`` visual =~ =~       0.947    0.163       5.82  5.77``e``- 9``  0.740   0.656   0.656`\
+`#> `` 4`` visual ~~ ~       -``0.147``    0.061``4``     -``2.39``  1.68``e``- 2`` -``0.188``  -``0.197``  -``0.188`\
+`#> `` 5`` visual ~~ ~        0.539    0.135       4.00  6.36``e``- 5``  0.690   0.345   0.690`\
 `#> `` 6`` x1 ~~ x1  ~~       0.751    0.116       6.46  1.06``e``-10``  0.751   0.551   0.551`\
 `#> `` 7`` x2 ~~ x2  ~~       1.06     0.104      10.2   0   `` ``     1.06    0.764   0.764`\
 `#> `` 8`` x3 ~~ x3  ~~       0.727    0.107       6.80  1.02``e``-11``  0.727   0.570   0.570`\
-`#> `` 9`` visual ~… ~~       0.557    0.125       4.44  8.96``e``- 6``  0.912   0.912   0.912`\
-`#> ``10`` ageyr ~~… ~~       1.10     0          ``NA``    ``NA``   `` ``     1.10    1       1.10 `\
-`#> ``11`` ageyr ~~… ~~       0.268    0          ``NA``    ``NA``   `` ``     0.268   0.511   0.268`\
-`#> ``12`` grade ~~… ~~       0.249    0          ``NA``    ``NA``   `` ``     0.249   1       0.249`
+`#> `` 9`` visual ~~ ~~       0.557    0.125       4.44  8.96``e``- 6``  0.912   0.912   0.912`\
+`#> ``10`` ageyr ~~~ ~~       1.10     0          ``NA``    ``NA``   `` ``     1.10    1       1.10 `\
+`#> ``11`` ageyr ~~~ ~~       0.268    0          ``NA``    ``NA``   `` ``     0.268   0.511   0.268`\
+`#> ``12`` grade ~~~ ~~       0.249    0          ``NA``    ``NA``   `` ``     0.249   1       0.249`
 
 Whenever we want to include more complex models in “specr”, it makes
 sense to check what output the
@@ -210,19 +210,19 @@ converge or have other issues.
 `#> `\
 `#> Head of specifications table (first 10 rows):`\
 `#> `\
-`#> ``# A tibble: 10 × 8`\
+`#> ``# A tibble: 10 x 8`\
 `#>    x     y       model      controls      subsets         sex   school   formula`\
 `#>    ``<chr>`` ``<chr>``   ``<chr>``      ``<chr>``         ``<chr>``           ``<fct>`` ``<fct>``    ``<glue>`` `\
-`#> `` 1`` ageyr textual sem_custom no covariates 1 & Pasteur     1     Pasteur  textua…`\
-`#> `` 2`` ageyr textual sem_custom no covariates 2 & Pasteur     2     Pasteur  textua…`\
-`#> `` 3`` ageyr textual sem_custom no covariates Pasteur         ``NA``    Pasteur  textua…`\
-`#> `` 4`` ageyr textual sem_custom no covariates 1 & Grant-White 1     Grant-W… textua…`\
-`#> `` 5`` ageyr textual sem_custom no covariates 2 & Grant-White 2     Grant-W… textua…`\
-`#> `` 6`` ageyr textual sem_custom no covariates Grant-White     ``NA``    Grant-W… textua…`\
-`#> `` 7`` ageyr textual sem_custom no covariates 1               1     ``NA``       textua…`\
-`#> `` 8`` ageyr textual sem_custom no covariates 2               2     ``NA``       textua…`\
-`#> `` 9`` ageyr textual sem_custom no covariates all             ``NA``    ``NA``       textua…`\
-`#> ``10`` ageyr textual sem_custom grade         1 & Pasteur     1     Pasteur  textua…`
+`#> `` 1`` ageyr textual sem_custom no covariates 1 & Pasteur     1     Pasteur  textua~`\
+`#> `` 2`` ageyr textual sem_custom no covariates 2 & Pasteur     2     Pasteur  textua~`\
+`#> `` 3`` ageyr textual sem_custom no covariates Pasteur         ``NA``    Pasteur  textua~`\
+`#> `` 4`` ageyr textual sem_custom no covariates 1 & Grant-White 1     Grant-W~ textua~`\
+`#> `` 5`` ageyr textual sem_custom no covariates 2 & Grant-White 2     Grant-W~ textua~`\
+`#> `` 6`` ageyr textual sem_custom no covariates Grant-White     ``NA``    Grant-W~ textua~`\
+`#> `` 7`` ageyr textual sem_custom no covariates 1               1     ``NA``       textua~`\
+`#> `` 8`` ageyr textual sem_custom no covariates 2               2     ``NA``       textua~`\
+`#> `` 9`` ageyr textual sem_custom no covariates all             ``NA``    ``NA``       textua~`\
+`#> ``10`` ageyr textual sem_custom grade         1 & Pasteur     1     Pasteur  textua~`
 
 Within the specification table, we don’t really see much difference
 compared to standard models such as e.g., “lm”. However, in the formula,
@@ -275,14 +275,14 @@ fit indices across all specifications.
 `  `[`select`](https://dplyr.tidyverse.org/reference/select.html)`(``x``, ``y``, ``model``, ``controls``, ``subsets``, `\
 `         ``fit_cfi``, ``fit_tli``, ``fit_rmsea``)`` `[`%>%`](https://magrittr.tidyverse.org/reference/pipe.html)\
 `  ``head`\
-`#> ``# A tibble: 6 × 8`\
+`#> ``# A tibble: 6 x 8`\
 `#>   x     y       model      controls      subsets       fit_cfi fit_tli fit_rmsea`\
 `#>   ``<chr>`` ``<chr>``   ``<chr>``      ``<chr>``         ``<chr>``           ``<dbl>``   ``<dbl>``     ``<dbl>`\
 `#> ``1`` ageyr textual sem_custom no covariates 1 & Pasteur     0.991   0.974    0.083``4`\
 `#> ``2`` ageyr textual sem_custom no covariates 2 & Pasteur     1       1.02     0     `\
 `#> ``3`` ageyr textual sem_custom no covariates Pasteur         1       1.01     0     `\
-`#> ``4`` ageyr textual sem_custom no covariates 1 & Grant-Wh…   0.975   0.926    0.132 `\
-`#> ``5`` ageyr textual sem_custom no covariates 2 & Grant-Wh…   0.949   0.847    0.209 `\
+`#> ``4`` ageyr textual sem_custom no covariates 1 & Grant-Wh~   0.975   0.926    0.132 `\
+`#> ``5`` ageyr textual sem_custom no covariates 2 & Grant-Wh~   0.949   0.847    0.209 `\
 `#> ``6`` ageyr textual sem_custom no covariates Grant-White     1       1.02     0`\
 \
 `# Create curve plot`\

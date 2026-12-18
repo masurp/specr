@@ -29,6 +29,7 @@ This function extracts intraclass correlation coefficients (ICC) from a multilev
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-articles" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Articles</button>
   <ul class="dropdown-menu" aria-labelledby="dropdown-articles"><li><h6 class="dropdown-header" data-toc-skip>Basics</h6></li>
     <li><a class="dropdown-item" href="../articles/different-specifications.html">Setting up specifications</a></li>
+    <li><a class="dropdown-item" href="../articles/data-choices.html">Processing the data as analytical choice</a></li>
     <li><a class="dropdown-item" href="../articles/custom-plot.html">Visualizing the curve</a></li>
     <li><a class="dropdown-item" href="../articles/explore-curve.html">Exploring the curve interactively</a></li>
     <li><hr class="dropdown-divider"></li>
@@ -108,8 +109,8 @@ This function extracts intraclass correlation coefficients (ICC) from a multilev
 <span class="r-in"><span>                     x <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"x1"</span>, <span class="st">"x2"</span><span class="op">)</span>,</span></span>
 <span class="r-in"><span>                     model <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"lm"</span><span class="op">)</span><span class="op">)</span></span></span>
 <span class="r-wrn co"><span class="r-pr">#&gt;</span> <span class="warning">Warning: </span>`run_specs()` was deprecated in specr 1.0.0.</span>
-<span class="r-wrn co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB;">ℹ</span> Please use `specr()` instead.</span>
-<span class="r-wrn co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB;">ℹ</span> Set up the specifications with `setup()` first.</span>
+<span class="r-wrn co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB;">i</span> Please use `specr()` instead.</span>
+<span class="r-wrn co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB;">i</span> Set up the specifications with `setup()` first.</span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co"># Step 2: Estimate a multilevel model without predictors</span></span></span>
 <span class="r-in"><span><span class="va">model</span> <span class="op">&lt;-</span> <span class="fu">lme4</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/lme4/man/lmer.html" class="external-link">lmer</a></span><span class="op">(</span><span class="va">estimate</span> <span class="op">~</span> <span class="fl">1</span> <span class="op">+</span> <span class="op">(</span><span class="fl">1</span><span class="op">|</span><span class="va">x</span><span class="op">)</span>  <span class="op">+</span> <span class="op">(</span><span class="fl">1</span><span class="op">|</span><span class="va">y</span><span class="op">)</span>, data <span class="op">=</span> <span class="va">results</span><span class="op">)</span></span></span>
@@ -117,7 +118,7 @@ This function extracts intraclass correlation coefficients (ICC) from a multilev
 <span class="r-in"><span><span class="co"># Step 3: Estimate intra-class correlation</span></span></span>
 <span class="r-in"><span><span class="fu">icc_specs</span><span class="op">(</span><span class="va">model</span><span class="op">)</span></span></span>
 <span class="r-wrn co"><span class="r-pr">#&gt;</span> <span class="warning">Warning: </span>`icc_specs()` was deprecated in specr 1.0.0.</span>
-<span class="r-wrn co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB;">ℹ</span> Please use `plot(&lt;specr.object&gt;, type = "variance")` instead.</span>
+<span class="r-wrn co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB;">i</span> Please use `plot(&lt;specr.object&gt;, type = "variance")` instead.</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>        grp         vcov          icc      percent</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 1        x 2.078321e-09 8.647959e-09 8.647959e-07</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 2        y 1.971133e-01 8.201945e-01 8.201945e+01</span>

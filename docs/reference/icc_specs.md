@@ -58,8 +58,8 @@ results <- run_specs(df = example_data,
                      x = c("x1", "x2"),
                      model = c("lm"))
 #> Warning: `run_specs()` was deprecated in specr 1.0.0.
-#> ℹ Please use `specr()` instead.
-#> ℹ Set up the specifications with `setup()` first.
+#> i Please use `specr()` instead.
+#> i Set up the specifications with `setup()` first.
 
 # Step 2: Estimate a multilevel model without predictors
 model <- lme4::lmer(estimate ~ 1 + (1|x)  + (1|y), data = results)
@@ -67,7 +67,7 @@ model <- lme4::lmer(estimate ~ 1 + (1|x)  + (1|y), data = results)
 # Step 3: Estimate intra-class correlation
 icc_specs(model)
 #> Warning: `icc_specs()` was deprecated in specr 1.0.0.
-#> ℹ Please use `plot(<specr.object>, type = "variance")` instead.
+#> i Please use `plot(<specr.object>, type = "variance")` instead.
 #>        grp         vcov          icc      percent
 #> 1        x 2.078321e-09 8.647959e-09 8.647959e-07
 #> 2        y 1.971133e-01 8.201945e-01 8.201945e+01

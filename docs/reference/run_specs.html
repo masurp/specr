@@ -25,6 +25,7 @@ This is the central function of the package. It runs the specification curve ana
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-articles" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Articles</button>
   <ul class="dropdown-menu" aria-labelledby="dropdown-articles"><li><h6 class="dropdown-header" data-toc-skip>Basics</h6></li>
     <li><a class="dropdown-item" href="../articles/different-specifications.html">Setting up specifications</a></li>
+    <li><a class="dropdown-item" href="../articles/data-choices.html">Processing the data as analytical choice</a></li>
     <li><a class="dropdown-item" href="../articles/custom-plot.html">Visualizing the curve</a></li>
     <li><a class="dropdown-item" href="../articles/explore-curve.html">Exploring the curve interactively</a></li>
     <li><hr class="dropdown-divider"></li>
@@ -146,7 +147,7 @@ This is the central function of the package. It runs the specification curve ana
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co"># Check results frame</span></span></span>
 <span class="r-in"><span><span class="va">results</span></span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;"># A tibble: 192 × 23</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;"># A tibble: 192 x 23</span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>    x     y     model controls estimate std.error statistic  p.value conf.low</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>    <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span> <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span> <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span> <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>       <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>     <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>     <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>    <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>    <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 1</span> x1    y1    lm    c1 + c2    0.580     0.069<span style="text-decoration: underline;">8</span>      8.30 2.69<span style="color: #949494;">e</span><span style="color: #BB0000;">-15</span>   0.443 </span>
@@ -159,8 +160,8 @@ This is the central function of the package. It runs the specification curve ana
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 8</span> x2    y2    lm    c1        -<span style="color: #BB0000;">0.069</span><span style="color: #BB0000; text-decoration: underline;">3</span>    0.057<span style="text-decoration: underline;">6</span>     -<span style="color: #BB0000;">1.20</span> 2.30<span style="color: #949494;">e</span><span style="color: #BB0000;">- 1</span>  -<span style="color: #BB0000;">0.183</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 9</span> x1    y1    lm    c2         0.596     0.067<span style="text-decoration: underline;">8</span>      8.79 8.65<span style="color: #949494;">e</span><span style="color: #BB0000;">-17</span>   0.463 </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">10</span> x2    y1    lm    c2         0.203     0.052<span style="text-decoration: underline;">5</span>      3.87 1.29<span style="color: #949494;">e</span><span style="color: #BB0000;">- 4</span>   0.100 </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;"># ℹ 182 more rows</span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;"># ℹ 14 more variables: conf.high &lt;dbl&gt;, fit_r.squared &lt;dbl&gt;,</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;"># i 182 more rows</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;"># i 14 more variables: conf.high &lt;dbl&gt;, fit_r.squared &lt;dbl&gt;,</span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;">#   fit_adj.r.squared &lt;dbl&gt;, fit_sigma &lt;dbl&gt;, fit_statistic &lt;dbl&gt;,</span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;">#   fit_p.value &lt;dbl&gt;, fit_df &lt;dbl&gt;, fit_logLik &lt;dbl&gt;, fit_AIC &lt;dbl&gt;,</span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;">#   fit_BIC &lt;dbl&gt;, fit_deviance &lt;dbl&gt;, fit_df.residual &lt;int&gt;, fit_nobs &lt;int&gt;,</span></span>

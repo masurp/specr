@@ -4,6 +4,8 @@
 
 - [Visualizing specification curve
   analyses](https://masurp.github.io/specr/articles/custom-plot.md):
+- [Processing the data as an analytical
+  choice](https://masurp.github.io/specr/articles/data-choices.md):
 - [Setting up different types of
   specifications](https://masurp.github.io/specr/articles/different-specifications.md):
 - [Exploring the specification curve

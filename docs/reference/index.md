@@ -14,6 +14,10 @@ resulting specification curve
   : Inference on the specification curve
 - [`standardize_curve()`](https://masurp.github.io/specr/reference/standardize_curve.md)
   : Standardize the estimates of a specification curve
+- [`outlier_choices()`](https://masurp.github.io/specr/reference/data_choices.md)
+  [`impute_choices()`](https://masurp.github.io/specr/reference/data_choices.md)
+  [`transform_choices()`](https://masurp.github.io/specr/reference/data_choices.md)
+  : Ready-made choices for processing the data
 
 ## Summarize results
 

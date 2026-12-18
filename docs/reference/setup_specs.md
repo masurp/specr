@@ -65,8 +65,8 @@ setup_specs(x = c("x1", "x2"),
             model = "lm",
             controls = c("c1", "c2"))
 #> Warning: `setup_specs()` was deprecated in specr 1.0.0.
-#> ℹ Please use `setup()` instead.
-#> # A tibble: 8 × 4
+#> i Please use `setup()` instead.
+#> # A tibble: 8 x 4
 #>   x     y     model controls     
 #>   <chr> <chr> <chr> <chr>        
 #> 1 x1    y2    lm    c1 + c2      

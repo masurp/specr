@@ -16,7 +16,8 @@ setup(
   fun2 = function(x) broom::glance(x),
   simplify = FALSE,
   term = NULL,
-  complete_cases = NULL
+  complete_cases = NULL,
+  data_choices = NULL
 )
 }
 \arguments{
@@ -90,6 +91,21 @@ is used in any of the formulas are removed, so that all specifications are based
 the same observations (apart from subsetting). If \code{FALSE}, each specification
 uses all rows available to it, without a warning. Subset variables and variables
 that are only used within custom model functions (e.g., weights) are not considered.}
+
+\item{data_choices}{Different ways of processing the data (e.g., rules for
+excluding outliers, transformations, or the treatment of missing values) as
+an analytical choice of its own. A named list of functions that each take
+the data set and return the processed data set, e.g.
+\code{list(all = function(data) data, adults = function(data) data[data$age >= 18, ])}.
+The names are used as labels. All options that should be part of the
+analysis have to be listed, including the unprocessed data if applicable.
+Several steps can be given as a named list of such lists, e.g.
+\code{list(outliers = list(...), transform = list(...))}: their options are
+combined with each other and applied in the order given. Functions with the
+arguments \code{x} and/or \code{y} (after the data) receive the names of the
+independent and dependent variable of each specification. See
+\code{\link[=outlier_choices]{outlier_choices()}}, \code{\link[=impute_choices]{impute_choices()}} and \code{\link[=transform_choices]{transform_choices()}} for
+ready-made options, the details below, and \code{vignette("data-choices")}.}
 }
 \value{
 An object of class \code{specr.setup} which includes all possible
@@ -138,6 +154,21 @@ By default, \code{specr()} extracts the estimate whose term equals \code{x}, so 
 independent variables should be numeric. For factor or character variables,
 models return terms such as "xB", so either recode them as (dummy) variables or
 name the contrasts that should be extracted with the argument \code{term}.
+
+\bold{Data choices}
+
+With \code{data_choices}, each specification is fitted to the data as
+processed by one option of each step (a "data multiverse", Steegen et al.,
+2016). The functions are applied to the complete data set, before it is
+subsetted (see \code{subsets}). Each step results in a column in the
+specifications (named after the step, or \code{data_choices} if there is only a
+list of functions), which can be used like any other analytical choice in
+summaries and plots. The functions have to return the same data whenever they
+are called (so set a seed within functions that involve randomness),
+because the data are processed again by \code{specr()},
+\code{infer_curve()} and \code{standardize_curve()}. With
+\code{complete_cases = TRUE}, rows with missing values are removed after the
+data have been processed, i.e., within each version of the data.
 
 Note, the resulting class of \code{specr.setup} allows to use generic functions.
 Use \code{methods(class = "specr.setup")} for an overview on available methods and
@@ -235,6 +266,22 @@ specs <- setup(data = example_data,
    model = "lm",
    controls = "c1",
    term = c("group1old", "group1young"))
+
+# Check specifications
+summary(specs)
+
+
+## Example 6 ----
+# Different ways of processing the data as analytical choice
+specs <- setup(data = example_data,
+   x = "x1",
+   y = c("y1", "y2"),
+   model = "lm",
+   controls = "c1",
+   data_choices = list(
+     outliers = outlier_choices(sd = c(2.5, 3)),            # ready-made options
+     sample = list(all = function(data) data,               # custom functions
+                   adults = function(data) data[data$group1 != "young", ])))
 
 # Check specifications
 summary(specs)

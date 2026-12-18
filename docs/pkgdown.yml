@@ -3,6 +3,7 @@ pkgdown: 2.2.1
 pkgdown_sha: ~
 articles:
   custom-plot: custom-plot.html
+  data-choices: data-choices.html
   different-specifications: different-specifications.html
   articles/explore-curve: explore-curve.html
   getting-started: getting-started.html
@@ -14,7 +15,7 @@ articles:
   parallelization: parallelization.html
   reporting: reporting.html
   standardization: standardization.html
-last_built: 2026-12-16T08:42Z
+last_built: 2026-12-18T09:08Z
 urls:
   reference: https://masurp.github.io/specr/reference
   article: https://masurp.github.io/specr/articles

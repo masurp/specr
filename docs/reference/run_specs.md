@@ -115,7 +115,7 @@ results <- run_specs(df = example_data,
 
 # Check results frame
 results
-#> # A tibble: 192 × 23
+#> # A tibble: 192 x 23
 #>    x     y     model controls estimate std.error statistic  p.value conf.low
 #>    <chr> <chr> <chr> <chr>       <dbl>     <dbl>     <dbl>    <dbl>    <dbl>
 #>  1 x1    y1    lm    c1 + c2    0.580     0.0698      8.30 2.69e-15   0.443 
@@ -128,8 +128,8 @@ results
 #>  8 x2    y2    lm    c1        -0.0693    0.0576     -1.20 2.30e- 1  -0.183 
 #>  9 x1    y1    lm    c2         0.596     0.0678      8.79 8.65e-17   0.463 
 #> 10 x2    y1    lm    c2         0.203     0.0525      3.87 1.29e- 4   0.100 
-#> # ℹ 182 more rows
-#> # ℹ 14 more variables: conf.high <dbl>, fit_r.squared <dbl>,
+#> # i 182 more rows
+#> # i 14 more variables: conf.high <dbl>, fit_r.squared <dbl>,
 #> #   fit_adj.r.squared <dbl>, fit_sigma <dbl>, fit_statistic <dbl>,
 #> #   fit_p.value <dbl>, fit_df <dbl>, fit_logLik <dbl>, fit_AIC <dbl>,
 #> #   fit_BIC <dbl>, fit_deviance <dbl>, fit_df.residual <int>, fit_nobs <int>,

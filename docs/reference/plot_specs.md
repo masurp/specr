@@ -128,7 +128,7 @@ results <- run_specs(example_data,
 # plot results directly
 plot_specs(results)
 #> Warning: `plot_specs()` was deprecated in specr 1.0.0.
-#> ℹ Please use `plot(<specr.object>)` instead.
+#> i Please use `plot(<specr.object>)` instead.
 
 
 # Customize each part and then combine

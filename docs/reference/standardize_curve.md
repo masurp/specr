@@ -126,7 +126,7 @@ results <- specr(specs)
 # Standardized regression coefficients
 results_std <- standardize_curve(results, specs)
 summary(results_std, type = "curve", group = "y")
-#> # A tibble: 2 × 8
+#> # A tibble: 2 x 8
 #>   y     median    mad    min    max    q25     q75   obs
 #>   <chr>  <dbl>  <dbl>  <dbl>  <dbl>  <dbl>   <dbl> <dbl>
 #> 1 y1     0.364 0.133   0.249 0.461   0.272  0.450   1000

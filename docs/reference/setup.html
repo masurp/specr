@@ -35,6 +35,7 @@ all specifications."></head><body>
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-articles" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Articles</button>
   <ul class="dropdown-menu" aria-labelledby="dropdown-articles"><li><h6 class="dropdown-header" data-toc-skip>Basics</h6></li>
     <li><a class="dropdown-item" href="../articles/different-specifications.html">Setting up specifications</a></li>
+    <li><a class="dropdown-item" href="../articles/data-choices.html">Processing the data as analytical choice</a></li>
     <li><a class="dropdown-item" href="../articles/custom-plot.html">Visualizing the curve</a></li>
     <li><a class="dropdown-item" href="../articles/explore-curve.html">Exploring the curve interactively</a></li>
     <li><hr class="dropdown-divider"></li>
@@ -92,7 +93,8 @@ all specifications.</p>
 <span>  fun2 <span class="op">=</span> <span class="kw">function</span><span class="op">(</span><span class="va">x</span><span class="op">)</span> <span class="fu">broom</span><span class="fu">::</span><span class="fu"><a href="https://generics.r-lib.org/reference/glance.html" class="external-link">glance</a></span><span class="op">(</span><span class="va">x</span><span class="op">)</span>,</span>
 <span>  simplify <span class="op">=</span> <span class="cn">FALSE</span>,</span>
 <span>  term <span class="op">=</span> <span class="cn">NULL</span>,</span>
-<span>  complete_cases <span class="op">=</span> <span class="cn">NULL</span></span>
+<span>  complete_cases <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  data_choices <span class="op">=</span> <span class="cn">NULL</span></span>
 <span><span class="op">)</span></span></code></pre></div>
     </div>
 
@@ -194,6 +196,23 @@ the same observations (apart from subsetting). If <code>FALSE</code>, each speci
 uses all rows available to it, without a warning. Subset variables and variables
 that are only used within custom model functions (e.g., weights) are not considered.</p></dd>
 
+
+<dt id="arg-data-choices">data_choices<a class="anchor" aria-label="anchor" href="#arg-data-choices"></a></dt>
+<dd><p>Different ways of processing the data (e.g., rules for
+excluding outliers, transformations, or the treatment of missing values) as
+an analytical choice of its own. A named list of functions that each take
+the data set and return the processed data set, e.g.
+<code>list(all = function(data) data, adults = function(data) data[data$age &gt;= 18, ])</code>.
+The names are used as labels. All options that should be part of the
+analysis have to be listed, including the unprocessed data if applicable.
+Several steps can be given as a named list of such lists, e.g.
+<code>list(outliers = list(...), transform = list(...))</code>: their options are
+combined with each other and applied in the order given. Functions with the
+arguments <code>x</code> and/or <code>y</code> (after the data) receive the names of the
+independent and dependent variable of each specification. See
+<code><a href="data_choices.html">outlier_choices()</a></code>, <code><a href="data_choices.html">impute_choices()</a></code> and <code><a href="data_choices.html">transform_choices()</a></code> for
+ready-made options, the details below, and <code><a href="../articles/data-choices.html">vignette("data-choices")</a></code>.</p></dd>
+
 </dl></div>
     <div class="section level2">
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
@@ -231,6 +250,19 @@ function <code><a href="specr.html">specr()</a></code> to run the specification 
 independent variables should be numeric. For factor or character variables,
 models return terms such as "xB", so either recode them as (dummy) variables or
 name the contrasts that should be extracted with the argument <code>term</code>.</p>
+<p><b>Data choices</b></p>
+<p>With <code>data_choices</code>, each specification is fitted to the data as
+processed by one option of each step (a "data multiverse", Steegen et al.,
+2016). The functions are applied to the complete data set, before it is
+subsetted (see <code>subsets</code>). Each step results in a column in the
+specifications (named after the step, or <code>data_choices</code> if there is only a
+list of functions), which can be used like any other analytical choice in
+summaries and plots. The functions have to return the same data whenever they
+are called (so set a seed within functions that involve randomness),
+because the data are processed again by <code><a href="specr.html">specr()</a></code>,
+<code><a href="infer_curve.html">infer_curve()</a></code> and <code><a href="standardize_curve.html">standardize_curve()</a></code>. With
+<code>complete_cases = TRUE</code>, rows with missing values are removed after the
+data have been processed, i.e., within each version of the data.</p>
 <p>Note, the resulting class of <code>specr.setup</code> allows to use generic functions.
 Use <code>methods(class = "specr.setup")</code> for an overview on available methods and
 e.g., <code><a href="summary.specr.setup.html">?summary.specr.setup</a></code> to view the dedicated help page.</p>
@@ -285,7 +317,7 @@ e.g., <code><a href="summary.specr.setup.html">?summary.specr.setup</a></code> t
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Head of specifications table (first 18 rows):</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;"># A tibble: 18 × 8</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;"># A tibble: 18 x 8</span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>    x     y     model controls      subsets         group1 group2 formula     </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>    <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span> <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span> <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span> <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>         <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>           <span style="color: #949494; font-style: italic;">&lt;fct&gt;</span>  <span style="color: #949494; font-style: italic;">&lt;fct&gt;</span>  <span style="color: #949494; font-style: italic;">&lt;glue&gt;</span>      </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 1</span> x1    y1    lm    no covariates young &amp; female  young  female y1 ~ x1 + 1 </span>
@@ -343,15 +375,15 @@ e.g., <code><a href="summary.specr.setup.html">?summary.specr.setup</a></code> t
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Head of specifications table (first 6 rows):</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;"># A tibble: 6 × 8</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;"># A tibble: 6 x 8</span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   x     y     model controls      subsets        group1 group2 formula          </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span> <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span> <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span> <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>         <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>          <span style="color: #949494; font-style: italic;">&lt;fct&gt;</span>  <span style="color: #949494; font-style: italic;">&lt;fct&gt;</span>  <span style="color: #949494; font-style: italic;">&lt;glue&gt;</span>           </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">1</span> x1    y1    lmer  no covariates young &amp; female young  female y1 ~ x1 + 1 + (1…</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">2</span> x1    y1    lmer  no covariates old &amp; female   old    female y1 ~ x1 + 1 + (1…</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">3</span> x1    y1    lmer  no covariates female         <span style="color: #BB0000;">NA</span>     female y1 ~ x1 + 1 + (1…</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">4</span> x1    y1    lmer  no covariates young &amp; male   young  male   y1 ~ x1 + 1 + (1…</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">5</span> x1    y1    lmer  no covariates old &amp; male     old    male   y1 ~ x1 + 1 + (1…</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">6</span> x1    y1    lmer  no covariates male           <span style="color: #BB0000;">NA</span>     male   y1 ~ x1 + 1 + (1…</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">1</span> x1    y1    lmer  no covariates young &amp; female young  female y1 ~ x1 + 1 + (1~</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">2</span> x1    y1    lmer  no covariates old &amp; female   old    female y1 ~ x1 + 1 + (1~</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">3</span> x1    y1    lmer  no covariates female         <span style="color: #BB0000;">NA</span>     female y1 ~ x1 + 1 + (1~</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">4</span> x1    y1    lmer  no covariates young &amp; male   young  male   y1 ~ x1 + 1 + (1~</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">5</span> x1    y1    lmer  no covariates old &amp; male     old    male   y1 ~ x1 + 1 + (1~</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">6</span> x1    y1    lmer  no covariates male           <span style="color: #BB0000;">NA</span>     male   y1 ~ x1 + 1 + (1~</span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co">## Example 3 ----</span></span></span>
@@ -397,12 +429,12 @@ e.g., <code><a href="summary.specr.setup.html">?summary.specr.setup</a></code> t
 <span class="r-out co"><span class="r-pr">#&gt;</span>     fit$full_model = list(x)</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>     return(fit)</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> }</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> &lt;environment: 0x7990565e70&gt;</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> &lt;environment: 0x773a89a900&gt;</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Head of specifications table (first 6 rows):</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;"># A tibble: 4 × 6</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;"># A tibble: 4 x 6</span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   x     y     model controls      subsets formula              </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span> <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span> <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span> <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>         <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>   <span style="color: #949494; font-style: italic;">&lt;glue&gt;</span>               </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">1</span> x1    y1    lm    no covariates all     y1 ~ x1 + 1 + c1 + c2</span>
@@ -451,7 +483,7 @@ e.g., <code><a href="summary.specr.setup.html">?summary.specr.setup</a></code> t
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Head of specifications table (first 6 rows):</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;"># A tibble: 6 × 6</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;"># A tibble: 6 x 6</span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   x     y     model    controls      subsets formula     </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span> <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span> <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>    <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>         <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>   <span style="color: #949494; font-style: italic;">&lt;glue&gt;</span>      </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">1</span> x1    y1    ols      no covariates all     y1 ~ x1 + 1 </span>
@@ -505,7 +537,7 @@ e.g., <code><a href="summary.specr.setup.html">?summary.specr.setup</a></code> t
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Head of specifications table (first 6 rows):</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;"># A tibble: 6 × 7</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;"># A tibble: 6 x 7</span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   x      y     model controls      subsets term        formula         </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>  <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span> <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span> <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>         <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>   <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>       <span style="color: #949494; font-style: italic;">&lt;glue&gt;</span>          </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">1</span> group1 y1    lm    no covariates all     group1old   y1 ~ group1 + 1 </span>
@@ -514,6 +546,55 @@ e.g., <code><a href="summary.specr.setup.html">?summary.specr.setup</a></code> t
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">4</span> group1 y1    lm    c1            all     group1young y1 ~ group1 + c1</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">5</span> group1 y2    lm    no covariates all     group1old   y2 ~ group1 + 1 </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">6</span> group1 y2    lm    no covariates all     group1young y2 ~ group1 + 1 </span>
+<span class="r-in"><span></span></span>
+<span class="r-in"><span></span></span>
+<span class="r-in"><span><span class="co">## Example 6 ----</span></span></span>
+<span class="r-in"><span><span class="co"># Different ways of processing the data as analytical choice</span></span></span>
+<span class="r-in"><span><span class="va">specs</span> <span class="op">&lt;-</span> <span class="fu">setup</span><span class="op">(</span>data <span class="op">=</span> <span class="va">example_data</span>,</span></span>
+<span class="r-in"><span>   x <span class="op">=</span> <span class="st">"x1"</span>,</span></span>
+<span class="r-in"><span>   y <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"y1"</span>, <span class="st">"y2"</span><span class="op">)</span>,</span></span>
+<span class="r-in"><span>   model <span class="op">=</span> <span class="st">"lm"</span>,</span></span>
+<span class="r-in"><span>   controls <span class="op">=</span> <span class="st">"c1"</span>,</span></span>
+<span class="r-in"><span>   data_choices <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span></span></span>
+<span class="r-in"><span>     outliers <span class="op">=</span> <span class="fu"><a href="data_choices.html">outlier_choices</a></span><span class="op">(</span>sd <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">2.5</span>, <span class="fl">3</span><span class="op">)</span><span class="op">)</span>,            <span class="co"># ready-made options</span></span></span>
+<span class="r-in"><span>     sample <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>all <span class="op">=</span> <span class="kw">function</span><span class="op">(</span><span class="va">data</span><span class="op">)</span> <span class="va">data</span>,               <span class="co"># custom functions</span></span></span>
+<span class="r-in"><span>                   adults <span class="op">=</span> <span class="kw">function</span><span class="op">(</span><span class="va">data</span><span class="op">)</span> <span class="va">data</span><span class="op">[</span><span class="va">data</span><span class="op">$</span><span class="va">group1</span> <span class="op">!=</span> <span class="st">"young"</span>, <span class="op">]</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span></span>
+<span class="r-in"><span></span></span>
+<span class="r-in"><span><span class="co"># Check specifications</span></span></span>
+<span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/base/summary.html" class="external-link">summary</a></span><span class="op">(</span><span class="va">specs</span><span class="op">)</span></span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Setup for the Specification Curve Analysis</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> -------------------------------------------</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Class:                      specr.setup -- version: 1.1.0.9000 </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Number of specifications:   24 </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Specifications:</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   Independent variable:     x1 </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   Dependent variable:       y1, y2 </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   Models:                   lm </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   Covariates:               no covariates, c1 </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   Subsets analyses:         all </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   Data choices:             outliers: none, 2.5 SD, 3 SD </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   Data choices:             sample: all, adults </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Function used to extract parameters:</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   function (x) </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> broom::tidy(x, conf.int = TRUE)</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> &lt;environment: namespace:specr&gt;</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Head of specifications table (first 6 rows):</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;"># A tibble: 6 x 8</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   x     y     model controls      subsets outliers sample formula    </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span> <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span> <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span> <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>         <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>   <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>    <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>  <span style="color: #949494; font-style: italic;">&lt;glue&gt;</span>     </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">1</span> x1    y1    lm    no covariates all     none     all    y1 ~ x1 + 1</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">2</span> x1    y1    lm    no covariates all     none     adults y1 ~ x1 + 1</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">3</span> x1    y1    lm    no covariates all     2.5 SD   all    y1 ~ x1 + 1</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">4</span> x1    y1    lm    no covariates all     2.5 SD   adults y1 ~ x1 + 1</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">5</span> x1    y1    lm    no covariates all     3 SD     all    y1 ~ x1 + 1</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">6</span> x1    y1    lm    no covariates all     3 SD     adults y1 ~ x1 + 1</span>
 </code></pre></div>
     </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>

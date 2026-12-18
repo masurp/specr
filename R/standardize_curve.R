@@ -210,6 +210,9 @@ scale_factors <- function(results, data, method) {
   }
 
   sub_cols <- names(results)[vapply(results, is.factor, logical(1)) & names(results) %in% names(data)]
+  # Each specification is based on its version of the processed data (see
+  # `data_choices` in setup())
+  versions <- data_versions(results, data)
   factors <- numeric(nrow(results))
   bad <- character()
   other_n <- 0
@@ -219,6 +222,7 @@ scale_factors <- function(results, data, method) {
     x <- results$x[k]
     y <- results$y[k]
     formula <- as.character(results$formula[k])
+    data <- as.data.frame(versions$data[[versions$id[k]]])
 
     # Observations used in this specification
     vars <- intersect(all.vars(stats::as.formula(formula)), names(data))

@@ -61,7 +61,7 @@ specs <- setup(data = example_data,
 
 # Before running the analysis
 report_choices(specs)
-#> # A tibble: 10 × 3
+#> # A tibble: 10 x 3
 #>    choice               option        n_specs
 #>    <chr>                <chr>           <int>
 #>  1 Independent variable x1                  8
@@ -77,17 +77,17 @@ report_choices(specs)
 
 # With a summary of the estimates
 report_choices(specr(specs), labels = c(x1 = "Media use", y1 = "Well-being"))
-#> # A tibble: 10 × 8
+#> # A tibble: 10 x 8
 #>    choice             option n_specs  median    min    max n_positive n_negative
 #>    <chr>              <chr>    <int>   <dbl>  <dbl>  <dbl>      <int>      <int>
-#>  1 Independent varia… Media…       8  0.195  -0.339 0.620           4          4
-#>  2 Independent varia… x2           8  0.144  -0.107 0.272           4          2
-#>  3 Dependent variable Well-…       8  0.432   0.235 0.620           8          0
+#>  1 Independent varia~ Media~       8  0.195  -0.339 0.620           4          4
+#>  2 Independent varia~ x2           8  0.144  -0.107 0.272           4          2
+#>  3 Dependent variable Well-~       8  0.432   0.235 0.620           8          0
 #>  4 Dependent variable y2           8 -0.156  -0.339 0.0529          0          6
 #>  5 Model              lm          16  0.144  -0.339 0.620           8          6
-#>  6 Controls           no co…       4  0.0846 -0.328 0.620           2          2
+#>  6 Controls           no co~       4  0.0846 -0.328 0.620           2          2
 #>  7 Controls           c1           4  0.0709 -0.339 0.603           2          2
 #>  8 Controls           c2           4  0.153  -0.204 0.611           2          1
-#>  9 Controls           c1 + …       4  0.144  -0.214 0.593           2          1
+#>  9 Controls           c1 + ~       4  0.144  -0.214 0.593           2          1
 #> 10 Subsets            all         16  0.144  -0.339 0.620           8          6
 ```

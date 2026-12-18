@@ -69,8 +69,8 @@ results <- run_specs(df = example_data,
 # overall summary
 summarise_specs(results)
 #> Warning: `summarise_specs()` was deprecated in specr 1.0.0.
-#> ℹ Please use `summary(<specr.object>, type = "curve")` instead.
-#> # A tibble: 1 × 7
+#> i Please use `summary(<specr.object>, type = "curve")` instead.
+#> # A tibble: 1 x 7
 #>   median   mad    min   max    q25   q75   obs
 #>    <dbl> <dbl>  <dbl> <dbl>  <dbl> <dbl> <dbl>
 #> 1  0.129 0.452 -0.490 0.678 -0.161 0.440   250
@@ -78,7 +78,7 @@ summarise_specs(results)
 # Summary of specific analytical choices
 summarise_specs(results,    # data frame
                 x, y)       # analytical choices
-#> # A tibble: 4 × 9
+#> # A tibble: 4 x 9
 #>   x     y       median    mad    min    max     q25     q75   obs
 #>   <chr> <chr>    <dbl>  <dbl>  <dbl>  <dbl>   <dbl>   <dbl> <dbl>
 #> 1 x1    y1     0.605   0.0446  0.446  0.678  0.589   0.638    250
@@ -93,27 +93,27 @@ summarise_specs(results,
                 stats = list(median = median,
                              min = min,
                              max = max))
-#> # A tibble: 48 × 6
+#> # A tibble: 48 x 6
 #>    subsets                           controls      median      min     max   obs
 #>    <chr>                             <chr>          <dbl>    <dbl>   <dbl> <dbl>
 #>  1 all                               c1          1.40e-14 4.13e-49 1.02e-3  1000
 #>  2 all                               c1 + c2     2.32e- 8 2.08e-46 7.27e-2  1000
 #>  3 all                               c2          4.76e- 8 7.41e-51 9.24e-2  1000
-#>  4 all                               no covaria… 1.91e-14 8.09e-54 9.07e-4  1000
+#>  4 all                               no covaria~ 1.91e-14 8.09e-54 9.07e-4  1000
 #>  5 group1 = middle                   c1          8.92e- 5 7.26e-17 2.30e-1   331
 #>  6 group1 = middle                   c1 + c2     1.56e- 3 2.69e-15 9.58e-2   331
 #>  7 group1 = middle                   c2          5.67e- 4 8.65e-17 1.52e-1   331
-#>  8 group1 = middle                   no covaria… 5.05e- 6 2.35e-18 2.14e-1   331
+#>  8 group1 = middle                   no covaria~ 5.05e- 6 2.35e-18 2.14e-1   331
 #>  9 group1 = middle & group2 = female c1          7.73e- 2 3.24e- 8 3.48e-1   168
 #> 10 group1 = middle & group2 = female c1 + c2     4.10e- 2 6.64e- 8 2.05e-1   168
-#> # ℹ 38 more rows
+#> # i 38 more rows
 
 # Named vector instead of named list passed to `stats`
 summarise_specs(results,
                 controls,
                 stats = c(mean = mean,
                           median = median))
-#> # A tibble: 4 × 4
+#> # A tibble: 4 x 4
 #>   controls       mean median   obs
 #>   <chr>         <dbl>  <dbl> <dbl>
 #> 1 c1            0.101  0.101   250

@@ -76,7 +76,7 @@ results <- run_specs(df = example_data,
 # Plot simple table of choices
 plot_choices(results)
 #> Warning: `plot_choices()` was deprecated in specr 1.0.0.
-#> ℹ Please use `plot(<specr.object>, type = "choices")` instead.
+#> i Please use `plot(<specr.object>, type = "choices")` instead.
 
 
 # Plot only specific choices

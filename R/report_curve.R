@@ -147,7 +147,7 @@ report_choices <- function(x,
     stop("`x` must be the result of `specr()` or `setup()`.")
   }
 
-  choices <- c("x", "y", "model", "controls", "subsets", if (term_is_choice(df)) "term")
+  choices <- c("x", "y", "model", "controls", "subsets", data_choice_cols(df), if (term_is_choice(df)) "term")
 
   dplyr::bind_rows(lapply(choices, function(key) {
 
@@ -197,7 +197,8 @@ print.specr.report <- function(x, width = getOption("width"), ...) {
 report_methods <- function(x, df, failed, inference, labels, direction) {
 
   future <- inherits(x, "specr.setup")
-  choices <- c("x", "y", "model", "controls", "subsets", if (term_is_choice(df)) "term")
+  data_cols <- data_choice_cols(df)
+  choices <- c("x", "y", "model", "controls", "subsets", data_cols, if (term_is_choice(df)) "term")
 
   # Failed specifications were part of the analysis, too
   all_specs <- df[choices]
@@ -243,6 +244,11 @@ report_methods <- function(x, df, failed, inference, labels, direction) {
              if (!identical(options$subsets, "all")) {
                describe(options$subsets, "subset of the data", "subsets of the data")
              },
+             unlist(lapply(data_cols, function(step) {
+               what <- if (step == "data_choices") "" else paste0(" (", choice_title(step, labels), ")")
+               describe(options[[step]], paste0("way of processing the data", what, ":"),
+                        paste0("ways of processing the data", what, ":"))
+             })),
              if ("term" %in% names(options)) {
                describe(options$term, "extracted parameter", "extracted parameters")
              })
@@ -272,7 +278,12 @@ report_methods <- function(x, df, failed, inference, labels, direction) {
              " excluded, so that the results are based on ", format_n(nrow(df)),
              if (nrow(df) == 1) " specification." else " specifications.")
     },
-    if (isTRUE(n_removed > 0)) {
+    if (isTRUE(n_removed > 0) && length(data_cols) > 0) {
+      paste0("Within each version of the processed data, observations with missing values (up to ",
+             format_n(n_removed), ") ", if (future) "will be" else "were",
+             " excluded, so that all specifications based on it ", if (future) "will use" else "used",
+             " the same observations (apart from subsets).")
+    } else if (isTRUE(n_removed > 0)) {
       paste0(format_n(n_removed), if (n_removed == 1) " observation" else " observations",
              " with missing values ", if (future) "will be" else if (n_removed == 1) "was" else "were",
              " excluded, so that all specifications ", if (future) "will be" else "were",

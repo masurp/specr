@@ -158,7 +158,7 @@ inference <- infer_curve(results, specs, n_samples = 200)
 
 # Test statistics and p-values
 summary(inference)
-#> # A tibble: 3 × 6
+#> # A tibble: 3 x 6
 #>   statistic                    estimate null_lower null_upper p.value n_specs
 #>   <chr>                           <dbl>      <dbl>      <dbl>   <dbl>   <int>
 #> 1 median                          0.437    -0.0578     0.0606 0.00498      24
@@ -181,7 +181,7 @@ specs_null <- setup(data = shuffled,
    subsets = list(group2 = c("female", "male")))
 
 summary(infer_curve(specr(specs_null), specs_null, n_samples = 200))
-#> # A tibble: 3 × 6
+#> # A tibble: 3 x 6
 #>   statistic                    estimate null_lower null_upper p.value n_specs
 #>   <chr>                           <dbl>      <dbl>      <dbl>   <dbl>   <int>
 #> 1 median                         0.0600    -0.0598     0.0757  0.0945      24

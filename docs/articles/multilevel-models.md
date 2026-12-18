@@ -27,7 +27,7 @@ estimates.
 \
 `# Check data`\
 [`head`](https://rdrr.io/r/utils/head.html)`(``gapminder``)`\
-`#> ``# A tibble: 6 × 7`\
+`#> ``# A tibble: 6 x 7`\
 `#>   country     continent  year lifeExp    pop gdpPercap gdpPercap_log`\
 `#>   ``<fct>``       ``<fct>``     ``<int>``   ``<dbl>``  ``<dbl>``     ``<dbl>``         ``<dbl>`\
 `#> ``1`` Afghanistan Asia       ``1``952    28.8  ``8``425.      779.          6.66`\
@@ -89,26 +89,26 @@ such objects.
 `#> `\
 `#> Head of specifications table (first 6 rows):`\
 `#> `\
-`#> ``# A tibble: 2 × 6`\
+`#> ``# A tibble: 2 x 6`\
 `#>   x             y       model controls      subsets formula                     `\
 `#>   ``<chr>``         ``<chr>``   ``<chr>`` ``<chr>``         ``<chr>``   ``<glue>``                      `\
-`#> ``1`` gdpPercap_log lifeExp lmer  no covariates all     lifeExp ~ gdpPercap_log + 1…`\
-`#> ``2`` gdpPercap_log lifeExp lmer  pop           all     lifeExp ~ gdpPercap_log + p…`\
+`#> ``1`` gdpPercap_log lifeExp lmer  no covariates all     lifeExp ~ gdpPercap_log + 1~`\
+`#> ``2`` gdpPercap_log lifeExp lmer  pop           all     lifeExp ~ gdpPercap_log + p~`\
 \
 `# Run analysis and inspect results`\
 `results`` ``<-`` `[`specr`](https://masurp.github.io/specr/reference/specr.md)`(``specs``)`\
 `` #> Warning: There was 1 warning in `dplyr::mutate()`. ``\
-`#> ``ℹ```  In argument: `out = pmap(., fit_spec)`. ``\
+`#> ``i```  In argument: `out = pmap(., fit_spec)`. ``\
 `#> Caused by warning:`\
 `#> ``!`` Some predictor variables are on very different scales: consider rescaling. `\
 `#> You may also use (g)lmerControl(autoscale = TRUE) to improve numerical stability.`\
 [`as_tibble`](https://tibble.tidyverse.org/reference/as_tibble.html)`(``results``)`\
-`#> ``# A tibble: 2 × 22`\
+`#> ``# A tibble: 2 x 22`\
 `#>   x       y     model controls subsets formula model_function effect group term `\
 `#>   ``<chr>``   ``<chr>`` ``<chr>`` ``<chr>``    ``<chr>``   ``<glue>``  ``<list>``         ``<chr>``  ``<chr>`` ``<chr>`\
-`#> ``1`` gdpPer… life… lmer  no cova… all     lifeEx… ``<fn>``           fixed  ``NA``    gdpP…`\
-`#> ``2`` gdpPer… life… lmer  pop      all     lifeEx… ``<fn>``           fixed  ``NA``    gdpP…`\
-`#> ``# ℹ 12 more variables: estimate <dbl>, std.error <dbl>, statistic <dbl>,`\
+`#> ``1`` gdpPer~ life~ lmer  no cova~ all     lifeEx~ ``<fn>``           fixed  ``NA``    gdpP~`\
+`#> ``2`` gdpPer~ life~ lmer  pop      all     lifeEx~ ``<fn>``           fixed  ``NA``    gdpP~`\
+`#> ``# i 12 more variables: estimate <dbl>, std.error <dbl>, statistic <dbl>,`\
 `#> ``#   conf.low <dbl>, conf.high <dbl>, fit_nobs <int>, fit_sigma <dbl>,`\
 `#> ``#   fit_logLik <dbl>, fit_AIC <dbl>, fit_BIC <dbl>, fit_REMLcrit <dbl>,`\
 `#> ``#   fit_df.residual <int>`
@@ -187,15 +187,15 @@ fixed effect between GDP per capita and life expectancy.
 `#> `\
 `#> Head of specifications table (first 6 rows):`\
 `#> `\
-`#> ``# A tibble: 6 × 6`\
+`#> ``# A tibble: 6 x 6`\
 `#>   x             y       model     controls      subsets formula                 `\
 `#>   ``<chr>``         ``<chr>``   ``<chr>``     ``<chr>``         ``<chr>``   ``<glue>``                  `\
-`#> ``1`` gdpPercap_log lifeExp lmer_ri_1 no covariates all     lifeExp ~ gdpPercap_log…`\
-`#> ``2`` gdpPercap_log lifeExp lmer_ri_1 pop           all     lifeExp ~ gdpPercap_log…`\
-`#> ``3`` gdpPercap_log lifeExp lmer_ri_2 no covariates all     lifeExp ~ gdpPercap_log…`\
-`#> ``4`` gdpPercap_log lifeExp lmer_ri_2 pop           all     lifeExp ~ gdpPercap_log…`\
-`#> ``5`` gdpPercap_log lifeExp lmer_rs_1 no covariates all     lifeExp ~ gdpPercap_log…`\
-`#> ``6`` gdpPercap_log lifeExp lmer_rs_1 pop           all     lifeExp ~ gdpPercap_log…`
+`#> ``1`` gdpPercap_log lifeExp lmer_ri_1 no covariates all     lifeExp ~ gdpPercap_log~`\
+`#> ``2`` gdpPercap_log lifeExp lmer_ri_1 pop           all     lifeExp ~ gdpPercap_log~`\
+`#> ``3`` gdpPercap_log lifeExp lmer_ri_2 no covariates all     lifeExp ~ gdpPercap_log~`\
+`#> ``4`` gdpPercap_log lifeExp lmer_ri_2 pop           all     lifeExp ~ gdpPercap_log~`\
+`#> ``5`` gdpPercap_log lifeExp lmer_rs_1 no covariates all     lifeExp ~ gdpPercap_log~`\
+`#> ``6`` gdpPercap_log lifeExp lmer_rs_1 pop           all     lifeExp ~ gdpPercap_log~`
 
 ### Fit the models
 

@@ -51,7 +51,13 @@ summary.specr.setup <- function(object,
   if ("term" %in% names(object$specs)) {
   cat("  Extracted terms:         ", paste0(unique(object$specs$term), collapse = ", "), "\n")
   }
-  if (isTRUE(object$n_removed > 0)) {
+  for (step in data_choice_cols(object$specs)) {
+  cat("  Data choices:            ", paste0(if (step != "data_choices") paste0(step, ": "),
+                                            paste0(unique(object$specs[[step]]), collapse = ", ")), "\n")
+  }
+  if (isTRUE(object$n_removed > 0) && !is.null(object$data_choices)) {
+  cat("  Complete cases:          ", "up to", object$n_removed, "rows with missing values removed within each version of the data\n")
+  } else if (isTRUE(object$n_removed > 0)) {
   cat("  Complete cases:          ", nrow(object$data), "rows (", object$n_removed, "rows with missing values removed )\n")
   }
   cat("\n")
@@ -64,7 +70,7 @@ summary.specr.setup <- function(object,
   if(isTRUE(print.specs)) {
   cat("\n\nHead of specifications table (first", rows, "rows):\n\n")
   object$specs %>%
-    select(-"model_function") %>%
+    select(-"model_function", -any_of("data_function")) %>%
     mutate_if(is.numeric, round, digits) %>%
     utils::head(n = rows) %>%
     print
@@ -139,6 +145,9 @@ plot.specr.setup <- function(x,
   # one colour per analytical choice (Dark2 palette)
   pal <- c("raw data" = "grey30", model = "#1b9e77", x = "#d95f02", y = "#7570b3",
            controls = "#e7298a", subsets = "#66a61e", term = "#e6ab02")
+  # (the remaining colours of the palette for the data choices)
+  data_cols <- data_choice_cols(x$specs)
+  pal[data_cols] <- rep(c("#a6761d", "#666666"), length.out = length(data_cols))
   n_specs <- nrow(x$specs)
   n_nodes <- table(lay$level)
   point_size <- ifelse(n_nodes[as.character(lay$level)] > 60, 0.9, 2.2)
@@ -368,7 +377,7 @@ summary.specr.object <- function(object,
     # Head of the result table
     cat("Head of the specification results (first", rows, "rows): \n\n")
     object$data %>%
-      select(-"model_function", -any_of(if (!term_is_choice(object$data)) "term")) %>%
+      select(-"model_function", -any_of(c("data_function", if (!term_is_choice(object$data)) "term"))) %>%
       mutate_if(is.numeric, round, digits) %>%
       utils::head(n = rows) %>%
       print
@@ -476,8 +485,8 @@ print.specr.object <- function(x, ...) {
 #'    Defaults to NULL, but can be any of the present choices (e.g., x, y, controls...),
 #'    given unquoted (`group = x`) or as a string (`group = "x"`).
 #' @param choices A vector specifying which analytic choices should be plotted.
-#'     By default, all choices (x, y, model, controls, subsets, and term, if several
-#'     terms were extracted) are plotted.
+#'     By default, all choices (x, y, model, controls, subsets, the data choices,
+#'     and term, if several terms were extracted) are plotted.
 #' @param labels Labels for the two parts of the plot
 #' @param rel_heights vector indicating the relative heights of the plot.
 #' @param desc Logical value indicating whether the curve should the arranged in
@@ -495,7 +504,7 @@ print.specr.object <- function(x, ...) {
 #'   \code{"estimate ~ 1 + (1|x) + (1|y)"} (to estimate the amount of variance
 #'   explained by different independent `x` and dependent variables `y`). All other
 #'   choices are then subsumed under residual variance. If no formula is provided,
-#'   all choices (x, y, model, controls, and subsets) that have more than one alternative
+#'   all choices (x, y, model, controls, subsets, and data choices) that have more than one alternative
 #'   are included. See examples for further details.
 #' @param print In combination with \code{type = "variance"}, logical value indicating
 #'   whether the intra-class correlations (i.e., percentages of variance explained by
@@ -602,8 +611,11 @@ plot.specr.object <- function(x,
   type <- match.arg(type, c("default", "curve", "choices", "boxplot", "variance", "samplesizes"))
   choice_labels <- match.arg(choice_labels)
 
-  # Several extracted terms (see `term` in setup()) are a choice of their own
-  if (missing(choices) && term_is_choice(x$data)) choices <- c(choices, "term")
+  # Several extracted terms (see `term` in setup()) are a choice of their own,
+  # ... as are the data choices (see `data_choices` in setup())
+  if (missing(choices)) {
+    choices <- c(choices, data_choice_cols(x$data), if (term_is_choice(x$data)) "term")
+  }
 
   # `group` can also be given as a string (as in summary())
   if (is.character(rlang::quo_get_expr(group))) {
@@ -775,11 +787,16 @@ plot.specr.object <- function(x,
       var_term = ""
     }
 
-    if(all(c(var_x, var_y, var_model, var_controls, var_subsets, var_term) == "")) {
+    # Data choices (see `data_choices` in setup())
+    data_cols <- data_choice_cols(x$data)
+    data_cols <- data_cols[vapply(data_cols, n_options, integer(1)) > 1]
+    var_data <- if (length(data_cols) > 0) paste0("+ (1|`", data_cols, "`)", collapse = " ") else ""
+
+    if(all(c(var_x, var_y, var_model, var_controls, var_subsets, var_term, var_data) == "")) {
       stop("The variance decomposition requires at least one analytical choice with more than one option.")
     }
 
-    formula <- paste("estimate ~ 1", var_x, var_y, var_model, var_controls, var_subsets, var_term)
+    formula <- paste("estimate ~ 1", var_x, var_y, var_model, var_controls, var_subsets, var_data, var_term)
 
    }
 

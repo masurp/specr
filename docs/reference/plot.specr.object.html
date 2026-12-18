@@ -27,6 +27,7 @@ specification curve analysis. Several types of visualizations are possible."></h
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-articles" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Articles</button>
   <ul class="dropdown-menu" aria-labelledby="dropdown-articles"><li><h6 class="dropdown-header" data-toc-skip>Basics</h6></li>
     <li><a class="dropdown-item" href="../articles/different-specifications.html">Setting up specifications</a></li>
+    <li><a class="dropdown-item" href="../articles/data-choices.html">Processing the data as analytical choice</a></li>
     <li><a class="dropdown-item" href="../articles/custom-plot.html">Visualizing the curve</a></li>
     <li><a class="dropdown-item" href="../articles/explore-curve.html">Exploring the curve interactively</a></li>
     <li><hr class="dropdown-divider"></li>
@@ -126,8 +127,8 @@ given unquoted (<code>group = x</code>) or as a string (<code>group = "x"</code>
 
 <dt id="arg-choices">choices<a class="anchor" aria-label="anchor" href="#arg-choices"></a></dt>
 <dd><p>A vector specifying which analytic choices should be plotted.
-By default, all choices (x, y, model, controls, subsets, and term, if several
-terms were extracted) are plotted.</p></dd>
+By default, all choices (x, y, model, controls, subsets, the data choices,
+and term, if several terms were extracted) are plotted.</p></dd>
 
 
 <dt id="arg-labels">labels<a class="anchor" aria-label="anchor" href="#arg-labels"></a></dt>
@@ -166,7 +167,7 @@ formula is based on <code><a href="https://rdrr.io/pkg/lme4/man/lmer.html" class
 <code>"estimate ~ 1 + (1|x) + (1|y)"</code> (to estimate the amount of variance
 explained by different independent <code>x</code> and dependent variables <code>y</code>). All other
 choices are then subsumed under residual variance. If no formula is provided,
-all choices (x, y, model, controls, and subsets) that have more than one alternative
+all choices (x, y, model, controls, subsets, and data choices) that have more than one alternative
 are included. See examples for further details.</p></dd>
 
 
@@ -209,21 +210,21 @@ model, ...) be shown in the panel of choices (<code>type = "default"</code> or
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co"># Resulting data frame with estimates</span></span></span>
 <span class="r-in"><span><span class="fu"><a href="https://tibble.tidyverse.org/reference/as_tibble.html" class="external-link">as_tibble</a></span><span class="op">(</span><span class="va">results</span><span class="op">)</span>  <span class="co"># This will be used for plotting</span></span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;"># A tibble: 192 × 28</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;"># A tibble: 192 x 28</span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>    x     y     model controls subsets group1 group2 formula model_function term </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>    <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span> <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span> <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span> <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>    <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>   <span style="color: #949494; font-style: italic;">&lt;fct&gt;</span>  <span style="color: #949494; font-style: italic;">&lt;fct&gt;</span>  <span style="color: #949494; font-style: italic;">&lt;glue&gt;</span>  <span style="color: #949494; font-style: italic;">&lt;list&gt;</span>         <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 1</span> x1    y1    lm    no cova… middle… middle female y1 ~ x… <span style="color: #949494;">&lt;fn&gt;</span>           x1   </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 2</span> x1    y1    lm    no cova… old &amp; … old    female y1 ~ x… <span style="color: #949494;">&lt;fn&gt;</span>           x1   </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 3</span> x1    y1    lm    no cova… young … young  female y1 ~ x… <span style="color: #949494;">&lt;fn&gt;</span>           x1   </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 4</span> x1    y1    lm    no cova… female  <span style="color: #BB0000;">NA</span>     female y1 ~ x… <span style="color: #949494;">&lt;fn&gt;</span>           x1   </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 5</span> x1    y1    lm    no cova… middle… middle male   y1 ~ x… <span style="color: #949494;">&lt;fn&gt;</span>           x1   </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 6</span> x1    y1    lm    no cova… old &amp; … old    male   y1 ~ x… <span style="color: #949494;">&lt;fn&gt;</span>           x1   </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 7</span> x1    y1    lm    no cova… young … young  male   y1 ~ x… <span style="color: #949494;">&lt;fn&gt;</span>           x1   </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 8</span> x1    y1    lm    no cova… male    <span style="color: #BB0000;">NA</span>     male   y1 ~ x… <span style="color: #949494;">&lt;fn&gt;</span>           x1   </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 9</span> x1    y1    lm    no cova… middle  middle <span style="color: #BB0000;">NA</span>     y1 ~ x… <span style="color: #949494;">&lt;fn&gt;</span>           x1   </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">10</span> x1    y1    lm    no cova… old     old    <span style="color: #BB0000;">NA</span>     y1 ~ x… <span style="color: #949494;">&lt;fn&gt;</span>           x1   </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;"># ℹ 182 more rows</span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;"># ℹ 18 more variables: estimate &lt;dbl&gt;, std.error &lt;dbl&gt;, statistic &lt;dbl&gt;,</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 1</span> x1    y1    lm    no cova~ middle~ middle female y1 ~ x~ <span style="color: #949494;">&lt;fn&gt;</span>           x1   </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 2</span> x1    y1    lm    no cova~ old &amp; ~ old    female y1 ~ x~ <span style="color: #949494;">&lt;fn&gt;</span>           x1   </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 3</span> x1    y1    lm    no cova~ young ~ young  female y1 ~ x~ <span style="color: #949494;">&lt;fn&gt;</span>           x1   </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 4</span> x1    y1    lm    no cova~ female  <span style="color: #BB0000;">NA</span>     female y1 ~ x~ <span style="color: #949494;">&lt;fn&gt;</span>           x1   </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 5</span> x1    y1    lm    no cova~ middle~ middle male   y1 ~ x~ <span style="color: #949494;">&lt;fn&gt;</span>           x1   </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 6</span> x1    y1    lm    no cova~ old &amp; ~ old    male   y1 ~ x~ <span style="color: #949494;">&lt;fn&gt;</span>           x1   </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 7</span> x1    y1    lm    no cova~ young ~ young  male   y1 ~ x~ <span style="color: #949494;">&lt;fn&gt;</span>           x1   </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 8</span> x1    y1    lm    no cova~ male    <span style="color: #BB0000;">NA</span>     male   y1 ~ x~ <span style="color: #949494;">&lt;fn&gt;</span>           x1   </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 9</span> x1    y1    lm    no cova~ middle  middle <span style="color: #BB0000;">NA</span>     y1 ~ x~ <span style="color: #949494;">&lt;fn&gt;</span>           x1   </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">10</span> x1    y1    lm    no cova~ old     old    <span style="color: #BB0000;">NA</span>     y1 ~ x~ <span style="color: #949494;">&lt;fn&gt;</span>           x1   </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;"># i 182 more rows</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;"># i 18 more variables: estimate &lt;dbl&gt;, std.error &lt;dbl&gt;, statistic &lt;dbl&gt;,</span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;">#   p.value &lt;dbl&gt;, conf.low &lt;dbl&gt;, conf.high &lt;dbl&gt;, fit_r.squared &lt;dbl&gt;,</span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;">#   fit_adj.r.squared &lt;dbl&gt;, fit_sigma &lt;dbl&gt;, fit_statistic &lt;dbl&gt;,</span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;">#   fit_p.value &lt;dbl&gt;, fit_df &lt;dbl&gt;, fit_logLik &lt;dbl&gt;, fit_AIC &lt;dbl&gt;,</span></span>

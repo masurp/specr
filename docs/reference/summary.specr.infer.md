@@ -113,7 +113,7 @@ inference <- infer_curve(results, specs, n_samples = 200) # better 1,000 or more
 
 # Two-sided tests (default)
 summary(inference)
-#> # A tibble: 3 × 6
+#> # A tibble: 3 x 6
 #>   statistic                    estimate null_lower null_upper p.value n_specs
 #>   <chr>                           <dbl>      <dbl>      <dbl>   <dbl>   <int>
 #> 1 median                          0.432    -0.0591     0.0616 0.00498       8
@@ -122,7 +122,7 @@ summary(inference)
 
 # One-sided tests for a predicted positive effect
 summary(inference, direction = "greater")
-#> # A tibble: 3 × 6
+#> # A tibble: 3 x 6
 #>   statistic                    estimate null_lower null_upper p.value n_specs
 #>   <chr>                           <dbl>      <dbl>      <dbl>   <dbl>   <int>
 #> 1 median                          0.432    -0.0591     0.0616 0.00498       8
@@ -131,13 +131,13 @@ summary(inference, direction = "greater")
 
 # Separately for each independent variable
 summary(inference, group = "x")
-#> # A tibble: 6 × 7
+#> # A tibble: 6 x 7
 #>   x     statistic                 estimate null_lower null_upper p.value n_specs
 #>   <chr> <chr>                        <dbl>      <dbl>      <dbl>   <dbl>   <int>
 #> 1 x1    median                       0.607    -0.0786     0.0861 0.00498       4
-#> 2 x1    share significant (posit…    4         0          4      0.0398        4
+#> 2 x1    share significant (posit~    4         0          4      0.0398        4
 #> 3 x1    aggregated z                29.7      -4.19       4.28   0.00498       4
 #> 4 x2    median                       0.254    -0.0523     0.0602 0.00498       4
-#> 5 x2    share significant (posit…    4         0          3      0.0199        4
+#> 5 x2    share significant (posit~    4         0          3      0.0199        4
 #> 6 x2    aggregated z                16.6      -3.60       3.97   0.00498       4
 ```

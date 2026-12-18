@@ -382,6 +382,10 @@ resulting specification curve
   : Inference on the specification curve
 - [`standardize_curve()`](https://masurp.github.io/specr/reference/standardize_curve.md)
   : Standardize the estimates of a specification curve
+- [`outlier_choices()`](https://masurp.github.io/specr/reference/data_choices.md)
+  [`impute_choices()`](https://masurp.github.io/specr/reference/data_choices.md)
+  [`transform_choices()`](https://masurp.github.io/specr/reference/data_choices.md)
+  : Ready-made choices for processing the data
 
 ## Summarize results
 
@@ -458,6 +462,8 @@ from version 1.0.0 on.
 
 - [Visualizing specification curve
   analyses](https://masurp.github.io/specr/articles/custom-plot.md):
+- [Processing the data as an analytical
+  choice](https://masurp.github.io/specr/articles/data-choices.md):
 - [Setting up different types of
   specifications](https://masurp.github.io/specr/articles/different-specifications.md):
 - [Exploring the specification curve

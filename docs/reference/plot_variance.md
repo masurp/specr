@@ -52,6 +52,6 @@ model <- lmer(estimate ~ 1 + (1|x)  + (1|y), data = results)
 # Step 3: Plot model
 plot_variance(model)
 #> Warning: `plot_variance()` was deprecated in specr 1.0.0.
-#> ℹ Please use `plot(<specr.object>, type = "variance")` instead.
+#> i Please use `plot(<specr.object>, type = "variance")` instead.
 
 ```

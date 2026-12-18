@@ -56,12 +56,12 @@ dependent variables).
 `         ``controls`` ``==`` ``"c1 + c2"``,`\
 `         ``subsets`` ``==`` ``"all"``)``)`` `[`%>%`](https://magrittr.tidyverse.org/reference/pipe.html)\
 `  `[`select`](https://dplyr.tidyverse.org/reference/select.html)`(``x``:``group2``, ``estimate``:``res``)`\
-`#> ``# A tibble: 2 × 14`\
+`#> ``# A tibble: 2 x 14`\
 `#>   x     y     model controls subsets group1 group2 estimate std.error statistic`\
 `#>   ``<chr>`` ``<chr>`` ``<chr>`` ``<chr>``    ``<chr>``   ``<fct>``  ``<fct>``     ``<dbl>``     ``<dbl>``     ``<dbl>`\
 `#> ``1`` x1    y1    lm    c1 + c2  all     ``NA``     ``NA``        0.593    0.039``3``     15.1 `\
 `#> ``2`` x1    y2    lm    c1 + c2  all     ``NA``     ``NA``       -``0.214``    0.038``9``     -``5.51`\
-`#> ``# ℹ 4 more variables: p.value <dbl>, conf.low <dbl>, conf.high <dbl>,`\
+`#> ``# i 4 more variables: p.value <dbl>, conf.low <dbl>, conf.high <dbl>,`\
 `#> ``#   res <list>`
 
 As you can see, the resulting tibble includes an additional column
@@ -126,7 +126,7 @@ models.
 \
 `r2_results`` `[`%>%`](https://magrittr.tidyverse.org/reference/pipe.html)\
 `  `[`select`](https://dplyr.tidyverse.org/reference/select.html)`(``x``:``controls``, ``r2``)`\
-`#> ``# A tibble: 16 × 5`\
+`#> ``# A tibble: 16 x 5`\
 `#>    x     y     model controls          r2`\
 `#>    ``<chr>`` ``<chr>`` ``<chr>`` ``<chr>``          ``<dbl>`\
 `#> `` 1`` x2    y2    lm    no covariates 0.011``0`\

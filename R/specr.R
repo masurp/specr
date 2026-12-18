@@ -182,6 +182,15 @@ specr <- function(x,
   # Number the specifications to detect those that return no parameter for x
   specs$.spec_id <- seq_len(nrow(specs))
 
+  # Data choices (see `data_choices` in setup()): each specification is fitted
+  # to its version of the processed data. The functions that process the data
+  # are set aside while the models are fitted
+  versions <- data_versions(specs, data)
+  data_list <- versions$data
+  specs$.data_id <- versions$id
+  data_functions <- specs[["data_function"]]
+  specs$data_function <- NULL
+
   # The requested term (see `term` in setup(); by default the term that equals x).
   # Stored under another name, because the results have a column `term`, too
   specs$.term <- if ("term" %in% names(specs)) specs$term else NA_character_
@@ -199,7 +208,8 @@ specr <- function(x,
     # Initialize specs as list
     l = list(...)
 
-    # Create relevant subset
+    # Create relevant subset (of the data version of this specification)
+    data <- data_list[[l$.data_id]]
     s <- subset_mask(l, data, sub_cols)
 
     # A model that fails should not stop all others: keep its error message instead
@@ -279,14 +289,19 @@ specr <- function(x,
     }
     error[no_term] <- "The model returned no estimate for the requested term."
   }
+  if (!is.null(data_functions)) {
+    res$data_function <- data_functions[res$.spec_id]
+    res <- dplyr::relocate(res, "data_function", .after = "model_function")
+  }
   res$.spec_id <- NULL
   res$.term <- NULL
+  res$.data_id <- NULL
 
   # List of all dropped specifications
   failed <- specs
   if (any(!is.na(specs$.term))) failed$term <- specs$.term
   failed$error <- error
-  failed <- as_tibble(failed[!is.na(error), setdiff(names(failed), c(".spec_id", ".term", "model_function"))])
+  failed <- as_tibble(failed[!is.na(error), setdiff(names(failed), c(".spec_id", ".term", ".data_id", "model_function"))])
 
   # Compute time
   time <- difftime(Sys.time(), start, units = "secs")
@@ -308,6 +323,9 @@ specr <- function(x,
                  failed = failed,
                  workers = nbrOfWorkers(),
                  time = time)
+
+  # Names of the steps of processing the data (only if there are any)
+  if (!is.null(x$data_choices)) output$data_choices <- x$data_choices
 
   # Set class
   class(output) <- "specr.object"

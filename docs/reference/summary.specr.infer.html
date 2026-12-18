@@ -27,6 +27,7 @@ are compared to their distribution under the null."></head><body>
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-articles" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Articles</button>
   <ul class="dropdown-menu" aria-labelledby="dropdown-articles"><li><h6 class="dropdown-header" data-toc-skip>Basics</h6></li>
     <li><a class="dropdown-item" href="../articles/different-specifications.html">Setting up specifications</a></li>
+    <li><a class="dropdown-item" href="../articles/data-choices.html">Processing the data as analytical choice</a></li>
     <li><a class="dropdown-item" href="../articles/custom-plot.html">Visualizing the curve</a></li>
     <li><a class="dropdown-item" href="../articles/explore-curve.html">Exploring the curve interactively</a></li>
     <li><hr class="dropdown-divider"></li>
@@ -165,7 +166,7 @@ function did not return p-values, only the median can be tested.</p>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co"># Two-sided tests (default)</span></span></span>
 <span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/base/summary.html" class="external-link">summary</a></span><span class="op">(</span><span class="va">inference</span><span class="op">)</span></span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;"># A tibble: 3 × 6</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;"># A tibble: 3 x 6</span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   statistic                    estimate null_lower null_upper p.value n_specs</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>                           <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>      <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>      <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>   <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>   <span style="color: #949494; font-style: italic;">&lt;int&gt;</span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">1</span> median                          0.432    -<span style="color: #BB0000;">0.059</span><span style="color: #BB0000; text-decoration: underline;">1</span>     0.061<span style="text-decoration: underline;">6</span> 0.004<span style="text-decoration: underline;">98</span>       8</span>
@@ -174,7 +175,7 @@ function did not return p-values, only the median can be tested.</p>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co"># One-sided tests for a predicted positive effect</span></span></span>
 <span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/base/summary.html" class="external-link">summary</a></span><span class="op">(</span><span class="va">inference</span>, direction <span class="op">=</span> <span class="st">"greater"</span><span class="op">)</span></span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;"># A tibble: 3 × 6</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;"># A tibble: 3 x 6</span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   statistic                    estimate null_lower null_upper p.value n_specs</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>                           <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>      <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>      <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>   <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>   <span style="color: #949494; font-style: italic;">&lt;int&gt;</span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">1</span> median                          0.432    -<span style="color: #BB0000;">0.059</span><span style="color: #BB0000; text-decoration: underline;">1</span>     0.061<span style="text-decoration: underline;">6</span> 0.004<span style="text-decoration: underline;">98</span>       8</span>
@@ -183,14 +184,14 @@ function did not return p-values, only the median can be tested.</p>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co"># Separately for each independent variable</span></span></span>
 <span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/base/summary.html" class="external-link">summary</a></span><span class="op">(</span><span class="va">inference</span>, group <span class="op">=</span> <span class="st">"x"</span><span class="op">)</span></span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;"># A tibble: 6 × 7</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;"># A tibble: 6 x 7</span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   x     statistic                 estimate null_lower null_upper p.value n_specs</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span> <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>                        <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>      <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>      <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>   <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>   <span style="color: #949494; font-style: italic;">&lt;int&gt;</span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">1</span> x1    median                       0.607    -<span style="color: #BB0000;">0.078</span><span style="color: #BB0000; text-decoration: underline;">6</span>     0.086<span style="text-decoration: underline;">1</span> 0.004<span style="text-decoration: underline;">98</span>       4</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">2</span> x1    share significant (posit…    4         0          4      0.039<span style="text-decoration: underline;">8</span>        4</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">2</span> x1    share significant (posit~    4         0          4      0.039<span style="text-decoration: underline;">8</span>        4</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">3</span> x1    aggregated z                29.7      -<span style="color: #BB0000;">4.19</span>       4.28   0.004<span style="text-decoration: underline;">98</span>       4</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">4</span> x2    median                       0.254    -<span style="color: #BB0000;">0.052</span><span style="color: #BB0000; text-decoration: underline;">3</span>     0.060<span style="text-decoration: underline;">2</span> 0.004<span style="text-decoration: underline;">98</span>       4</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">5</span> x2    share significant (posit…    4         0          3      0.019<span style="text-decoration: underline;">9</span>        4</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">5</span> x2    share significant (posit~    4         0          3      0.019<span style="text-decoration: underline;">9</span>        4</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">6</span> x2    aggregated z                16.6      -<span style="color: #BB0000;">3.60</span>       3.97   0.004<span style="text-decoration: underline;">98</span>       4</span>
 </code></pre></div>
     </div>

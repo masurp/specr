@@ -68,7 +68,7 @@ included in the package.
     ## 
     ## Head of specifications table (first 6 rows):
     ## 
-    ## # A tibble: 6 × 8
+    ## # A tibble: 6 x 8
     ##   x     y     model controls      subsets         group1 group2 formula    
     ##   <chr> <chr> <chr> <chr>         <chr>           <fct>  <fct>  <glue>     
     ## 1 x1    y1    lm    no covariates young & female  young  female y1 ~ x1 + 1
@@ -106,7 +106,7 @@ generic [`summary()`](https://rdrr.io/r/base/summary.html) function.
     ## 
     ##   Class:                          specr.object -- version: 1.1.0.9000 
     ##   Cores used:                     1 
-    ##   Duration of fitting process:    0.364 sec elapsed 
+    ##   Duration of fitting process:    0.38 sec elapsed 
     ##   Number of specifications:       192 
     ## 
     ## Descriptive summary of the specification curve:
@@ -121,16 +121,16 @@ generic [`summary()`](https://rdrr.io/r/base/summary.html) function.
     ## 
     ## Head of the specification results (first 6 rows): 
     ## 
-    ## # A tibble: 6 × 26
+    ## # A tibble: 6 x 26
     ##   x     y     model controls    subsets group1 group2 formula estimate std.error
     ##   <chr> <chr> <chr> <chr>       <chr>   <fct>  <fct>  <glue>     <dbl>     <dbl>
-    ## 1 x1    y1    lm    no covaria… young … young  female y1 ~ x…     0.48      0.08
-    ## 2 x1    y1    lm    no covaria… middle… middle female y1 ~ x…     0.6       0.1 
-    ## 3 x1    y1    lm    no covaria… old & … old    female y1 ~ x…     0.65      0.08
-    ## 4 x1    y1    lm    no covaria… female  NA     female y1 ~ x…     0.61      0.05
-    ## 5 x1    y1    lm    no covaria… young … young  male   y1 ~ x…     0.65      0.08
-    ## 6 x1    y1    lm    no covaria… middle… middle male   y1 ~ x…     0.61      0.09
-    ## # ℹ 16 more variables: statistic <dbl>, p.value <dbl>, conf.low <dbl>,
+    ## 1 x1    y1    lm    no covaria~ young ~ young  female y1 ~ x~     0.48      0.08
+    ## 2 x1    y1    lm    no covaria~ middle~ middle female y1 ~ x~     0.6       0.1 
+    ## 3 x1    y1    lm    no covaria~ old & ~ old    female y1 ~ x~     0.65      0.08
+    ## 4 x1    y1    lm    no covaria~ female  NA     female y1 ~ x~     0.61      0.05
+    ## 5 x1    y1    lm    no covaria~ young ~ young  male   y1 ~ x~     0.65      0.08
+    ## 6 x1    y1    lm    no covaria~ middle~ middle male   y1 ~ x~     0.61      0.09
+    ## # i 16 more variables: statistic <dbl>, p.value <dbl>, conf.low <dbl>,
     ## #   conf.high <dbl>, fit_r.squared <dbl>, fit_adj.r.squared <dbl>,
     ## #   fit_sigma <dbl>, fit_statistic <dbl>, fit_p.value <dbl>, fit_df <dbl>,
     ## #   fit_logLik <dbl>, fit_AIC <dbl>, fit_BIC <dbl>, fit_deviance <dbl>,
@@ -147,7 +147,7 @@ produce descriptive summaries of the multiverse of parameters.
 `        type ``=`` ``"curve"``, `\
 `        group ``=`` `[`c`](https://rdrr.io/r/base/c.html)`(``"x"``, ``"y"``)``)`
 
-    ## # A tibble: 4 × 9
+    ## # A tibble: 4 x 9
     ##   x     y       median    mad    min    max     q25     q75   obs
     ##   <chr> <chr>    <dbl>  <dbl>  <dbl>  <dbl>   <dbl>   <dbl> <dbl>
     ## 1 x1    y1     0.605   0.0446  0.446  0.678  0.589   0.638    250

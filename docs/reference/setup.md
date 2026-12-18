@@ -25,7 +25,8 @@ setup(
   fun2 = function(x) broom::glance(x),
   simplify = FALSE,
   term = NULL,
-  complete_cases = NULL
+  complete_cases = NULL,
+  data_choices = NULL
 )
 ```
 
@@ -136,6 +137,28 @@ setup(
   it, without a warning. Subset variables and variables that are only
   used within custom model functions (e.g., weights) are not considered.
 
+- data_choices:
+
+  Different ways of processing the data (e.g., rules for excluding
+  outliers, transformations, or the treatment of missing values) as an
+  analytical choice of its own. A named list of functions that each take
+  the data set and return the processed data set, e.g.
+  `list(all = function(data) data, adults = function(data) data[data$age >= 18, ])`.
+  The names are used as labels. All options that should be part of the
+  analysis have to be listed, including the unprocessed data if
+  applicable. Several steps can be given as a named list of such lists,
+  e.g. `list(outliers = list(...), transform = list(...))`: their
+  options are combined with each other and applied in the order given.
+  Functions with the arguments `x` and/or `y` (after the data) receive
+  the names of the independent and dependent variable of each
+  specification. See
+  [`outlier_choices()`](https://masurp.github.io/specr/reference/data_choices.md),
+  [`impute_choices()`](https://masurp.github.io/specr/reference/data_choices.md)
+  and
+  [`transform_choices()`](https://masurp.github.io/specr/reference/data_choices.md)
+  for ready-made options, the details below, and
+  [`vignette("data-choices")`](https://masurp.github.io/specr/articles/data-choices.md).
+
 ## Value
 
 An object of class `specr.setup` which includes all possible
@@ -180,6 +203,24 @@ the estimate whose term equals `x`, so the independent variables should
 be numeric. For factor or character variables, models return terms such
 as "xB", so either recode them as (dummy) variables or name the
 contrasts that should be extracted with the argument `term`.
+
+**Data choices**
+
+With `data_choices`, each specification is fitted to the data as
+processed by one option of each step (a "data multiverse", Steegen et
+al., 2016). The functions are applied to the complete data set, before
+it is subsetted (see `subsets`). Each step results in a column in the
+specifications (named after the step, or `data_choices` if there is only
+a list of functions), which can be used like any other analytical choice
+in summaries and plots. The functions have to return the same data
+whenever they are called (so set a seed within functions that involve
+randomness), because the data are processed again by
+[`specr()`](https://masurp.github.io/specr/reference/specr.md),
+[`infer_curve()`](https://masurp.github.io/specr/reference/infer_curve.md)
+and
+[`standardize_curve()`](https://masurp.github.io/specr/reference/standardize_curve.md).
+With `complete_cases = TRUE`, rows with missing values are removed after
+the data have been processed, i.e., within each version of the data.
 
 Note, the resulting class of `specr.setup` allows to use generic
 functions. Use `methods(class = "specr.setup")` for an overview on
@@ -247,7 +288,7 @@ summary(specs, rows = 18)
 #> 
 #> Head of specifications table (first 18 rows):
 #> 
-#> # A tibble: 18 × 8
+#> # A tibble: 18 x 8
 #>    x     y     model controls      subsets         group1 group2 formula     
 #>    <chr> <chr> <chr> <chr>         <chr>           <fct>  <fct>  <glue>      
 #>  1 x1    y1    lm    no covariates young & female  young  female y1 ~ x1 + 1 
@@ -305,15 +346,15 @@ summary(specs)
 #> 
 #> Head of specifications table (first 6 rows):
 #> 
-#> # A tibble: 6 × 8
+#> # A tibble: 6 x 8
 #>   x     y     model controls      subsets        group1 group2 formula          
 #>   <chr> <chr> <chr> <chr>         <chr>          <fct>  <fct>  <glue>           
-#> 1 x1    y1    lmer  no covariates young & female young  female y1 ~ x1 + 1 + (1…
-#> 2 x1    y1    lmer  no covariates old & female   old    female y1 ~ x1 + 1 + (1…
-#> 3 x1    y1    lmer  no covariates female         NA     female y1 ~ x1 + 1 + (1…
-#> 4 x1    y1    lmer  no covariates young & male   young  male   y1 ~ x1 + 1 + (1…
-#> 5 x1    y1    lmer  no covariates old & male     old    male   y1 ~ x1 + 1 + (1…
-#> 6 x1    y1    lmer  no covariates male           NA     male   y1 ~ x1 + 1 + (1…
+#> 1 x1    y1    lmer  no covariates young & female young  female y1 ~ x1 + 1 + (1~
+#> 2 x1    y1    lmer  no covariates old & female   old    female y1 ~ x1 + 1 + (1~
+#> 3 x1    y1    lmer  no covariates female         NA     female y1 ~ x1 + 1 + (1~
+#> 4 x1    y1    lmer  no covariates young & male   young  male   y1 ~ x1 + 1 + (1~
+#> 5 x1    y1    lmer  no covariates old & male     old    male   y1 ~ x1 + 1 + (1~
+#> 6 x1    y1    lmer  no covariates male           NA     male   y1 ~ x1 + 1 + (1~
 
 
 ## Example 3 ----
@@ -359,12 +400,12 @@ summary(specs)
 #>     fit$full_model = list(x)
 #>     return(fit)
 #> }
-#> <environment: 0x7990565e70>
+#> <environment: 0x773a89a900>
 #> 
 #> 
 #> Head of specifications table (first 6 rows):
 #> 
-#> # A tibble: 4 × 6
+#> # A tibble: 4 x 6
 #>   x     y     model controls      subsets formula              
 #>   <chr> <chr> <chr> <chr>         <chr>   <glue>               
 #> 1 x1    y1    lm    no covariates all     y1 ~ x1 + 1 + c1 + c2
@@ -413,7 +454,7 @@ summary(specs)
 #> 
 #> Head of specifications table (first 6 rows):
 #> 
-#> # A tibble: 6 × 6
+#> # A tibble: 6 x 6
 #>   x     y     model    controls      subsets formula     
 #>   <chr> <chr> <chr>    <chr>         <chr>   <glue>      
 #> 1 x1    y1    ols      no covariates all     y1 ~ x1 + 1 
@@ -467,7 +508,7 @@ summary(specs)
 #> 
 #> Head of specifications table (first 6 rows):
 #> 
-#> # A tibble: 6 × 7
+#> # A tibble: 6 x 7
 #>   x      y     model controls      subsets term        formula         
 #>   <chr>  <chr> <chr> <chr>         <chr>   <chr>       <glue>          
 #> 1 group1 y1    lm    no covariates all     group1old   y1 ~ group1 + 1 
@@ -476,4 +517,53 @@ summary(specs)
 #> 4 group1 y1    lm    c1            all     group1young y1 ~ group1 + c1
 #> 5 group1 y2    lm    no covariates all     group1old   y2 ~ group1 + 1 
 #> 6 group1 y2    lm    no covariates all     group1young y2 ~ group1 + 1 
+
+
+## Example 6 ----
+# Different ways of processing the data as analytical choice
+specs <- setup(data = example_data,
+   x = "x1",
+   y = c("y1", "y2"),
+   model = "lm",
+   controls = "c1",
+   data_choices = list(
+     outliers = outlier_choices(sd = c(2.5, 3)),            # ready-made options
+     sample = list(all = function(data) data,               # custom functions
+                   adults = function(data) data[data$group1 != "young", ])))
+
+# Check specifications
+summary(specs)
+#> Setup for the Specification Curve Analysis
+#> -------------------------------------------
+#> Class:                      specr.setup -- version: 1.1.0.9000 
+#> Number of specifications:   24 
+#> 
+#> Specifications:
+#> 
+#>   Independent variable:     x1 
+#>   Dependent variable:       y1, y2 
+#>   Models:                   lm 
+#>   Covariates:               no covariates, c1 
+#>   Subsets analyses:         all 
+#>   Data choices:             outliers: none, 2.5 SD, 3 SD 
+#>   Data choices:             sample: all, adults 
+#> 
+#> Function used to extract parameters:
+#> 
+#>   function (x) 
+#> broom::tidy(x, conf.int = TRUE)
+#> <environment: namespace:specr>
+#> 
+#> 
+#> Head of specifications table (first 6 rows):
+#> 
+#> # A tibble: 6 x 8
+#>   x     y     model controls      subsets outliers sample formula    
+#>   <chr> <chr> <chr> <chr>         <chr>   <chr>    <chr>  <glue>     
+#> 1 x1    y1    lm    no covariates all     none     all    y1 ~ x1 + 1
+#> 2 x1    y1    lm    no covariates all     none     adults y1 ~ x1 + 1
+#> 3 x1    y1    lm    no covariates all     2.5 SD   all    y1 ~ x1 + 1
+#> 4 x1    y1    lm    no covariates all     2.5 SD   adults y1 ~ x1 + 1
+#> 5 x1    y1    lm    no covariates all     3 SD     all    y1 ~ x1 + 1
+#> 6 x1    y1    lm    no covariates all     3 SD     adults y1 ~ x1 + 1
 ```

@@ -29,6 +29,34 @@
   [`setup()`](https://masurp.github.io/specr/reference/setup.md). The
   new argument `labels = FALSE` leaves out the options.
 
+- [`setup()`](https://masurp.github.io/specr/reference/setup.md) gains
+  the argument `data_choices` to treat different ways of processing the
+  data as an analytical choice of its own (a “data multiverse”, Steegen
+  et al., 2016): rules for excluding outliers, the treatment of missing
+  values, transformations, or any other step that changes the data
+  before the models are fitted. It takes a named list of functions that
+  each return the processed data, or several such lists (one per step),
+  whose options are combined with each other and applied in the given
+  order. Functions with the arguments `x` and `y` receive the variables
+  of each specification. The data choices are shown as additional
+  choices in all plots, summaries and reports, and
+  [`infer_curve()`](https://masurp.github.io/specr/reference/infer_curve.md)
+  and
+  [`standardize_curve()`](https://masurp.github.io/specr/reference/standardize_curve.md)
+  refit and rescale each specification on its version of the data.
+  Analyses without `data_choices` give the same results as before. See
+  [`vignette("data-choices")`](https://masurp.github.io/specr/articles/data-choices.md).
+
+- New functions
+  [`outlier_choices()`](https://masurp.github.io/specr/reference/data_choices.md),
+  [`impute_choices()`](https://masurp.github.io/specr/reference/data_choices.md),
+  and
+  [`transform_choices()`](https://masurp.github.io/specr/reference/data_choices.md)
+  that create common data choices: outlier rules based on standard
+  deviations, median absolute deviations or interquartile ranges
+  (excluding or winsorizing), mean, median or regression imputation, and
+  log, square-root or rank transformations.
+
 - [`specr()`](https://masurp.github.io/specr/reference/specr.md) no
   longer stops if a single model fails. Specifications that cannot be
   fitted are dropped with a warning, all others are kept, and the new

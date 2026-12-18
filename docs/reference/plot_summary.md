@@ -50,5 +50,5 @@ results <- run_specs(example_data,
 # plot boxplot comparing specific choices
 plot_summary(results, choices = c("subsets", "controls", "y"))
 #> Warning: `plot_summary()` was deprecated in specr 1.0.0.
-#> ℹ Please use `plot(<specr.object>, type = "boxplot")` instead.
+#> i Please use `plot(<specr.object>, type = "boxplot")` instead.
 ```

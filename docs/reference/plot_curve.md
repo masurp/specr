@@ -90,7 +90,7 @@ results <- run_specs(df = example_data,
 # Plot simple specification curve
 plot_curve(results)
 #> Warning: `plot_curve()` was deprecated in specr 1.0.0.
-#> ℹ Please use `plot(<specr.object>, type = "curve")` instead.
+#> i Please use `plot(<specr.object>, type = "curve")` instead.
 
 
 # Ribbon instead of CIs and customize further

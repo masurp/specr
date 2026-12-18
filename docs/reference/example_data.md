@@ -51,7 +51,7 @@ Simulated data.
 ``` r
 data(example_data)
 head(example_data)
-#> # A tibble: 6 × 15
+#> # A tibble: 6 x 15
 #>   group1 group2 group3     x1      x2      x3     x4     c1      c2     c3
 #>   <chr>  <chr>  <chr>   <dbl>   <dbl>   <dbl>  <dbl>  <dbl>   <dbl>  <dbl>
 #> 1 middle female C       1.17  -0.363  -0.999  -0.293  0.736  0.171   0.244
@@ -60,5 +60,5 @@ head(example_data)
 #> 4 old    female B      -0.507 -0.970  -0.0867 -0.978  1.79  -0.138  -0.431
 #> 5 old    male   A      -0.999  0.546   0.901   2.57  -0.245  2.02    2.83 
 #> 6 middle male   A      -0.177 -1.37    0.0947 -2.53   0.315 -0.688  -1.33 
-#> # ℹ 5 more variables: c4 <dbl>, y1 <dbl>, y2 <dbl>, y3 <dbl>, y4 <dbl>
+#> # i 5 more variables: c4 <dbl>, y1 <dbl>, y2 <dbl>, y3 <dbl>, y4 <dbl>
 ```

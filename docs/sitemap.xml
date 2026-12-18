@@ -4,6 +4,7 @@
 <url><loc>https://masurp.github.io/specr/CONTRIBUTING.html</loc></url>
 <url><loc>https://masurp.github.io/specr/LICENSE.html</loc></url>
 <url><loc>https://masurp.github.io/specr/articles/custom-plot.html</loc></url>
+<url><loc>https://masurp.github.io/specr/articles/data-choices.html</loc></url>
 <url><loc>https://masurp.github.io/specr/articles/different-specifications.html</loc></url>
 <url><loc>https://masurp.github.io/specr/articles/explore-curve.html</loc></url>
 <url><loc>https://masurp.github.io/specr/articles/getting-started.html</loc></url>
@@ -26,6 +27,7 @@
 <url><loc>https://masurp.github.io/specr/reference/as_tibble.specr.infer.html</loc></url>
 <url><loc>https://masurp.github.io/specr/reference/as_tibble.specr.object.html</loc></url>
 <url><loc>https://masurp.github.io/specr/reference/as_tibble.specr.setup.html</loc></url>
+<url><loc>https://masurp.github.io/specr/reference/data_choices.html</loc></url>
 <url><loc>https://masurp.github.io/specr/reference/example_data.html</loc></url>
 <url><loc>https://masurp.github.io/specr/reference/explore_curve.html</loc></url>
 <url><loc>https://masurp.github.io/specr/reference/icc_specs.html</loc></url>

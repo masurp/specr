@@ -83,7 +83,7 @@ summary(specs)
 #> 
 #> Head of specifications table (first 6 rows):
 #> 
-#> # A tibble: 6 × 7
+#> # A tibble: 6 x 7
 #>   x     y     model controls      subsets group3 formula     
 #>   <chr> <chr> <chr> <chr>         <chr>   <fct>  <glue>      
 #> 1 x1    y1    lm    no covariates C       C      y1 ~ x1 + 1 

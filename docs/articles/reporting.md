@@ -256,7 +256,7 @@ Which specifications failed, and why, is listed in the results:
 
 \
 `results_2``$``failed``[`[`c`](https://rdrr.io/r/base/c.html)`(``"y"``, ``"model"``, ``"controls"``, ``"error"``)``]`\
-`#> ``# A tibble: 4 × 4`\
+`#> ``# A tibble: 4 x 4`\
 `#>   y     model   controls error           `\
 `#>   ``<chr>`` ``<chr>``   ``<chr>``    ``<chr>``           `\
 `#> ``1`` y1    fragile c2       did not converge`\

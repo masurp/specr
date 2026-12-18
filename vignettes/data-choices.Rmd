@@ -1,0 +1,300 @@
+---
+title: "Processing the data as an analytical choice"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Processing the data as an analytical choice}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(
+  collapse = TRUE,
+  comment = "#>",
+  out.width = "100%",
+  fig.retina = 2
+)
+```
+
+Many analytical decisions are made before a model is fitted: which observations count as outliers, how missing values are treated, whether a skewed variable is transformed. Steegen et al. (2016) showed that such decisions about processing the data can change results as much as the choice of variables or models, and called the set of all reasonable versions of the data the "data multiverse".
+
+In `specr`, these decisions are specified with the argument `data_choices` of `setup()`. Each way of processing the data becomes an option of an analytical choice, just like the independent variables or the sets of control variables. This vignette shows how to write your own data choices, how to use the ready-made choices for outliers, missing values and transformations, and what to keep in mind when interpreting the results.
+
+```{r, message = F, warning = F}
+library(specr)
+library(dplyr)
+library(ggplot2)
+```
+
+
+# The principle: functions that return the processed data
+
+A data choice is a function that takes the data set and returns the processed data set. Several of them are passed as a named list, and the names are used as labels.
+
+Suppose we are unsure whether very young participants should be part of the analysis, and whether extreme values in `x1` are valid. We can then write down each defensible version of the data as a function:
+
+```{r}
+specs <- setup(data = example_data,
+               x = "x1",
+               y = c("y1", "y2"),
+               model = "lm",
+               controls = c("c1", "c2"),
+               data_choices = list(
+                 all       = function(data) data,
+                 no_young  = function(data) filter(data, group1 != "young"),
+                 trimmed   = function(data) filter(data, abs(x1) < 2)))
+
+summary(specs, rows = 6)
+```
+
+Each of the eight original specifications (2 dependent variables × 4 sets of control variables) now exists three times, once for each version of the data. The specifications have an additional column `data_choices` that says which version a specification is based on.
+
+Two things are worth noting:
+
+- **Every option has to be listed**, including the unprocessed data (`all` above). `setup()` does not add it automatically, because the untouched data are not always a defensible option.
+- The functions are applied to the complete data set, **before it is subsetted** (see the argument `subsets`). A rule such as "more than 3 standard deviations from the mean" is thus based on the mean and standard deviation of all participants.
+
+The rest of the analysis works as usual. `specr()` fits each specification to its version of the data:
+
+```{r, fig.height=8, fig.width=8}
+results <- specr(specs)
+plot(results)
+```
+
+The data choices are shown in the lower panel like all other choices, and they can be used to group summaries:
+
+```{r}
+summary(results, type = "curve", group = "data_choices")
+```
+
+The column `obs` shows the (median) number of observations, which confirms that the versions differ in size.
+
+
+# How data choices differ from subsets
+
+`setup()` already has an argument that changes which rows a model is based on: `subsets`. The two overlap, because selecting the rows of a group is one way of processing the data. A subset is, in this sense, a special case of a data choice:
+
+```{r}
+# The same rows, selected in two ways
+specs_subset <- setup(data = example_data, x = "x1", y = "y1", model = "lm",
+                      subsets = list(group2 = "female"))
+
+specs_choice <- setup(data = example_data, x = "x1", y = "y1", model = "lm",
+                      data_choices = list(all    = function(data) data,
+                                          female = function(data) filter(data, group2 == "female")))
+
+specr(specs_subset) %>% as_tibble() %>% select(subsets, estimate, fit_nobs)
+specr(specs_choice) %>% as_tibble() %>% select(data_choices, estimate, fit_nobs)
+```
+
+Beyond this simple case, they differ in what they can do and in how they work:
+
+| | `subsets` | `data_choices` |
+|---|---|---|
+| Input | a grouping variable and its values, e.g. `list(group2 = c("female", "male"))` | functions that return the processed data |
+| What it can do | keep the rows of one group | anything: remove rows by a rule, change values, impute, transform |
+| Options | created automatically: each value, plus "all" | only those you list (the unprocessed data are not added automatically) |
+| Several of them | the variables are combined, including combinations such as "female & old" | the steps are combined and applied in the order given |
+| Variables of the model | cannot be taken into account | functions can use the `x` and `y` of each specification |
+| Order | applied second, to the processed data | applied first, to the complete data |
+
+More important than these technical differences is that they answer **different questions**:
+
+- With `subsets`, you ask whether a relationship holds *in different groups*. The population changes from one option to the next, and differences between the groups can be of substantive interest (e.g., an effect that only exists among young people).
+- With `data_choices`, you ask whether a relationship depends on *how the data were prepared*. The population stays the same, and the options are meant to be equally defensible ways of getting to the same answer.
+
+As a rule of thumb, use `subsets` for groups you would interpret (gender, age groups, countries) and `data_choices` for decisions about the quality and form of the data (outliers, missing values, transformations, exclusion criteria such as failed attention checks). This also keeps the results readable: the plots and the variance decomposition then show separately how much the estimates vary between groups and how much they vary because of data processing.
+
+Both can be used together. The data are then processed first and subsetted afterwards, so an outlier rule is based on the whole sample even in the models that are fitted to a subgroup.
+
+
+# Ready-made choices
+
+Writing functions requires some thought, which is a good thing: every option should be one that you would have been willing to report as your main analysis. For the most common decisions, however, `specr` provides three functions that create the options for you. Each of them returns a named list of functions, i.e., exactly what `data_choices` expects.
+
+## Outliers
+
+`outlier_choices()` creates one option per threshold. Three rules are available:
+
+| Argument | A value is an outlier if it is... | Note |
+|---|---|---|
+| `sd = 3` | more than 3 standard deviations from the mean | common, but outliers inflate the standard deviation and can thereby hide themselves |
+| `mad = 3` | more than 3 median absolute deviations from the median | robust against the outliers themselves |
+| `iqr = 1.5` | more than 1.5 interquartile ranges below the first or above the third quartile | the rule used in boxplots |
+
+```{r}
+outliers <- outlier_choices(sd = c(2.5, 3), mad = 3)
+names(outliers)
+```
+
+There are no default thresholds: you have to say which rules you consider defensible. By default, the option `"none"` (all values are kept) is included (`none = FALSE` leaves it out), rows with outliers are removed (`action = "winsorize"` sets the outliers to the threshold instead and keeps the rows), and outliers are determined **in the independent and the dependent variable of each specification**. A model of `y2` therefore does not lose participants because of an extreme value in `y1`. Other variables can be named with `vars`, e.g. `vars = c("{x}", "{y}", "c1")`, where `{x}` and `{y}` stand for the variables of each specification.
+
+```{r}
+specs <- setup(data = example_data,
+               x = "x1",
+               y = c("y1", "y2"),
+               model = "lm",
+               controls = c("c1", "c2"),
+               data_choices = outliers)
+
+results <- specr(specs)
+summary(results, type = "curve", group = c("y", "data_choices"))
+```
+
+Missing values are not treated as outliers, and variables with only two values (e.g., dummy variables) are left as they are.
+
+## Missing values
+
+`impute_choices()` creates options for the treatment of missing values in the variables you name. The example data have no missing values, so we remove some values of the control variable `c1` first:
+
+```{r}
+d <- example_data
+set.seed(42)
+d$c1[sample(nrow(d), 100)] <- NA
+
+specs <- setup(data = d,
+               x = "x1",
+               y = "y1",
+               model = "lm",
+               controls = c("c1", "c2"),
+               complete_cases = FALSE,
+               data_choices = impute_choices("c1", c("none", "median", "regression")))
+
+results <- specr(specs)
+summary(results, type = "curve", group = "data_choices")
+```
+
+With `"none"`, the missing values are left as they are, so that models with `c1` drop these rows (this is why we set `complete_cases = FALSE`, see below). With `"mean"` or `"median"`, every missing value of a variable is replaced by the same value. With `"regression"`, it is predicted from the other variables named in `vars` and from the `predictors`, by default the independent variable of the specification.
+
+**A word of caution.** All of these methods fill in a single value and treat it as if it had been observed. Standard errors are therefore too small, and mean or median imputation additionally weakens the relationships of the imputed variable with all other variables. The methods are included because they are widely used, and a specification curve can show whether results depend on them. They are not recommended as the only way of dealing with missing data. For multiple imputation, the models of all imputed data sets have to be pooled within a custom model function.
+
+## Transformations
+
+`transform_choices()` transforms the variables you name: `"log"`, `"log1p"` (the logarithm of 1 + the value, for variables that include zero), `"sqrt"`, or `"rank"`. The variables keep their names, so that the formulas stay the same.
+
+```{r}
+d <- example_data
+d$income <- exp(d$c3)    # a skewed control variable
+
+specs <- setup(data = d,
+               x = "x1",
+               y = "y1",
+               model = "lm",
+               controls = "income",
+               data_choices = transform_choices("income", c("none", "log")))
+```
+
+Transforming a control variable changes what is controlled for, but not what the estimate of interest means. This is different for the independent or the dependent variable: after `transform_choices("{x}", c("none", "log"))`, half of the estimates would describe the change in `y` per unit of `x`, and the other half the change per log unit. Such estimates cannot be ranked in one curve in a meaningful way. If you want to include such choices, convert the estimates into comparable effect sizes with `standardize_curve()` (see `vignette("standardization")`), or inspect the results separately for each option.
+
+
+# Combining several steps
+
+Processing data usually involves several decisions. They can be passed as a named list of steps, each with its own options. All options of all steps are combined with each other, and the steps are applied in the order in which they are listed.
+
+```{r}
+d <- example_data
+set.seed(42)
+d$c1[sample(nrow(d), 100)] <- NA
+
+specs <- setup(data = d,
+               x = c("x1", "x2"),
+               y = "y1",
+               model = "lm",
+               controls = c("c1", "c2"),
+               complete_cases = FALSE,
+               data_choices = list(
+                 missing  = impute_choices("c1", c("none", "regression")),
+                 outliers = outlier_choices(sd = 2.5, mad = 3),
+                 sample   = list(all      = function(data) data,
+                                 no_young = function(data) filter(data, group1 != "young"))))
+
+summary(specs, rows = 6)
+```
+
+Here, missing values are imputed first, then outliers are removed, and finally the sample is restricted. Each step has its own column in the specifications. The order can matter: an outlier rule that is applied after a log transformation removes different observations than the same rule before it.
+
+As the last step shows, ready-made and custom choices can be mixed freely. A custom function can also be added to a ready-made step with `c()`, e.g. `c(outlier_choices(sd = 3), list(below_5 = function(data) filter(data, x1 < 5)))`.
+
+```{r, fig.height=9, fig.width=8}
+results <- specr(specs)
+plot(results, choices = c("x", "controls", "missing", "outliers", "sample"))
+```
+
+Because each step is a choice of its own, the variance decomposition shows how much each of them matters compared to the other analytical choices:
+
+```{r, message = F, warning = F}
+plot(results, type = "variance")
+```
+
+The garden of forking paths, too, now starts with the decisions about the data:
+
+```{r, fig.height=7, fig.width=9}
+plot(specs)
+```
+
+
+# Rules that depend on the specification
+
+Sometimes a rule should refer to the variables of the model at hand. Functions that have the arguments `x` and/or `y` (after the data) receive the names of the independent and dependent variable of each specification:
+
+```{r}
+# Remove the 1% highest values of the dependent variable of each model
+drop_top <- function(data, y) {
+  data[data[[y]] < quantile(data[[y]], .99), ]
+}
+
+specs <- setup(data = example_data,
+               x = "x1",
+               y = c("y1", "y2"),
+               model = "lm",
+               data_choices = list(all = function(data) data, drop_top = drop_top))
+
+specr(specs) %>%
+  as_tibble() %>%
+  select(y, data_choices, estimate, fit_nobs)
+```
+
+The ready-made choices use the same mechanism through the placeholders `"{x}"` and `"{y}"`.
+
+
+# Inference and effect sizes
+
+Both `infer_curve()` and `standardize_curve()` take the data choices into account. As usual, they need the `specr.setup` object (or the original data) as second argument:
+
+```{r}
+specs <- setup(data = example_data,
+               x = c("x1", "x2"),
+               y = "y1",
+               model = "lm",
+               controls = c("c1", "c2"),
+               data_choices = outlier_choices(sd = c(2.5, 3)))
+
+results <- specr(specs)
+
+set.seed(42)
+inference <- infer_curve(results, specs, n_samples = 200)  # better 1,000 or more
+summary(inference)
+```
+
+For the joint tests (see `vignette("inferences")`), `infer_curve()` resamples rows of the original data and refits each specification on the rows that belong to its version of the data. The processed data themselves are kept as they are: an outlier rule, for example, is not applied anew within each bootstrap sample. This has two consequences.
+
+First, `infer_curve()` needs to know which original row each processed row stems from. It determines this by itself for functions that keep, remove, reorder or change rows. It stops with an error for functions that duplicate, aggregate or reshape rows, or that change all columns of the data regardless of their names. `specr()` and all plots work in these cases, too; only the joint tests are not available.
+
+Second, the tests take the processed data as given and do not reflect the uncertainty of the processing itself (e.g., which observations happened to exceed a threshold). In simulations without any true effect (1,000 simulated data sets per scenario, see `dev/sim_calibration.R` in the package repository), the tests nevertheless rejected the null hypothesis about as often as they should at a significance level of 5%: in 4-5% of the data sets if outliers were excluded by different rules, in 3-4% if they were winsorized, in 4-6% if missing values in a control variable were imputed, and in 4-5% if outlier rules, imputation and a transformation were combined. These results hold for the ready-made choices in linear models; for your own, more complex functions, they are not guaranteed.
+
+
+# Things to keep in mind
+
+- **Only include defensible options.** Ready-made choices make it easy to add options nobody would defend as a main analysis. They then dilute the curve and make results look less robust (or more robust) than they are. The same rule applies as for all other choices: each specification should be a reasonable way of testing the same hypothesis.
+- **Functions have to give the same result whenever they are called**, because the data are processed again by `specr()`, `infer_curve()` and `standardize_curve()`. If a function involves randomness (e.g., a random imputation), set a seed within the function.
+- **Identical versions are flagged.** If two options result in the same data, for example because no value exceeds either of two thresholds, `setup()` warns that their specifications are duplicates and count twice in the curve.
+- **Missing values.** By default, `setup()` warns if specifications that use the same version of the data are based on different observations. With `complete_cases = TRUE`, rows with missing values in any variable of any formula are removed *after* the data have been processed, i.e., within each version. Imputed values are thus kept.
+- **Memory.** `specr()` keeps one copy of the data per version. With rules that depend on the specification, this is one version per rule and combination of independent and dependent variable, which can add up for very large data sets.
+- **Reporting.** `report_curve()` and `report_choices()` list the data choices with their labels (see `vignette("reporting")`), so choose labels that readers understand.
+
+
+# References
+
+Steegen, S., Tuerlinckx, F., Gelman, A., & Vanpaemel, W. (2016). Increasing transparency through a multiverse analysis. *Perspectives on Psychological Science, 11*(5), 702-712. https://doi.org/10.1177/1745691616658637
+
+Simonsohn, U., Simmons, J. P., & Nelson, L. D. (2020). Specification curve analysis. *Nature Human Behaviour, 4*, 1208-1214. https://doi.org/10.1038/s41562-020-0912-z

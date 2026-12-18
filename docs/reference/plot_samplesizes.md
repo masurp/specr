@@ -59,7 +59,7 @@ results <- run_specs(df = example_data,
 # plot ranked bar chart of sample sizes
 plot_samplesizes(results)
 #> Warning: `plot_samplesizes()` was deprecated in specr 1.0.0.
-#> ℹ Please use `plot(<specr.object>, type = "samplesizes")` instead.
+#> i Please use `plot(<specr.object>, type = "samplesizes")` instead.
 
 
 # add a horizontal line for the median sample size

@@ -48,8 +48,8 @@ Defaults to NULL, but can be any of the present choices (e.g., x, y, controls...
 given unquoted (\code{group = x}) or as a string (\code{group = "x"}).}
 
 \item{choices}{A vector specifying which analytic choices should be plotted.
-By default, all choices (x, y, model, controls, subsets, and term, if several
-terms were extracted) are plotted.}
+By default, all choices (x, y, model, controls, subsets, the data choices,
+and term, if several terms were extracted) are plotted.}
 
 \item{labels}{Labels for the two parts of the plot}
 
@@ -74,7 +74,7 @@ formula is based on \code{lme4::lmer()} and thus looks something like, e.g.:
 \code{"estimate ~ 1 + (1|x) + (1|y)"} (to estimate the amount of variance
 explained by different independent \code{x} and dependent variables \code{y}). All other
 choices are then subsumed under residual variance. If no formula is provided,
-all choices (x, y, model, controls, and subsets) that have more than one alternative
+all choices (x, y, model, controls, subsets, and data choices) that have more than one alternative
 are included. See examples for further details.}
 
 \item{print}{In combination with \code{type = "variance"}, logical value indicating

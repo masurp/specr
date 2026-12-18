@@ -36,6 +36,7 @@
   <ul class="dropdown-menu" aria-labelledby="dropdown-articles">
 <li><h6 class="dropdown-header" data-toc-skip>Basics</h6></li>
     <li><a class="dropdown-item" href="../articles/different-specifications.html">Setting up specifications</a></li>
+    <li><a class="dropdown-item" href="../articles/data-choices.html">Processing the data as analytical choice</a></li>
     <li><a class="dropdown-item" href="../articles/custom-plot.html">Visualizing the curve</a></li>
     <li><a class="dropdown-item" href="../articles/explore-curve.html">Exploring the curve interactively</a></li>
     <li><hr class="dropdown-divider"></li>
@@ -118,7 +119,7 @@ Summaries across all specifications, such as the median, mix both scales
 and have no meaningful interpretation.</p>
 <div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/summary.html" class="external-link">summary</a></span><span class="op">(</span><span class="va">results</span>, type <span class="op">=</span> <span class="st">"curve"</span>, group <span class="op">=</span> <span class="st">"y"</span><span class="op">)</span></span>
-<span><span class="co">#&gt; <span style="color: #949494;"># A tibble: 2 × 8</span></span></span>
+<span><span class="co">#&gt; <span style="color: #949494;"># A tibble: 2 x 8</span></span></span>
 <span><span class="co">#&gt;   y     median   mad    min    max    q25     q75   obs</span></span>
 <span><span class="co">#&gt;   <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>  <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span> <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>  <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>  <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>  <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>   <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span> <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span></span></span>
 <span><span class="co">#&gt; <span style="color: #BCBCBC;">1</span> y1     4.32  2.60   2.35  6.20    2.57   6.05    <span style="text-decoration: underline;">1</span>000</span></span>
@@ -133,7 +134,7 @@ summarized and plotted as usual.</p>
 <div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">results_std</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/standardize_curve.html">standardize_curve</a></span><span class="op">(</span><span class="va">results</span>, <span class="va">specs</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/summary.html" class="external-link">summary</a></span><span class="op">(</span><span class="va">results_std</span>, type <span class="op">=</span> <span class="st">"curve"</span>, group <span class="op">=</span> <span class="st">"y"</span><span class="op">)</span></span>
-<span><span class="co">#&gt; <span style="color: #949494;"># A tibble: 2 × 8</span></span></span>
+<span><span class="co">#&gt; <span style="color: #949494;"># A tibble: 2 x 8</span></span></span>
 <span><span class="co">#&gt;   y     median    mad    min    max    q25     q75   obs</span></span>
 <span><span class="co">#&gt;   <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>  <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>  <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>  <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>  <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>  <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>   <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span> <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span></span></span>
 <span><span class="co">#&gt; <span style="color: #BCBCBC;">1</span> y1     0.364 0.133   0.249 0.461   0.272  0.450   <span style="text-decoration: underline;">1</span>000</span></span>
@@ -148,7 +149,7 @@ the dependent variable.</p>
 <code>_raw</code>:</p>
 <div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="fu"><a href="https://tibble.tidyverse.org/reference/as_tibble.html" class="external-link">as_tibble</a></span><span class="op">(</span><span class="va">results_std</span><span class="op">)</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"x"</span>, <span class="st">"y"</span>, <span class="st">"controls"</span>, <span class="st">"estimate"</span>, <span class="st">"conf.low"</span>, <span class="st">"conf.high"</span>, <span class="st">"estimate_raw"</span><span class="op">)</span><span class="op">]</span><span class="op">)</span></span>
-<span><span class="co">#&gt; <span style="color: #949494;"># A tibble: 6 × 7</span></span></span>
+<span><span class="co">#&gt; <span style="color: #949494;"># A tibble: 6 x 7</span></span></span>
 <span><span class="co">#&gt;   x     y     controls      estimate conf.low conf.high estimate_raw</span></span>
 <span><span class="co">#&gt;   <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span> <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span> <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>            <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>    <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>     <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>        <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span></span></span>
 <span><span class="co">#&gt; <span style="color: #BCBCBC;">1</span> x1    y1    no covariates    0.461    0.406     0.516        6.20 </span></span>
@@ -226,7 +227,7 @@ deviation.</p>
 <span></span>
 <span><span class="va">results_d</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/standardize_curve.html">standardize_curve</a></span><span class="op">(</span><span class="fu"><a href="../reference/specr.html">specr</a></span><span class="op">(</span><span class="va">specs_d</span><span class="op">)</span>, <span class="va">specs_d</span>, method <span class="op">=</span> <span class="st">"d"</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://tibble.tidyverse.org/reference/as_tibble.html" class="external-link">as_tibble</a></span><span class="op">(</span><span class="va">results_d</span><span class="op">)</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"x"</span>, <span class="st">"y"</span>, <span class="st">"controls"</span>, <span class="st">"estimate"</span>, <span class="st">"conf.low"</span>, <span class="st">"conf.high"</span><span class="op">)</span><span class="op">]</span></span>
-<span><span class="co">#&gt; <span style="color: #949494;"># A tibble: 4 × 6</span></span></span>
+<span><span class="co">#&gt; <span style="color: #949494;"># A tibble: 4 x 6</span></span></span>
 <span><span class="co">#&gt;   x      y     controls      estimate conf.low conf.high</span></span>
 <span><span class="co">#&gt;   <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>  <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span> <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>            <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>    <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>     <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span></span></span>
 <span><span class="co">#&gt; <span style="color: #BCBCBC;">1</span> female y1    no covariates   0.067<span style="text-decoration: underline;">8</span>  -<span style="color: #BB0000;">0.056</span><span style="color: #BB0000; text-decoration: underline;">3</span>    0.192 </span></span>
@@ -244,7 +245,7 @@ of <code>x</code> was extracted, e.g. an interaction (see the argument
 <div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">results_r</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/standardize_curve.html">standardize_curve</a></span><span class="op">(</span><span class="va">results</span>, method <span class="op">=</span> <span class="st">"r"</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/summary.html" class="external-link">summary</a></span><span class="op">(</span><span class="va">results_r</span>, type <span class="op">=</span> <span class="st">"curve"</span>, group <span class="op">=</span> <span class="st">"y"</span><span class="op">)</span></span>
-<span><span class="co">#&gt; <span style="color: #949494;"># A tibble: 2 × 8</span></span></span>
+<span><span class="co">#&gt; <span style="color: #949494;"># A tibble: 2 x 8</span></span></span>
 <span><span class="co">#&gt;   y     median   mad    min    max    q25     q75   obs</span></span>
 <span><span class="co">#&gt;   <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>  <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span> <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>  <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>  <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>  <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>   <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span> <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span></span></span>
 <span><span class="co">#&gt; <span style="color: #BCBCBC;">1</span> y1     0.359 0.137  0.229 0.461   0.262  0.444   <span style="text-decoration: underline;">1</span>000</span></span>
@@ -278,7 +279,7 @@ unstandardized ones:</p>
 <span></span>
 <span><span class="va">results_sub</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/standardize_curve.html">standardize_curve</a></span><span class="op">(</span><span class="fu"><a href="../reference/specr.html">specr</a></span><span class="op">(</span><span class="va">specs_sub</span><span class="op">)</span>, <span class="va">specs_sub</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://tibble.tidyverse.org/reference/as_tibble.html" class="external-link">as_tibble</a></span><span class="op">(</span><span class="va">results_sub</span><span class="op">)</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"subsets"</span>, <span class="st">"estimate"</span>, <span class="st">"estimate_raw"</span><span class="op">)</span><span class="op">]</span></span>
-<span><span class="co">#&gt; <span style="color: #949494;"># A tibble: 4 × 3</span></span></span>
+<span><span class="co">#&gt; <span style="color: #949494;"># A tibble: 4 x 3</span></span></span>
 <span><span class="co">#&gt;   subsets estimate estimate_raw</span></span>
 <span><span class="co">#&gt;   <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>      <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>        <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span></span></span>
 <span><span class="co">#&gt; <span style="color: #BCBCBC;">1</span> young      0.481         5.67</span></span>
@@ -314,14 +315,14 @@ each dependent variable:</p>
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/Random.html" class="external-link">set.seed</a></span><span class="op">(</span><span class="fl">42</span><span class="op">)</span></span>
 <span><span class="va">inference</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/infer_curve.html">infer_curve</a></span><span class="op">(</span><span class="va">results</span>, <span class="va">specs</span>, n_samples <span class="op">=</span> <span class="fl">500</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/summary.html" class="external-link">summary</a></span><span class="op">(</span><span class="va">inference</span>, group <span class="op">=</span> <span class="st">"y"</span><span class="op">)</span></span>
-<span><span class="co">#&gt; <span style="color: #949494;"># A tibble: 6 × 7</span></span></span>
+<span><span class="co">#&gt; <span style="color: #949494;"># A tibble: 6 x 7</span></span></span>
 <span><span class="co">#&gt;   y     statistic                 estimate null_lower null_upper p.value n_specs</span></span>
 <span><span class="co">#&gt;   <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span> <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>                        <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>      <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>      <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>   <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>   <span style="color: #949494; font-style: italic;">&lt;int&gt;</span></span></span>
 <span><span class="co">#&gt; <span style="color: #BCBCBC;">1</span> y1    median                       4.32     -<span style="color: #BB0000;">0.643</span>      0.580  0.002<span style="text-decoration: underline;">00</span>       8</span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">2</span> y1    share significant (posit…    8         0          4.52   0.014<span style="text-decoration: underline;">0</span>        8</span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">2</span> y1    share significant (posit~    8         0          4.52   0.014<span style="text-decoration: underline;">0</span>        8</span></span>
 <span><span class="co">#&gt; <span style="color: #BCBCBC;">3</span> y1    aggregated z                32.8      -<span style="color: #BB0000;">5.31</span>       4.84   0.002<span style="text-decoration: underline;">00</span>       8</span></span>
 <span><span class="co">#&gt; <span style="color: #BCBCBC;">4</span> y2    median                      -<span style="color: #BB0000;">0.156</span>    -<span style="color: #BB0000;">0.066</span><span style="color: #BB0000; text-decoration: underline;">2</span>     0.053<span style="text-decoration: underline;">2</span> 0.002<span style="text-decoration: underline;">00</span>       8</span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">5</span> y2    share significant (negat…    6         0          4      0.009<span style="text-decoration: underline;">98</span>       8</span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">5</span> y2    share significant (negat~    6         0          4      0.009<span style="text-decoration: underline;">98</span>       8</span></span>
 <span><span class="co">#&gt; <span style="color: #BCBCBC;">6</span> y2    aggregated z               -<span style="color: #BB0000;">10.3</span>      -<span style="color: #BB0000;">5.25</span>       4.55   0.002<span style="text-decoration: underline;">00</span>       8</span></span></code></pre></div>
 <p>Second, the variables can be standardized <em>before</em> the
 analysis. All specifications, including subsets, then use the standard
@@ -340,7 +341,7 @@ deviations of the full data set:</p>
 <span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/Random.html" class="external-link">set.seed</a></span><span class="op">(</span><span class="fl">42</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/summary.html" class="external-link">summary</a></span><span class="op">(</span><span class="fu"><a href="../reference/infer_curve.html">infer_curve</a></span><span class="op">(</span><span class="va">results_z</span>, <span class="va">specs_z</span>, n_samples <span class="op">=</span> <span class="fl">500</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="co">#&gt; <span style="color: #949494;"># A tibble: 3 × 6</span></span></span>
+<span><span class="co">#&gt; <span style="color: #949494;"># A tibble: 3 x 6</span></span></span>
 <span><span class="co">#&gt;   statistic                    estimate null_lower null_upper p.value n_specs</span></span>
 <span><span class="co">#&gt;   <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>                           <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>      <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>      <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>   <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>   <span style="color: #949494; font-style: italic;">&lt;int&gt;</span></span></span>
 <span><span class="co">#&gt; <span style="color: #BCBCBC;">1</span> median                          0.152    -<span style="color: #BB0000;">0.036</span><span style="color: #BB0000; text-decoration: underline;">6</span>     0.035<span style="text-decoration: underline;">8</span> 0.002<span style="text-decoration: underline;">00</span>      16</span></span>

@@ -122,21 +122,21 @@ package, which we can call using `example_data`.
 [`glimpse`](https://pillar.r-lib.org/reference/glimpse.html)`(``example_data``)`\
 `#> Rows: 1,000`\
 `#> Columns: 15`\
-`#> $ group1 ``<chr>`` "middle"``, ``"middle"``, ``"old"``, ``"old"``, ``"old"``, ``"middle"``, ``"middle"``, ``"y…`\
-`#> $ group2 ``<chr>`` "female"``, ``"male"``, ``"female"``, ``"female"``, ``"male"``, ``"male"``, ``"male"``, ``"…`\
-`#> $ group3 ``<chr>`` "C"``, ``"B"``, ``"A"``, ``"B"``, ``"A"``, ``"A"``, ``"C"``, ``"B"``, ``"C"``, ``"A"``, ``"C"``, ``"B"``, ``"A"…`\
-`#> $ x1     ``<dbl>`` 1.16616502``, ``0.76481253``, ``-2.32781072``, ``-0.50729975``, ``-0.99903467``, ``…`\
-`#> $ x2     ``<dbl>`` -0.36337844``, ``0.03490195``, ``-0.99786005``, ``-0.97004472``, ``0.54629183``, ``…`\
-`#> $ x3     ``<dbl>`` -0.99899919``, ``0.12896300``, ``-1.11167238``, ``-0.08670481``, ``0.90082978``, ``…`\
-`#> $ x4     ``<dbl>`` -0.29290911``, ``-0.15539508``, ``-1.27298782``, ``-0.97830572``, ``2.56842916``,``…`\
-`#> $ c1     ``<dbl>`` 0.73628873``, ``-0.72031278``, ``0.10362937``, ``1.78665608``, ``-0.24463403``, ``0…`\
-`#> $ c2     ``<dbl>`` 0.17137360``, ``0.01651493``, ``-2.89579197``, ``-0.13769598``, ``2.02092928``, ``-…`\
-`#> $ c3     ``<dbl>`` 0.2438919``, ``-0.7708723``, ``-6.9505025``, ``-0.4307226``, ``2.8327862``, ``-1.32…`\
-`#> $ c4     ``<dbl>`` 1.17397012``, ``0.00271097``, ``0.11513596``, ``0.84856292``, ``-1.40719578``, ``0.…`\
-`#> $ y1     ``<dbl>`` -0.83896230``, ``-1.19442262``, ``-1.63184657``, ``0.20794834``, ``-1.06889092``,``…`\
-`#> $ y2     ``<dbl>`` -1.15339449``, ``-1.40708441``, ``0.46620798``, ``0.17421825``, ``2.89071414``, ``2…`\
-`#> $ y3     ``<dbl>`` -0.20911315``, ``0.17605870``, ``-1.07664735``, ``-0.37805585``, ``-0.35389962``,``…`\
-`#> $ y4     ``<dbl>`` -0.10135448``, ``-0.08908509``, ``-0.27064865``, ``0.73415456``, ``-0.20267287``,``…`
+`#> $ group1 ``<chr>`` "middle"``, ``"middle"``, ``"old"``, ``"old"``, ``"old"``, ``"middle"``, ``"middle"``, ``"y~`\
+`#> $ group2 ``<chr>`` "female"``, ``"male"``, ``"female"``, ``"female"``, ``"male"``, ``"male"``, ``"male"``, ``"~`\
+`#> $ group3 ``<chr>`` "C"``, ``"B"``, ``"A"``, ``"B"``, ``"A"``, ``"A"``, ``"C"``, ``"B"``, ``"C"``, ``"A"``, ``"C"``, ``"B"``, ``"A"~`\
+`#> $ x1     ``<dbl>`` 1.16616502``, ``0.76481253``, ``-2.32781072``, ``-0.50729975``, ``-0.99903467``, ``~`\
+`#> $ x2     ``<dbl>`` -0.36337844``, ``0.03490195``, ``-0.99786005``, ``-0.97004472``, ``0.54629183``, ``~`\
+`#> $ x3     ``<dbl>`` -0.99899919``, ``0.12896300``, ``-1.11167238``, ``-0.08670481``, ``0.90082978``, ``~`\
+`#> $ x4     ``<dbl>`` -0.29290911``, ``-0.15539508``, ``-1.27298782``, ``-0.97830572``, ``2.56842916``,``~`\
+`#> $ c1     ``<dbl>`` 0.73628873``, ``-0.72031278``, ``0.10362937``, ``1.78665608``, ``-0.24463403``, ``0~`\
+`#> $ c2     ``<dbl>`` 0.17137360``, ``0.01651493``, ``-2.89579197``, ``-0.13769598``, ``2.02092928``, ``-~`\
+`#> $ c3     ``<dbl>`` 0.2438919``, ``-0.7708723``, ``-6.9505025``, ``-0.4307226``, ``2.8327862``, ``-1.32~`\
+`#> $ c4     ``<dbl>`` 1.17397012``, ``0.00271097``, ``0.11513596``, ``0.84856292``, ``-1.40719578``, ``0.~`\
+`#> $ y1     ``<dbl>`` -0.83896230``, ``-1.19442262``, ``-1.63184657``, ``0.20794834``, ``-1.06889092``,``~`\
+`#> $ y2     ``<dbl>`` -1.15339449``, ``-1.40708441``, ``0.46620798``, ``0.17421825``, ``2.89071414``, ``2~`\
+`#> $ y3     ``<dbl>`` -0.20911315``, ``0.17605870``, ``-1.07664735``, ``-0.37805585``, ``-0.35389962``,``~`\
+`#> $ y4     ``<dbl>`` -0.10135448``, ``-0.08908509``, ``-0.27064865``, ``0.73415456``, ``-0.20267287``,``~`
 
 ### Setup specifications and run the specification curve analysis
 
@@ -164,7 +164,7 @@ of two control variables and in different subsets of the data.
 `#> `\
 `#>   Class:                          specr.object -- version: 1.1.0.9000 `\
 `#>   Cores used:                     1 `\
-`#>   Duration of fitting process:    0.071 sec elapsed `\
+`#>   Duration of fitting process:    0.078 sec elapsed `\
 `#>   Number of specifications:       24 `\
 `#> `\
 `#> Descriptive summary of the specification curve:`\
@@ -179,16 +179,16 @@ of two control variables and in different subsets of the data.
 `#> `\
 `#> Head of the specification results (first 6 rows): `\
 `#> `\
-`#> ``# A tibble: 6 × 25`\
+`#> ``# A tibble: 6 x 25`\
 `#>   x     y     model controls subsets group2 formula estimate std.error statistic`\
 `#>   ``<chr>`` ``<chr>`` ``<chr>`` ``<chr>``    ``<chr>``   ``<fct>``  ``<glue>``     ``<dbl>``     ``<dbl>``     ``<dbl>`\
-`#> ``1`` x1    y1    lm    no cova… female  female y1 ~ x…     0.61      0.05      11.2`\
-`#> ``2`` x1    y1    lm    no cova… male    male   y1 ~ x…     0.63      0.05      12.0`\
-`#> ``3`` x1    y1    lm    no cova… all     ``NA``     y1 ~ x…     0.62      0.04      16.4`\
-`#> ``4`` x1    y1    lm    c1       female  female y1 ~ x…     0.59      0.06      10.8`\
-`#> ``5`` x1    y1    lm    c1       male    male   y1 ~ x…     0.61      0.05      11.2`\
-`#> ``6`` x1    y1    lm    c1       all     ``NA``     y1 ~ x…     0.6       0.04      15.6`\
-`#> ``# ℹ 15 more variables: p.value <dbl>, conf.low <dbl>, conf.high <dbl>,`\
+`#> ``1`` x1    y1    lm    no cova~ female  female y1 ~ x~     0.61      0.05      11.2`\
+`#> ``2`` x1    y1    lm    no cova~ male    male   y1 ~ x~     0.63      0.05      12.0`\
+`#> ``3`` x1    y1    lm    no cova~ all     ``NA``     y1 ~ x~     0.62      0.04      16.4`\
+`#> ``4`` x1    y1    lm    c1       female  female y1 ~ x~     0.59      0.06      10.8`\
+`#> ``5`` x1    y1    lm    c1       male    male   y1 ~ x~     0.61      0.05      11.2`\
+`#> ``6`` x1    y1    lm    c1       all     ``NA``     y1 ~ x~     0.6       0.04      15.6`\
+`#> ``# i 15 more variables: p.value <dbl>, conf.low <dbl>, conf.high <dbl>,`\
 `#> ``#   fit_r.squared <dbl>, fit_adj.r.squared <dbl>, fit_sigma <dbl>,`\
 `#> ``#   fit_statistic <dbl>, fit_p.value <dbl>, fit_df <dbl>, fit_logLik <dbl>,`\
 `#> ``#   fit_AIC <dbl>, fit_BIC <dbl>, fit_deviance <dbl>, fit_df.residual <dbl>,`\
@@ -220,13 +220,13 @@ reproducible.
 `#> `\
 `#>   Class:                           specr.infer -- version: 1.1.0.9000 `\
 `#>   Cores used:                      1 `\
-`#>   Duration of fitting process:     0.885 sec elapsed `\
+`#>   Duration of fitting process:     0.982 sec elapsed `\
 `#>   Number of specifications:        24 `\
 `#>   Number of bootstrap samples:     1000 `\
 `#> `\
 `#> Test statistics (two-sided, see ?summary.specr.infer):`\
 `#> `\
-`#> ``# A tibble: 3 × 6`\
+`#> ``# A tibble: 3 x 6`\
 `#>   statistic                    estimate null_lower null_upper  p.value n_specs`\
 `#>   ``<chr>``                           ``<dbl>``      ``<dbl>``      ``<dbl>``    ``<dbl>``   ``<int>`\
 `#> ``1`` median                          0.437    -``0.063``6``     0.062``1`` 0.000``999``      24`\
@@ -262,7 +262,7 @@ object:
 
 \
 [`summary`](https://rdrr.io/r/base/summary.html)`(``inference``)`\
-`#> ``# A tibble: 3 × 6`\
+`#> ``# A tibble: 3 x 6`\
 `#>   statistic                    estimate null_lower null_upper  p.value n_specs`\
 `#>   ``<chr>``                           ``<dbl>``      ``<dbl>``      ``<dbl>``    ``<dbl>``   ``<int>`\
 `#> ``1`` median                          0.437    -``0.063``6``     0.062``1`` 0.000``999``      24`\
@@ -286,7 +286,7 @@ with the argument `direction`:
 
 \
 [`summary`](https://rdrr.io/r/base/summary.html)`(``inference``, direction ``=`` ``"greater"``)`\
-`#> ``# A tibble: 3 × 6`\
+`#> ``# A tibble: 3 x 6`\
 `#>   statistic                    estimate null_lower null_upper  p.value n_specs`\
 `#>   ``<chr>``                           ``<dbl>``      ``<dbl>``      ``<dbl>``    ``<dbl>``   ``<int>`\
 `#> ``1`` median                          0.437    -``0.063``6``     0.062``1`` 0.000``999``      24`\
@@ -298,14 +298,14 @@ specifications, e.g., for each independent variable:
 
 \
 [`summary`](https://rdrr.io/r/base/summary.html)`(``inference``, group ``=`` ``"x"``)`\
-`#> ``# A tibble: 6 × 7`\
+`#> ``# A tibble: 6 x 7`\
 `#>   x     statistic                 estimate null_lower null_upper p.value n_specs`\
 `#>   ``<chr>`` ``<chr>``                        ``<dbl>``      ``<dbl>``      ``<dbl>``   ``<dbl>``   ``<int>`\
 `#> ``1`` x1    median                       0.605    -``0.082``0``     0.084``5`` 9.99``e``-4``      12`\
-`#> ``2`` x1    share significant (posit…   12         0          8      9.99``e``-4``      12`\
+`#> ``2`` x1    share significant (posit~   12         0          8      9.99``e``-4``      12`\
 `#> ``3`` x1    aggregated z                41.4      -``5.93``       5.96   9.99``e``-4``      12`\
 `#> ``4`` x2    median                       0.260    -``0.056``6``     0.058``3`` 9.99``e``-4``      12`\
-`#> ``5`` x2    share significant (posit…   12         0          6      9.99``e``-4``      12`\
+`#> ``5`` x2    share significant (posit~   12         0          6      9.99``e``-4``      12`\
 `#> ``6`` x2    aggregated z                23.1      -``5.39``       5.32   9.99``e``-4``      12`
 
 ### Plot inference curve
@@ -347,7 +347,7 @@ shuffle the dependent variable, which removes any relationship between
 [`set.seed`](https://rdrr.io/r/base/Random.html)`(``42``)`\
 `inference_null`` ``<-`` `[`infer_curve`](https://masurp.github.io/specr/reference/infer_curve.md)`(``results_null``, ``specs_null``, n_samples ``=`` ``1000``)`\
 [`summary`](https://rdrr.io/r/base/summary.html)`(``inference_null``)`\
-`#> ``# A tibble: 3 × 6`\
+`#> ``# A tibble: 3 x 6`\
 `#>   statistic                    estimate null_lower null_upper p.value n_specs`\
 `#>   ``<chr>``                           ``<dbl>``      ``<dbl>``      ``<dbl>``   ``<dbl>``   ``<int>`\
 `#> ``1`` median                        -``0.047``3``    -``0.065``6``     0.066``9``   0.150      24`\

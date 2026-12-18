@@ -12,7 +12,10 @@ of models](#other-types-of-models). It also covers how to deal with
 [missing values](#missing-values), how to extract [other
 estimates](#extracting-other-estimates) than that of the independent
 variable (e.g., interactions or factor contrasts), and what happens if
-[single models fail](#specifications-that-fail).
+[single models fail](#specifications-that-fail). Decisions about
+processing the data (outliers, missing values, transformations) are
+covered in a vignette of their own:
+[`vignette("data-choices")`](https://masurp.github.io/specr/articles/data-choices.md).
 
 \
 [`library`](https://rdrr.io/r/base/library.html)`(`[`tidyverse`](https://tidyverse.tidyverse.org)`)`\
@@ -62,7 +65,7 @@ and provide them as alternative choices in setup.
     ## 
     ## Head of specifications table (first 12 rows):
     ## 
-    ## # A tibble: 12 × 6
+    ## # A tibble: 12 x 6
     ##    x     y     model controls      subsets formula    
     ##    <chr> <chr> <chr> <chr>         <chr>   <glue>     
     ##  1 x1    y1    lm    no covariates all     y1 ~ x1 + 1
@@ -83,16 +86,16 @@ and provide them as alternative choices in setup.
 `results`` ``<-`` `[`specr`](https://masurp.github.io/specr/reference/specr.md)`(``specs``)`\
 [`head`](https://rdrr.io/r/utils/head.html)`(``results``$``data``)`
 
-    ## # A tibble: 6 × 26
+    ## # A tibble: 6 x 26
     ##   x     y     model controls      subsets formula  model_function term  estimate
     ##   <chr> <chr> <chr> <chr>         <chr>   <glue>   <list>         <chr>    <dbl>
-    ## 1 x1    y1    lm    no covariates all     y1 ~ x1… <fn>           x1      0.620 
-    ## 2 x1    y2    lm    no covariates all     y2 ~ x1… <fn>           x1     -0.328 
-    ## 3 x1    y3    lm    no covariates all     y3 ~ x1… <fn>           x1     -0.0821
-    ## 4 x2    y1    lm    no covariates all     y1 ~ x2… <fn>           x2      0.272 
-    ## 5 x2    y2    lm    no covariates all     y2 ~ x2… <fn>           x2     -0.102 
-    ## 6 x2    y3    lm    no covariates all     y3 ~ x2… <fn>           x2     -0.0735
-    ## # ℹ 17 more variables: std.error <dbl>, statistic <dbl>, p.value <dbl>,
+    ## 1 x1    y1    lm    no covariates all     y1 ~ x1~ <fn>           x1      0.620 
+    ## 2 x1    y2    lm    no covariates all     y2 ~ x1~ <fn>           x1     -0.328 
+    ## 3 x1    y3    lm    no covariates all     y3 ~ x1~ <fn>           x1     -0.0821
+    ## 4 x2    y1    lm    no covariates all     y1 ~ x2~ <fn>           x2      0.272 
+    ## 5 x2    y2    lm    no covariates all     y2 ~ x2~ <fn>           x2     -0.102 
+    ## 6 x2    y3    lm    no covariates all     y3 ~ x2~ <fn>           x2     -0.0735
+    ## # i 17 more variables: std.error <dbl>, statistic <dbl>, p.value <dbl>,
     ## #   conf.low <dbl>, conf.high <dbl>, fit_r.squared <dbl>,
     ## #   fit_adj.r.squared <dbl>, fit_sigma <dbl>, fit_statistic <dbl>,
     ## #   fit_p.value <dbl>, fit_df <dbl>, fit_logLik <dbl>, fit_AIC <dbl>,
@@ -130,7 +133,7 @@ setup.
 `specs`` `[`%>%`](https://magrittr.tidyverse.org/reference/pipe.html)\
 `  ``as_tibble`
 
-    ## # A tibble: 16 × 7
+    ## # A tibble: 16 x 7
     ##    x     y      model   controls      subsets formula         model_function
     ##    <chr> <chr>  <chr>   <chr>         <chr>   <glue>          <list>        
     ##  1 x1    y1     lm      no covariates all     y1 ~ x1 + 1     <fn>          
@@ -194,7 +197,7 @@ data frame that includes the specifications (here `specs$specs` or
     ## 
     ## Head of specifications table (first 8 rows):
     ## 
-    ## # A tibble: 8 × 6
+    ## # A tibble: 8 x 6
     ##   x     y      model   controls      subsets formula        
     ##   <chr> <chr>  <chr>   <chr>         <chr>   <glue>         
     ## 1 x1    y1     lm      no covariates all     y1 ~ x1 + 1    
@@ -211,16 +214,16 @@ data frame that includes the specifications (here `specs$specs` or
 `results`` ``<-`` `[`specr`](https://masurp.github.io/specr/reference/specr.md)`(``specs``)`\
 [`head`](https://rdrr.io/r/utils/head.html)`(``results``$``data``)`
 
-    ## # A tibble: 6 × 28
+    ## # A tibble: 6 x 28
     ##   x     y      model   controls    subsets formula model_function term  estimate
     ##   <chr> <chr>  <chr>   <chr>       <chr>   <glue>  <list>         <chr>    <dbl>
-    ## 1 x1    y1     lm      no covaria… all     y1 ~ x… <fn>           x1      0.620 
-    ## 2 x1    y2     lm      no covaria… all     y2 ~ x… <fn>           x1     -0.328 
-    ## 3 x1    y3     lm      no covaria… all     y3 ~ x… <fn>           x1     -0.0821
-    ## 4 x1    y_dich log_glm no covaria… all     y_dich… <fn>           x1      0.753 
-    ## 5 x2    y1     lm      no covaria… all     y1 ~ x… <fn>           x2      0.272 
-    ## 6 x2    y2     lm      no covaria… all     y2 ~ x… <fn>           x2     -0.102 
-    ## # ℹ 19 more variables: std.error <dbl>, statistic <dbl>, p.value <dbl>,
+    ## 1 x1    y1     lm      no covaria~ all     y1 ~ x~ <fn>           x1      0.620 
+    ## 2 x1    y2     lm      no covaria~ all     y2 ~ x~ <fn>           x1     -0.328 
+    ## 3 x1    y3     lm      no covaria~ all     y3 ~ x~ <fn>           x1     -0.0821
+    ## 4 x1    y_dich log_glm no covaria~ all     y_dich~ <fn>           x1      0.753 
+    ## 5 x2    y1     lm      no covaria~ all     y1 ~ x~ <fn>           x2      0.272 
+    ## 6 x2    y2     lm      no covaria~ all     y2 ~ x~ <fn>           x2     -0.102 
+    ## # i 19 more variables: std.error <dbl>, statistic <dbl>, p.value <dbl>,
     ## #   conf.low <dbl>, conf.high <dbl>, fit_r.squared <dbl>,
     ## #   fit_adj.r.squared <dbl>, fit_sigma <dbl>, fit_statistic <dbl>,
     ## #   fit_p.value <dbl>, fit_df <dbl>, fit_logLik <dbl>, fit_AIC <dbl>,
@@ -329,7 +332,7 @@ models.
     ## 
     ## Head of specifications table (first 12 rows):
     ## 
-    ## # A tibble: 12 × 6
+    ## # A tibble: 12 x 6
     ##    x     y     model      controls      subsets formula    
     ##    <chr> <chr> <chr>      <chr>         <chr>   <glue>     
     ##  1 x1    y1    lm         no covariates all     y1 ~ x1 + 1
@@ -386,7 +389,7 @@ models.
     ## 
     ## Head of specifications table (first 12 rows):
     ## 
-    ## # A tibble: 12 × 6
+    ## # A tibble: 12 x 6
     ##    x          y     model      controls      subsets formula            
     ##    <chr>      <chr> <chr>      <chr>         <chr>   <glue>             
     ##  1 x1         y1    lm         no covariates all     y1 ~ x1 + 1        
@@ -447,7 +450,7 @@ covariates, each individually, and all together are included.
 `# Check`\
 [`distinct`](https://dplyr.tidyverse.org/reference/distinct.html)`(``specs1``$``specs``, ``controls``)`
 
-    ## # A tibble: 16 × 1
+    ## # A tibble: 16 x 1
     ##    controls         
     ##    <chr>            
     ##  1 no covariates    
@@ -470,7 +473,7 @@ covariates, each individually, and all together are included.
 \
 [`distinct`](https://dplyr.tidyverse.org/reference/distinct.html)`(``specs2``$``specs``, ``controls``)`
 
-    ## # A tibble: 6 × 1
+    ## # A tibble: 6 x 1
     ##   controls      
     ##   <chr>         
     ## 1 no covariates 
@@ -495,7 +498,7 @@ between such groups remains the same.
 `# Check`\
 [`distinct`](https://dplyr.tidyverse.org/reference/distinct.html)`(``specs3``$``specs``, ``controls``)`
 
-    ## # A tibble: 4 × 1
+    ## # A tibble: 4 x 1
     ##   controls         
     ##   <chr>            
     ## 1 no covariates    
@@ -520,7 +523,7 @@ structures) to all model functions.
 `` # Check (see how `c3` is added to each formula, but is not part of controls) ``\
 `specs4``$``specs``[``1``:``6``,``]`
 
-    ## # A tibble: 6 × 7
+    ## # A tibble: 6 x 7
     ##   x     y     model controls      subsets formula                model_function
     ##   <chr> <chr> <chr> <chr>         <chr>   <glue>                 <list>        
     ## 1 x1    y1    lm    no covariates all     y1 ~ x1 + 1 + c3       <fn>          
@@ -550,7 +553,7 @@ automatically detects such duplications and deletes such specifications.
 `# Check (see how only 9 specifications are kept)`\
 `specs5``$``specs`
 
-    ## # A tibble: 9 × 7
+    ## # A tibble: 9 x 7
     ##   x     y     model controls      subsets formula           model_function
     ##   <chr> <chr> <chr> <chr>         <chr>   <glue>            <list>        
     ## 1 x1    y1    lm    no covariates all     y1 ~ x1 + 1       <fn>          
@@ -638,7 +641,7 @@ factors.
     ## 
     ## Head of specifications table (first 6 rows):
     ## 
-    ## # A tibble: 6 × 8
+    ## # A tibble: 6 x 8
     ##   x     y     model controls      subsets         group1 group2 formula    
     ##   <chr> <chr> <chr> <chr>         <chr>           <fct>  <fct>  <glue>     
     ## 1 x1    y1    lm    no covariates middle & female middle female y1 ~ x1 + 1
@@ -653,7 +656,7 @@ factors.
 `# including using "all" subjects)`\
 [`distinct`](https://dplyr.tidyverse.org/reference/distinct.html)`(``specs``$``specs``, ``subsets``)`
 
-    ## # A tibble: 12 × 1
+    ## # A tibble: 12 x 1
     ##    subsets        
     ##    <chr>          
     ##  1 middle & female
@@ -749,7 +752,7 @@ specifications.
     ## 
     ## Head of specifications table (first 7 rows):
     ## 
-    ## # A tibble: 7 × 12
+    ## # A tibble: 7 x 12
     ##   x     y     model controls      subsets outlier1 outlier2 outlier3 outlier4
     ##   <chr> <chr> <chr> <chr>         <chr>   <fct>    <fct>    <fct>    <fct>   
     ## 1 x1    y1    lm    no covariates 2.5*SD  NA       NA       NA       NA      
@@ -759,7 +762,7 @@ specifications.
     ## 5 x1    y1    lm    no covariates 2.1*SD  NA       2.1*SD   NA       NA      
     ## 6 x1    y1    lm    no covariates 2.0*SD  2.0*SD   NA       NA       NA      
     ## 7 x1    y1    lm    no covariates all     NA       NA       NA       NA      
-    ## # ℹ 3 more variables: outlier5 <fct>, outlier6 <fct>, formula <glue>
+    ## # i 3 more variables: outlier5 <fct>, outlier6 <fct>, formula <glue>
 
 \
 `# Run analysis and plot results`\
@@ -815,7 +818,7 @@ intended, `complete_cases = FALSE` switches off the warning.
 [`specr`](https://masurp.github.io/specr/reference/specr.md)`(``specs``)``$``data`` `[`%>%`](https://magrittr.tidyverse.org/reference/pipe.html)\
 `  `[`select`](https://dplyr.tidyverse.org/reference/select.html)`(``controls``, ``estimate``, ``fit_nobs``)`
 
-    ## # A tibble: 4 × 3
+    ## # A tibble: 4 x 3
     ##   controls      estimate fit_nobs
     ##   <chr>            <dbl>    <int>
     ## 1 no covariates    0.577      700
@@ -863,7 +866,7 @@ variable with `c1`:
 `specs``$``specs`` `[`%>%`](https://magrittr.tidyverse.org/reference/pipe.html)\
 `  `[`select`](https://dplyr.tidyverse.org/reference/select.html)`(``x``, ``controls``, ``term``, ``formula``)`
 
-    ## # A tibble: 4 × 4
+    ## # A tibble: 4 x 4
     ##   x     controls      term  formula                  
     ##   <chr> <chr>         <chr> <glue>                   
     ## 1 x1    no covariates x1:c1 y1 ~ x1 + 1 + c1 + x1:c1 
@@ -1081,7 +1084,7 @@ The dropped specifications are listed with their error messages:
 `results``$``failed`` `[`%>%`](https://magrittr.tidyverse.org/reference/pipe.html)\
 `  `[`select`](https://dplyr.tidyverse.org/reference/select.html)`(``x``, ``y``, ``controls``, ``subsets``, ``error``)`
 
-    ## # A tibble: 2 × 5
+    ## # A tibble: 2 x 5
     ##   x     y     controls      subsets error              
     ##   <chr> <chr> <chr>         <chr>   <chr>              
     ## 1 x1    y1    no covariates tiny    only 2 observations

@@ -109,7 +109,7 @@ explore_curve <- function(x,
 
   # Several extracted terms (see `term` in setup()) are a choice of their own
   choices_given <- !missing(choices)
-  if (!choices_given && term_is_choice(df)) choices <- c(choices, "term")
+  if (!choices_given) choices <- c(choices, data_choice_cols(df), if (term_is_choice(df)) "term")
 
   payload <- curve_payload(df,
                            choices = choices,
@@ -277,7 +277,7 @@ choice_options <- function(col, values) {
 choice_title <- function(key, labels) {
   if (!is.null(labels) && key %in% names(labels)) return(unname(labels[[key]]))
   defaults <- c(x = "Independent variable", y = "Dependent variable", model = "Model",
-                controls = "Controls", subsets = "Subsets", term = "Term")
+                controls = "Controls", subsets = "Subsets", term = "Term", data_choices = "Data")
   if (key %in% names(defaults)) unname(defaults[[key]]) else key
 }
 

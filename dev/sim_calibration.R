@@ -13,6 +13,13 @@
 #   subsets_na as basic with y1 only, subsets of a grouping variable and 10% missing
 #              values in c1 (24 specifications, fast lm route)
 #   lmer       random-intercept models (general route, slow), data clustered in 50 groups
+#   outliers   data choices: outliers in x and y excluded by four rules or kept; errors of
+#              y1/y2 have heavy tails (t with 3 df), so that the rules remove rows
+#   winsorize  as outliers, but outliers are set to the threshold
+#   impute     data choices: 15% missing values in c1 (more likely for high x1), which are
+#              left as they are or imputed (mean, median, regression)
+#   data_all   outliers (2 rules or kept) x imputation (none, regression) x a rank
+#              transformation of c2, with subsets of a grouping variable
 
 args <- commandArgs(trailingOnly = TRUE)
 reps <- as.integer(args[1])
@@ -33,12 +40,15 @@ simulate_data <- function(n, beta, scenario) {
   u <- if (scenario == "lmer") rnorm(50, sd = .7)[g] else 0
   x1 <- 0.5 * c1 + rnorm(n)
   x2 <- 0.6 * x1 + rnorm(n)
+  heavy <- scenario %in% c("outliers", "winsorize", "data_all")
+  error <- function() if (heavy) rt(n, df = 3) else rnorm(n)
   d <- data.frame(x1, x2, c1, c2,
-                  y1 = beta * x1 + 0.5 * c2 + u + rnorm(n),
-                  y2 = beta * x2 + 0.4 * c2 + u + rnorm(n),
+                  y1 = beta * x1 + 0.5 * c2 + u + error(),
+                  y2 = beta * x2 + 0.4 * c2 + u + error(),
                   group = sample(c("a", "b"), n, replace = TRUE),
                   cluster = g)
   if (scenario == "subsets_na") d$c1[sample(n, n / 10)] <- NA
+  if (scenario %in% c("impute", "data_all")) d$c1[runif(n) < plogis(-2 + 0.8 * x1)] <- NA
   d
 }
 
@@ -49,6 +59,23 @@ setup_scenario <- function(d, scenario) {
     subsets_na = setup(data = d, x = c("x1", "x2"), y = "y1", model = "lm",
                        controls = c("c1", "c2"), subsets = list(group = c("a", "b")),
                        fun2 = NULL),
+    outliers = setup(data = d, x = c("x1", "x2"), y = c("y1", "y2"), model = "lm",
+                     controls = c("c1", "c2"), fun2 = NULL,
+                     data_choices = outlier_choices(sd = c(2, 3), mad = 3, iqr = 1.5)),
+    winsorize = setup(data = d, x = c("x1", "x2"), y = c("y1", "y2"), model = "lm",
+                      controls = c("c1", "c2"), fun2 = NULL,
+                      data_choices = outlier_choices(sd = c(2, 3), mad = 3, iqr = 1.5,
+                                                     action = "winsorize")),
+    impute = setup(data = d, x = c("x1", "x2"), y = c("y1", "y2"), model = "lm",
+                   controls = c("c1", "c2"), fun2 = NULL, complete_cases = FALSE,
+                   data_choices = impute_choices("c1", c("none", "mean", "median", "regression"))),
+    data_all = setup(data = d, x = c("x1", "x2"), y = "y1", model = "lm",
+                     controls = c("c1", "c2"), subsets = list(group = c("a", "b")),
+                     fun2 = NULL, complete_cases = FALSE,
+                     data_choices = list(
+                       outliers = outlier_choices(sd = 2.5, mad = 3),
+                       missing = impute_choices("c1", c("none", "regression")),
+                       transform = transform_choices("c2", c("none", "rank")))),
     lmer = setup(data = d, x = c("x1", "x2"), y = "y1", model = "lmer",
                  controls = c("c1", "c2"), add_to_formula = "(1|cluster)",
                  fun1 = function(x) {

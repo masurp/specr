@@ -36,6 +36,7 @@
   <ul class="dropdown-menu" aria-labelledby="dropdown-articles">
 <li><h6 class="dropdown-header" data-toc-skip>Basics</h6></li>
     <li><a class="dropdown-item" href="../articles/different-specifications.html">Setting up specifications</a></li>
+    <li><a class="dropdown-item" href="../articles/data-choices.html">Processing the data as analytical choice</a></li>
     <li><a class="dropdown-item" href="../articles/custom-plot.html">Visualizing the curve</a></li>
     <li><a class="dropdown-item" href="../articles/explore-curve.html">Exploring the curve interactively</a></li>
     <li><hr class="dropdown-divider"></li>
@@ -105,7 +106,7 @@ estimates.</p>
 <span></span>
 <span><span class="co"># Check data</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="va">gapminder</span><span class="op">)</span></span>
-<span><span class="co">#&gt; <span style="color: #949494;"># A tibble: 6 × 7</span></span></span>
+<span><span class="co">#&gt; <span style="color: #949494;"># A tibble: 6 x 7</span></span></span>
 <span><span class="co">#&gt;   country     continent  year lifeExp    pop gdpPercap gdpPercap_log</span></span>
 <span><span class="co">#&gt;   <span style="color: #949494; font-style: italic;">&lt;fct&gt;</span>       <span style="color: #949494; font-style: italic;">&lt;fct&gt;</span>     <span style="color: #949494; font-style: italic;">&lt;int&gt;</span>   <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>  <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>     <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>         <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span></span></span>
 <span><span class="co">#&gt; <span style="color: #BCBCBC;">1</span> Afghanistan Asia       <span style="text-decoration: underline;">1</span>952    28.8  <span style="text-decoration: underline;">8</span>425.      779.          6.66</span></span>
@@ -165,26 +166,26 @@ for such objects.</p>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt; Head of specifications table (first 6 rows):</span></span>
 <span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt; <span style="color: #949494;"># A tibble: 2 × 6</span></span></span>
+<span><span class="co">#&gt; <span style="color: #949494;"># A tibble: 2 x 6</span></span></span>
 <span><span class="co">#&gt;   x             y       model controls      subsets formula                     </span></span>
 <span><span class="co">#&gt;   <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>         <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>   <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span> <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>         <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>   <span style="color: #949494; font-style: italic;">&lt;glue&gt;</span>                      </span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">1</span> gdpPercap_log lifeExp lmer  no covariates all     lifeExp ~ gdpPercap_log + 1…</span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">2</span> gdpPercap_log lifeExp lmer  pop           all     lifeExp ~ gdpPercap_log + p…</span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">1</span> gdpPercap_log lifeExp lmer  no covariates all     lifeExp ~ gdpPercap_log + 1~</span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">2</span> gdpPercap_log lifeExp lmer  pop           all     lifeExp ~ gdpPercap_log + p~</span></span>
 <span></span>
 <span><span class="co"># Run analysis and inspect results</span></span>
 <span><span class="va">results</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/specr.html">specr</a></span><span class="op">(</span><span class="va">specs</span><span class="op">)</span></span>
 <span><span class="co">#&gt; Warning: There was 1 warning in `dplyr::mutate()`.</span></span>
-<span><span class="co">#&gt; <span style="color: #00BBBB;">ℹ</span> In argument: `out = pmap(., fit_spec)`.</span></span>
+<span><span class="co">#&gt; <span style="color: #00BBBB;">i</span> In argument: `out = pmap(., fit_spec)`.</span></span>
 <span><span class="co">#&gt; Caused by warning:</span></span>
 <span><span class="co">#&gt; <span style="color: #BBBB00;">!</span> Some predictor variables are on very different scales: consider rescaling. </span></span>
 <span><span class="co">#&gt; You may also use (g)lmerControl(autoscale = TRUE) to improve numerical stability.</span></span>
 <span><span class="fu"><a href="https://tibble.tidyverse.org/reference/as_tibble.html" class="external-link">as_tibble</a></span><span class="op">(</span><span class="va">results</span><span class="op">)</span></span>
-<span><span class="co">#&gt; <span style="color: #949494;"># A tibble: 2 × 22</span></span></span>
+<span><span class="co">#&gt; <span style="color: #949494;"># A tibble: 2 x 22</span></span></span>
 <span><span class="co">#&gt;   x       y     model controls subsets formula model_function effect group term </span></span>
 <span><span class="co">#&gt;   <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>   <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span> <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span> <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>    <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>   <span style="color: #949494; font-style: italic;">&lt;glue&gt;</span>  <span style="color: #949494; font-style: italic;">&lt;list&gt;</span>         <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>  <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span> <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span></span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">1</span> gdpPer… life… lmer  no cova… all     lifeEx… <span style="color: #949494;">&lt;fn&gt;</span>           fixed  <span style="color: #BB0000;">NA</span>    gdpP…</span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">2</span> gdpPer… life… lmer  pop      all     lifeEx… <span style="color: #949494;">&lt;fn&gt;</span>           fixed  <span style="color: #BB0000;">NA</span>    gdpP…</span></span>
-<span><span class="co">#&gt; <span style="color: #949494;"># ℹ 12 more variables: estimate &lt;dbl&gt;, std.error &lt;dbl&gt;, statistic &lt;dbl&gt;,</span></span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">1</span> gdpPer~ life~ lmer  no cova~ all     lifeEx~ <span style="color: #949494;">&lt;fn&gt;</span>           fixed  <span style="color: #BB0000;">NA</span>    gdpP~</span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">2</span> gdpPer~ life~ lmer  pop      all     lifeEx~ <span style="color: #949494;">&lt;fn&gt;</span>           fixed  <span style="color: #BB0000;">NA</span>    gdpP~</span></span>
+<span><span class="co">#&gt; <span style="color: #949494;"># i 12 more variables: estimate &lt;dbl&gt;, std.error &lt;dbl&gt;, statistic &lt;dbl&gt;,</span></span></span>
 <span><span class="co">#&gt; <span style="color: #949494;">#   conf.low &lt;dbl&gt;, conf.high &lt;dbl&gt;, fit_nobs &lt;int&gt;, fit_sigma &lt;dbl&gt;,</span></span></span>
 <span><span class="co">#&gt; <span style="color: #949494;">#   fit_logLik &lt;dbl&gt;, fit_AIC &lt;dbl&gt;, fit_BIC &lt;dbl&gt;, fit_REMLcrit &lt;dbl&gt;,</span></span></span>
 <span><span class="co">#&gt; <span style="color: #949494;">#   fit_df.residual &lt;int&gt;</span></span></span></code></pre></div>
@@ -262,15 +263,15 @@ the fixed effect between GDP per capita and life expectancy.</p>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt; Head of specifications table (first 6 rows):</span></span>
 <span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt; <span style="color: #949494;"># A tibble: 6 × 6</span></span></span>
+<span><span class="co">#&gt; <span style="color: #949494;"># A tibble: 6 x 6</span></span></span>
 <span><span class="co">#&gt;   x             y       model     controls      subsets formula                 </span></span>
 <span><span class="co">#&gt;   <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>         <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>   <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>     <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>         <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>   <span style="color: #949494; font-style: italic;">&lt;glue&gt;</span>                  </span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">1</span> gdpPercap_log lifeExp lmer_ri_1 no covariates all     lifeExp ~ gdpPercap_log…</span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">2</span> gdpPercap_log lifeExp lmer_ri_1 pop           all     lifeExp ~ gdpPercap_log…</span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">3</span> gdpPercap_log lifeExp lmer_ri_2 no covariates all     lifeExp ~ gdpPercap_log…</span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">4</span> gdpPercap_log lifeExp lmer_ri_2 pop           all     lifeExp ~ gdpPercap_log…</span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">5</span> gdpPercap_log lifeExp lmer_rs_1 no covariates all     lifeExp ~ gdpPercap_log…</span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">6</span> gdpPercap_log lifeExp lmer_rs_1 pop           all     lifeExp ~ gdpPercap_log…</span></span></code></pre></div>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">1</span> gdpPercap_log lifeExp lmer_ri_1 no covariates all     lifeExp ~ gdpPercap_log~</span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">2</span> gdpPercap_log lifeExp lmer_ri_1 pop           all     lifeExp ~ gdpPercap_log~</span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">3</span> gdpPercap_log lifeExp lmer_ri_2 no covariates all     lifeExp ~ gdpPercap_log~</span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">4</span> gdpPercap_log lifeExp lmer_ri_2 pop           all     lifeExp ~ gdpPercap_log~</span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">5</span> gdpPercap_log lifeExp lmer_rs_1 no covariates all     lifeExp ~ gdpPercap_log~</span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">6</span> gdpPercap_log lifeExp lmer_rs_1 pop           all     lifeExp ~ gdpPercap_log~</span></span></code></pre></div>
 </div>
 <div class="section level3">
 <h3 id="fit-the-models">Fit the models<a class="anchor" aria-label="anchor" href="#fit-the-models"></a>

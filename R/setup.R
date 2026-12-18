@@ -68,6 +68,20 @@
 #'    the same observations (apart from subsetting). If `FALSE`, each specification
 #'    uses all rows available to it, without a warning. Subset variables and variables
 #'    that are only used within custom model functions (e.g., weights) are not considered.
+#' @param data_choices Different ways of processing the data (e.g., rules for
+#'    excluding outliers, transformations, or the treatment of missing values) as
+#'    an analytical choice of its own. A named list of functions that each take
+#'    the data set and return the processed data set, e.g.
+#'    `list(all = function(data) data, adults = function(data) data[data$age >= 18, ])`.
+#'    The names are used as labels. All options that should be part of the
+#'    analysis have to be listed, including the unprocessed data if applicable.
+#'    Several steps can be given as a named list of such lists, e.g.
+#'    `list(outliers = list(...), transform = list(...))`: their options are
+#'    combined with each other and applied in the order given. Functions with the
+#'    arguments `x` and/or `y` (after the data) receive the names of the
+#'    independent and dependent variable of each specification. See
+#'    [outlier_choices()], [impute_choices()] and [transform_choices()] for
+#'    ready-made options, the details below, and `vignette("data-choices")`.
 #'
 #' @return An object of class \code{specr.setup} which includes all possible
 #'    specifications based on combinations of the analytic choices. The
@@ -104,6 +118,21 @@
 #'    independent variables should be numeric. For factor or character variables,
 #'    models return terms such as "xB", so either recode them as (dummy) variables or
 #'    name the contrasts that should be extracted with the argument \code{term}.
+#'
+#'    \bold{Data choices}
+#'
+#'    With \code{data_choices}, each specification is fitted to the data as
+#'    processed by one option of each step (a "data multiverse", Steegen et al.,
+#'    2016). The functions are applied to the complete data set, before it is
+#'    subsetted (see \code{subsets}). Each step results in a column in the
+#'    specifications (named after the step, or \code{data_choices} if there is only a
+#'    list of functions), which can be used like any other analytical choice in
+#'    summaries and plots. The functions have to return the same data whenever they
+#'    are called (so set a seed within functions that involve randomness),
+#'    because the data are processed again by \code{specr()},
+#'    \code{infer_curve()} and \code{standardize_curve()}. With
+#'    \code{complete_cases = TRUE}, rows with missing values are removed after the
+#'    data have been processed, i.e., within each version of the data.
 #'
 #'    Note, the resulting class of \code{specr.setup} allows to use generic functions.
 #'    Use \code{methods(class = "specr.setup")} for an overview on available methods and
@@ -214,6 +243,22 @@
 #'
 #' # Check specifications
 #' summary(specs)
+#'
+#'
+#' ## Example 6 ----
+#' # Different ways of processing the data as analytical choice
+#' specs <- setup(data = example_data,
+#'    x = "x1",
+#'    y = c("y1", "y2"),
+#'    model = "lm",
+#'    controls = "c1",
+#'    data_choices = list(
+#'      outliers = outlier_choices(sd = c(2.5, 3)),            # ready-made options
+#'      sample = list(all = function(data) data,               # custom functions
+#'                    adults = function(data) data[data$group1 != "young", ])))
+#'
+#' # Check specifications
+#' summary(specs)
 setup <- function(data,
                   x,
                   y,
@@ -225,7 +270,8 @@ setup <- function(data,
                   fun2 = function(x) broom::glance(x),
                   simplify = FALSE,
                   term = NULL,
-                  complete_cases = NULL) {
+                  complete_cases = NULL,
+                  data_choices = NULL) {
 
   . <- group_var <- NULL
 
@@ -295,7 +341,8 @@ setup <- function(data,
       stop("Each element of `subsets` must be named after a grouping variable in the data, and names must be unique (e.g., `list(group2 = c(\"female\", \"male\"))`).")
     }
 
-    reserved <- c("x", "y", "model", "controls", "subsets", "formula", "model_function", "term")
+    reserved <- c("x", "y", "model", "controls", "subsets", "formula", "model_function", "term",
+                  "data_function", "data_choices")
     if (any(names(subsets) %in% reserved)) {
       stop("Subset variables cannot be named ", paste0("'", reserved, "'", collapse = ", "), ".")
     }
@@ -311,6 +358,13 @@ setup <- function(data,
     if (any(purrr::map_lgl(subsets, function(x) any(duplicated(x))))) {
       stop("Duplicate values within `subsets` are not allowed.")
     }
+  }
+
+  if (!is.null(data_choices)) {
+    data_choices <- check_data_choices(
+      data_choices,
+      reserved = c("x", "y", "model", "controls", "subsets", "formula", "model_function",
+                   "term", "data_function", names(subsets)))
   }
 
   # The default extraction functions should not keep the environment of this
@@ -376,9 +430,86 @@ setup <- function(data,
       mutate(formula = str_glue("{y} ~ {x} + {controls} + {fill_placeholders(add_to_formula, x, y)}"))
   }
 
+  # Data choices: one specification per combination of the options of all
+  # steps, with the function that processes its data
+  if (!is.null(data_choices)) {
+
+    combos <- expand.grid(lapply(data_choices, names), stringsAsFactors = FALSE, KEEP.OUT.ATTRS = FALSE)
+    # (the options of the last step vary fastest, as for the other choices)
+    combos <- combos[do.call(order, lapply(combos, function(v) match(v, unique(v)))), , drop = FALSE]
+    combo_labels <- lapply(seq_len(nrow(combos)), function(i) unlist(combos[i, , drop = FALSE]))
+    used_vars <- intersect(
+      unique(unlist(lapply(unique(as.character(grid$formula)), function(f) {
+        tryCatch(all.vars(str2lang(f)), error = function(e) character(0))
+      }))),
+      names(data))
+
+    data_functions <- function(complete = NULL) {
+      lapply(combo_labels, function(labels) {
+        compose_data_choices(Map(function(step, option) data_choices[[step]][[option]], names(labels), labels),
+                             labels = labels,
+                             complete = complete)
+      })
+    }
+
+    n_grid <- nrow(grid)
+    combo_id <- rep(seq_len(nrow(combos)), times = n_grid)
+    grid <- grid[rep(seq_len(n_grid), each = nrow(combos)), ]
+    for (step in names(data_choices)) grid[[step]] <- combos[[step]][combo_id]
+    grid$data_function <- data_functions()[combo_id]
+
+    versions <- data_versions(grid, data)
+
+    same <- duplicated_data_choices(grid, versions)
+    if (!is.null(same)) {
+      warning("Some data choices result in identical data (e.g., '", same[1], "' and '", same[2],
+              "'), so that their specifications are duplicates and count more than once.", call. = FALSE)
+    }
+  }
+
   # Missing values: by default, warn if they differ between specifications
   n_removed <- 0
-  lost <- missing_by_spec(grid$formula, data)
+
+  if (!is.null(data_choices)) {
+
+    # ... within each version of the data
+    lost <- lapply(seq_along(versions$data), function(v) {
+      missing_by_spec(grid$formula[versions$id == v], versions$data[[v]])
+    })
+    unequal <- any(vapply(lost, function(l) {
+      !is.null(l) && any(rowSums(l) %in% seq_len(NCOL(l) - 1))
+    }, logical(1)))
+
+    if (isTRUE(complete_cases)) {
+
+      incomplete <- vapply(versions$data, function(d) {
+        sum(!stats::complete.cases(d[intersect(used_vars, names(d))]))
+      }, numeric(1))
+      n_rows <- vapply(versions$data, nrow, numeric(1))
+      if (any(incomplete == n_rows)) {
+        stop("`complete_cases = TRUE` would remove all rows, as each has a missing value in at least one variable.")
+      }
+      n_removed <- max(incomplete)
+      if (n_removed > 0) {
+        message("complete_cases = TRUE: ",
+                if (min(incomplete) == n_removed) n_removed else paste(min(incomplete), "to", n_removed),
+                " rows with missing values are removed within each version of the data.")
+        grid$data_function <- data_functions(complete = used_vars)[combo_id]
+      }
+
+    } else if (is.null(complete_cases) && unequal) {
+
+      n_complete <- range(unlist(lapply(lost, function(l) if (!is.null(l)) colSums(!l))))
+      warning("Because of missing values, the specifications are not based on the same observations (",
+              if (n_complete[1] == n_complete[2]) n_complete[1] else paste(n_complete, collapse = " to "),
+              " rows, before subsetting), even within the same version of the data, so estimates may differ due to the sample. ",
+              "Use `complete_cases = TRUE` to use the same observations in all specifications of a version of the data, ",
+              "or `complete_cases = FALSE` to keep them as they are without this warning.", call. = FALSE)
+    }
+
+  }
+
+  lost <- if (is.null(data_choices)) missing_by_spec(grid$formula, data)
 
   if (isTRUE(complete_cases) && any(lost)) {
 
@@ -409,8 +540,15 @@ setup <- function(data,
                                                               fun1 = fun1,
                                                               fun2 = fun2)))
 
+  # Data choices come after the subsets
+  if (!is.null(data_choices)) {
+    grid <- dplyr::relocate(grid, dplyr::all_of(names(data_choices)), .before = "formula")
+    grid <- dplyr::relocate(grid, "data_function", .after = "model_function")
+  }
+
   pos_formula <- which(names(grid) == "formula")
   subsets_names <- grid[5:pos_formula] %>%
+    select(-dplyr::any_of(names(data_choices))) %>%
     select(-"formula") %>%
     names
 
@@ -463,6 +601,9 @@ setup <- function(data,
                 term = term,
                 n_removed = n_removed,
                 data = data)
+
+    # Names of the steps of processing the data (only if there are any)
+    if (!is.null(data_choices)) res$data_choices <- names(data_choices)
 
     # Set class
     class(res) <- "specr.setup"

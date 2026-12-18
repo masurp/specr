@@ -26,7 +26,7 @@ closely. For this example, we are going to use a simulated data set
 \
 `# We have a look at the simulated data set that is included in the package`\
 [`head`](https://rdrr.io/r/utils/head.html)`(``example_data``)`\
-`#> ``# A tibble: 6 × 15`\
+`#> ``# A tibble: 6 x 15`\
 `#>   group1 group2 group3     x1      x2      x3     x4     c1      c2     c3`\
 `#>   ``<chr>``  ``<chr>``  ``<chr>``   ``<dbl>``   ``<dbl>``   ``<dbl>``  ``<dbl>``  ``<dbl>``   ``<dbl>``  ``<dbl>`\
 `#> ``1`` middle female C       1.17  -``0.363``  -``0.999``  -``0.293``  0.736  0.171   0.244`\
@@ -35,7 +35,7 @@ closely. For this example, we are going to use a simulated data set
 `#> ``4`` old    female B      -``0.507`` -``0.970``  -``0.086``7`` -``0.978``  1.79  -``0.138``  -``0.431`\
 `#> ``5`` old    male   A      -``0.999``  0.546   0.901   2.57  -``0.245``  2.02    2.83 `\
 `#> ``6`` middle male   A      -``0.177`` -``1.37``    0.094``7`` -``2.53``   0.315 -``0.688``  -``1.33`` `\
-`#> ``# ℹ 5 more variables: c4 <dbl>, y1 <dbl>, y2 <dbl>, y3 <dbl>, y4 <dbl>`
+`#> ``# i 5 more variables: c4 <dbl>, y1 <dbl>, y2 <dbl>, y3 <dbl>, y4 <dbl>`
 
 In this example, we assume that `x` represents independent variables,
 `y` represents dependent variables, `c` represents control variables,
@@ -112,7 +112,7 @@ function to get a quick overview of the multiverse.
 `#> `\
 `#> Head of specifications table (first 20 rows):`\
 `#> `\
-`#> ``# A tibble: 20 × 8`\
+`#> ``# A tibble: 20 x 8`\
 `#>    x     y     model controls      subsets         group1 group2 formula     `\
 `#>    ``<chr>`` ``<chr>`` ``<chr>`` ``<chr>``         ``<chr>``           ``<fct>``  ``<fct>``  ``<glue>``      `\
 `#> `` 1`` x1    y1    lm    no covariates middle & female middle female y1 ~ x1 + 1 `\
@@ -179,7 +179,7 @@ overview of results.
 `#> `\
 `#>   Class:                          specr.object -- version: 1.1.0.9000 `\
 `#>   Cores used:                     1 `\
-`#>   Duration of fitting process:    1.332 sec elapsed `\
+`#>   Duration of fitting process:    1.375 sec elapsed `\
 `#>   Number of specifications:       384 `\
 `#> `\
 `#> Descriptive summary of the specification curve:`\
@@ -194,16 +194,16 @@ overview of results.
 `#> `\
 `#> Head of the specification results (first 6 rows): `\
 `#> `\
-`#> ``# A tibble: 6 × 28`\
+`#> ``# A tibble: 6 x 28`\
 `#>   x     y     model controls    subsets group1 group2 formula estimate std.error`\
 `#>   ``<chr>`` ``<chr>`` ``<chr>`` ``<chr>``       ``<chr>``   ``<fct>``  ``<fct>``  ``<glue>``     ``<dbl>``     ``<dbl>`\
-`#> ``1`` x1    y1    lm    no covaria… middle… middle female y1 ~ x…     0.6       0.1 `\
-`#> ``2`` x1    y1    lm    no covaria… old & … old    female y1 ~ x…     0.65      0.08`\
-`#> ``3`` x1    y1    lm    no covaria… young … young  female y1 ~ x…     0.48      0.08`\
-`#> ``4`` x1    y1    lm    no covaria… female  ``NA``     female y1 ~ x…     0.61      0.05`\
-`#> ``5`` x1    y1    lm    no covaria… middle… middle male   y1 ~ x…     0.61      0.09`\
-`#> ``6`` x1    y1    lm    no covaria… old & … old    male   y1 ~ x…     0.68      0.1 `\
-`#> ``# ℹ 18 more variables: statistic <dbl>, p.value <dbl>, conf.low <dbl>,`\
+`#> ``1`` x1    y1    lm    no covaria~ middle~ middle female y1 ~ x~     0.6       0.1 `\
+`#> ``2`` x1    y1    lm    no covaria~ old & ~ old    female y1 ~ x~     0.65      0.08`\
+`#> ``3`` x1    y1    lm    no covaria~ young ~ young  female y1 ~ x~     0.48      0.08`\
+`#> ``4`` x1    y1    lm    no covaria~ female  ``NA``     female y1 ~ x~     0.61      0.05`\
+`#> ``5`` x1    y1    lm    no covaria~ middle~ middle male   y1 ~ x~     0.61      0.09`\
+`#> ``6`` x1    y1    lm    no covaria~ old & ~ old    male   y1 ~ x~     0.68      0.1 `\
+`#> ``# i 18 more variables: statistic <dbl>, p.value <dbl>, conf.low <dbl>,`\
 `#> ``#   conf.high <dbl>, fit_r.squared <dbl>, fit_adj.r.squared <dbl>,`\
 `#> ``#   fit_sigma <dbl>, fit_statistic <dbl>, fit_p.value <dbl>, fit_df <dbl>,`\
 `#> ``#   fit_logLik <dbl>, fit_AIC <dbl>, fit_BIC <dbl>, fit_deviance <dbl>,`\
@@ -226,7 +226,7 @@ some additional functionality that we can exploit here.
 `# basic descriptive summary of the entire specification curve`\
 [`summary`](https://rdrr.io/r/base/summary.html)`(``results``, `\
 `        type ``=`` ``"curve"``)`\
-`#> ``# A tibble: 1 × 7`\
+`#> ``# A tibble: 1 x 7`\
 `#>   median   mad    min   max    q25   q75   obs`\
 `#>    ``<dbl>`` ``<dbl>``  ``<dbl>`` ``<dbl>``  ``<dbl>`` ``<dbl>`` ``<dbl>`\
 `#> ``1``  0.129 0.452 -``0.490`` 0.678 -``0.161`` 0.440   250`\
@@ -235,7 +235,7 @@ some additional functionality that we can exploit here.
 [`summary`](https://rdrr.io/r/base/summary.html)`(``results``, `\
 `        type ``=`` ``"curve"``, `\
 `        group ``=`` `[`c`](https://rdrr.io/r/base/c.html)`(``"x"``, ``"controls"``)``)``  ``# group analysis by choices`\
-`#> ``# A tibble: 8 × 9`\
+`#> ``# A tibble: 8 x 9`\
 `#>   x     controls      median    mad      min   max     q25   q75   obs`\
 `#>   ``<chr>`` ``<chr>``          ``<dbl>``  ``<dbl>``    ``<dbl>`` ``<dbl>``   ``<dbl>`` ``<dbl>`` ``<dbl>`\
 `#> ``1`` x1    c1             0.117 0.709  -``0.490``   0.653 -``0.314``  0.600   250`\
@@ -253,7 +253,7 @@ some additional functionality that we can exploit here.
 `        group ``=`` ``"subsets"``, `\
 `        stats ``=`` `[`list`](https://rdrr.io/r/base/list.html)`(``mean ``=`` ``mean``, `\
 `                     median ``=`` ``median``)``)`\
-`#> ``# A tibble: 12 × 4`\
+`#> ``# A tibble: 12 x 4`\
 `#>    subsets           mean median   obs`\
 `#>    ``<chr>``            ``<dbl>``  ``<dbl>`` ``<dbl>`\
 `#> `` 1`` all             0.140  0.144   ``1``000`\

@@ -100,7 +100,7 @@ summary(results)
 #> 
 #>   Class:                          specr.object -- version: 1.1.0.9000 
 #>   Cores used:                     1 
-#>   Duration of fitting process:    0.119 sec elapsed 
+#>   Duration of fitting process:    0.132 sec elapsed 
 #>   Number of specifications:       64 
 #> 
 #> Descriptive summary of the specification curve:
@@ -115,16 +115,16 @@ summary(results)
 #> 
 #> Head of the specification results (first 6 rows): 
 #> 
-#> # A tibble: 6 × 25
+#> # A tibble: 6 x 25
 #>   x     y     model controls subsets group1 formula estimate std.error statistic
 #>   <chr> <chr> <chr> <chr>    <chr>   <fct>  <glue>     <dbl>     <dbl>     <dbl>
-#> 1 x1    y1    lm    no cova… middle  middle y1 ~ x…     0.61      0.07      9.28
-#> 2 x1    y1    lm    no cova… old     old    y1 ~ x…     0.66      0.06     10.4 
-#> 3 x1    y1    lm    no cova… young   young  y1 ~ x…     0.57      0.06     10.2 
-#> 4 x1    y1    lm    no cova… all     NA     y1 ~ x…     0.62      0.04     16.4 
-#> 5 x1    y1    lm    c1       middle  middle y1 ~ x…     0.6       0.07      8.81
-#> 6 x1    y1    lm    c1       old     old    y1 ~ x…     0.64      0.06      9.81
-#> # ℹ 15 more variables: p.value <dbl>, conf.low <dbl>, conf.high <dbl>,
+#> 1 x1    y1    lm    no cova~ middle  middle y1 ~ x~     0.61      0.07      9.28
+#> 2 x1    y1    lm    no cova~ old     old    y1 ~ x~     0.66      0.06     10.4 
+#> 3 x1    y1    lm    no cova~ young   young  y1 ~ x~     0.57      0.06     10.2 
+#> 4 x1    y1    lm    no cova~ all     NA     y1 ~ x~     0.62      0.04     16.4 
+#> 5 x1    y1    lm    c1       middle  middle y1 ~ x~     0.6       0.07      8.81
+#> 6 x1    y1    lm    c1       old     old    y1 ~ x~     0.64      0.06      9.81
+#> # i 15 more variables: p.value <dbl>, conf.low <dbl>, conf.high <dbl>,
 #> #   fit_r.squared <dbl>, fit_adj.r.squared <dbl>, fit_sigma <dbl>,
 #> #   fit_statistic <dbl>, fit_p.value <dbl>, fit_df <dbl>, fit_logLik <dbl>,
 #> #   fit_AIC <dbl>, fit_BIC <dbl>, fit_deviance <dbl>, fit_df.residual <dbl>,
@@ -132,7 +132,7 @@ summary(results)
 
 # Summarize the specification curve descriptively
 summary(results, type = "curve")
-#> # A tibble: 1 × 7
+#> # A tibble: 1 x 7
 #>   median   mad    min   max    q25   q75   obs
 #>    <dbl> <dbl>  <dbl> <dbl>  <dbl> <dbl> <dbl>
 #> 1  0.126 0.412 -0.387 0.662 -0.139 0.395  338.
@@ -141,7 +141,7 @@ summary(results, type = "curve")
 summary(results,
        type = "curve",
        group = c("x", "y"))
-#> # A tibble: 4 × 9
+#> # A tibble: 4 x 9
 #>   x     y      median    mad    min     max     q25     q75   obs
 #>   <chr> <chr>   <dbl>  <dbl>  <dbl>   <dbl>   <dbl>   <dbl> <dbl>
 #> 1 x1    y1     0.601  0.0388  0.541  0.662   0.577   0.623   338.
@@ -156,7 +156,7 @@ summary(results,
        stats = list(median = median,
                     min = min,
                     max = max))
-#> # A tibble: 8 × 6
+#> # A tibble: 8 x 6
 #>   x     group1 median     min   max   obs
 #>   <chr> <fct>   <dbl>   <dbl> <dbl> <dbl>
 #> 1 x1    middle  0.178 -0.387  0.613   331

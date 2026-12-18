@@ -36,6 +36,7 @@
   <ul class="dropdown-menu" aria-labelledby="dropdown-articles">
 <li><h6 class="dropdown-header" data-toc-skip>Basics</h6></li>
     <li><a class="dropdown-item" href="../articles/different-specifications.html">Setting up specifications</a></li>
+    <li><a class="dropdown-item" href="../articles/data-choices.html">Processing the data as analytical choice</a></li>
     <li><a class="dropdown-item" href="../articles/custom-plot.html">Visualizing the curve</a></li>
     <li><a class="dropdown-item" href="../articles/explore-curve.html">Exploring the curve interactively</a></li>
     <li><hr class="dropdown-divider"></li>
@@ -111,16 +112,16 @@ dummy-code the sex variable as we want to include it as a covariate.</p>
 <span></span>
 <span><span class="co"># Check data</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="va">d</span><span class="op">)</span></span>
-<span><span class="co">#&gt; <span style="color: #949494;"># A tibble: 6 × 15</span></span></span>
+<span><span class="co">#&gt; <span style="color: #949494;"># A tibble: 6 x 15</span></span></span>
 <span><span class="co">#&gt;      id sex   ageyr agemo school grade    x1    x2    x3    x4    x5    x6    x7</span></span>
 <span><span class="co">#&gt;   <span style="color: #949494; font-style: italic;">&lt;int&gt;</span> <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span> <span style="color: #949494; font-style: italic;">&lt;int&gt;</span> <span style="color: #949494; font-style: italic;">&lt;int&gt;</span> <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>  <span style="color: #949494; font-style: italic;">&lt;int&gt;</span> <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span> <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span> <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span> <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span> <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span> <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span> <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span></span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">1</span>     1 1        13     1 Paste…     7  3.33  7.75 0.375  2.33  5.75 1.29   3.39</span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">2</span>     2 2        13     7 Paste…     7  5.33  5.25 2.12   1.67  3    1.29   3.78</span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">3</span>     3 2        13     1 Paste…     7  4.5   5.25 1.88   1     1.75 0.429  3.26</span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">4</span>     4 1        13     2 Paste…     7  5.33  7.75 3      2.67  4.5  2.43   3   </span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">5</span>     5 2        12     2 Paste…     7  4.83  4.75 0.875  2.67  4    2.57   3.70</span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">6</span>     6 2        14     1 Paste…     7  5.33  5    2.25   1     3    0.857  4.35</span></span>
-<span><span class="co">#&gt; <span style="color: #949494;"># ℹ 2 more variables: x8 &lt;dbl&gt;, x9 &lt;dbl&gt;</span></span></span></code></pre></div>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">1</span>     1 1        13     1 Paste~     7  3.33  7.75 0.375  2.33  5.75 1.29   3.39</span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">2</span>     2 2        13     7 Paste~     7  5.33  5.25 2.12   1.67  3    1.29   3.78</span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">3</span>     3 2        13     1 Paste~     7  4.5   5.25 1.88   1     1.75 0.429  3.26</span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">4</span>     4 1        13     2 Paste~     7  5.33  7.75 3      2.67  4.5  2.43   3   </span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">5</span>     5 2        12     2 Paste~     7  4.83  4.75 0.875  2.67  4    2.57   3.70</span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">6</span>     6 2        14     1 Paste~     7  5.33  5    2.25   1     3    0.857  4.35</span></span>
+<span><span class="co">#&gt; <span style="color: #949494;"># i 2 more variables: x8 &lt;dbl&gt;, x9 &lt;dbl&gt;</span></span></span></code></pre></div>
 <p>Let’s quickly run a simple structural equation model with lavaan.
 Note that there are separate regression formulas for the measurement
 models and the actual regression models in the string that represents
@@ -147,21 +148,21 @@ string.</p>
 <span></span>
 <span><span class="va">fit</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/pkg/lavaan/man/sem.html" class="external-link">sem</a></span><span class="op">(</span><span class="va">model</span>, <span class="va">d</span><span class="op">)</span></span>
 <span><span class="fu">broom</span><span class="fu">::</span><span class="fu"><a href="https://generics.r-lib.org/reference/tidy.html" class="external-link">tidy</a></span><span class="op">(</span><span class="va">fit</span><span class="op">)</span></span>
-<span><span class="co">#&gt; <span style="color: #949494;"># A tibble: 12 × 9</span></span></span>
+<span><span class="co">#&gt; <span style="color: #949494;"># A tibble: 12 x 9</span></span></span>
 <span><span class="co">#&gt;    term      op    estimate std.error statistic   p.value std.lv std.all std.nox</span></span>
 <span><span class="co">#&gt;    <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>     <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>    <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>     <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>     <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>     <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>  <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>   <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>   <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span></span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;"> 1</span> visual =… =~       1        0          <span style="color: #BB0000;">NA</span>    <span style="color: #BB0000;">NA</span>   <span style="color: #949494;"> </span>     0.782   0.670   0.670</span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;"> 2</span> visual =… =~       0.732    0.130       5.62  1.96<span style="color: #949494;">e</span><span style="color: #BB0000;">- 8</span>  0.572   0.486   0.486</span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;"> 3</span> visual =… =~       0.947    0.163       5.82  5.77<span style="color: #949494;">e</span><span style="color: #BB0000;">- 9</span>  0.740   0.656   0.656</span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;"> 4</span> visual ~… ~       -<span style="color: #BB0000;">0.147</span>    0.061<span style="text-decoration: underline;">4</span>     -<span style="color: #BB0000;">2.39</span>  1.68<span style="color: #949494;">e</span><span style="color: #BB0000;">- 2</span> -<span style="color: #BB0000;">0.188</span>  -<span style="color: #BB0000;">0.197</span>  -<span style="color: #BB0000;">0.188</span></span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;"> 5</span> visual ~… ~        0.539    0.135       4.00  6.36<span style="color: #949494;">e</span><span style="color: #BB0000;">- 5</span>  0.690   0.345   0.690</span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;"> 1</span> visual =~ =~       1        0          <span style="color: #BB0000;">NA</span>    <span style="color: #BB0000;">NA</span>   <span style="color: #949494;"> </span>     0.782   0.670   0.670</span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;"> 2</span> visual =~ =~       0.732    0.130       5.62  1.96<span style="color: #949494;">e</span><span style="color: #BB0000;">- 8</span>  0.572   0.486   0.486</span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;"> 3</span> visual =~ =~       0.947    0.163       5.82  5.77<span style="color: #949494;">e</span><span style="color: #BB0000;">- 9</span>  0.740   0.656   0.656</span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;"> 4</span> visual ~~ ~       -<span style="color: #BB0000;">0.147</span>    0.061<span style="text-decoration: underline;">4</span>     -<span style="color: #BB0000;">2.39</span>  1.68<span style="color: #949494;">e</span><span style="color: #BB0000;">- 2</span> -<span style="color: #BB0000;">0.188</span>  -<span style="color: #BB0000;">0.197</span>  -<span style="color: #BB0000;">0.188</span></span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;"> 5</span> visual ~~ ~        0.539    0.135       4.00  6.36<span style="color: #949494;">e</span><span style="color: #BB0000;">- 5</span>  0.690   0.345   0.690</span></span>
 <span><span class="co">#&gt; <span style="color: #BCBCBC;"> 6</span> x1 ~~ x1  ~~       0.751    0.116       6.46  1.06<span style="color: #949494;">e</span><span style="color: #BB0000;">-10</span>  0.751   0.551   0.551</span></span>
 <span><span class="co">#&gt; <span style="color: #BCBCBC;"> 7</span> x2 ~~ x2  ~~       1.06     0.104      10.2   0   <span style="color: #949494;"> </span>     1.06    0.764   0.764</span></span>
 <span><span class="co">#&gt; <span style="color: #BCBCBC;"> 8</span> x3 ~~ x3  ~~       0.727    0.107       6.80  1.02<span style="color: #949494;">e</span><span style="color: #BB0000;">-11</span>  0.727   0.570   0.570</span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;"> 9</span> visual ~… ~~       0.557    0.125       4.44  8.96<span style="color: #949494;">e</span><span style="color: #BB0000;">- 6</span>  0.912   0.912   0.912</span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">10</span> ageyr ~~… ~~       1.10     0          <span style="color: #BB0000;">NA</span>    <span style="color: #BB0000;">NA</span>   <span style="color: #949494;"> </span>     1.10    1       1.10 </span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">11</span> ageyr ~~… ~~       0.268    0          <span style="color: #BB0000;">NA</span>    <span style="color: #BB0000;">NA</span>   <span style="color: #949494;"> </span>     0.268   0.511   0.268</span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">12</span> grade ~~… ~~       0.249    0          <span style="color: #BB0000;">NA</span>    <span style="color: #BB0000;">NA</span>   <span style="color: #949494;"> </span>     0.249   1       0.249</span></span></code></pre></div>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;"> 9</span> visual ~~ ~~       0.557    0.125       4.44  8.96<span style="color: #949494;">e</span><span style="color: #BB0000;">- 6</span>  0.912   0.912   0.912</span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">10</span> ageyr ~~~ ~~       1.10     0          <span style="color: #BB0000;">NA</span>    <span style="color: #BB0000;">NA</span>   <span style="color: #949494;"> </span>     1.10    1       1.10 </span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">11</span> ageyr ~~~ ~~       0.268    0          <span style="color: #BB0000;">NA</span>    <span style="color: #BB0000;">NA</span>   <span style="color: #949494;"> </span>     0.268   0.511   0.268</span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">12</span> grade ~~~ ~~       0.249    0          <span style="color: #BB0000;">NA</span>    <span style="color: #BB0000;">NA</span>   <span style="color: #949494;"> </span>     0.249   1       0.249</span></span></code></pre></div>
 <p>Whenever we want to include more complex models in “specr”, it makes
 sense to check what output the <code><a href="https://generics.r-lib.org/reference/tidy.html" class="external-link">broom::tidy()</a></code> function
 produces. Here, we can see that the variable <code>term</code> does not
@@ -280,19 +281,19 @@ messages may appear if models do not converge or have other issues.</p>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt; Head of specifications table (first 10 rows):</span></span>
 <span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt; <span style="color: #949494;"># A tibble: 10 × 8</span></span></span>
+<span><span class="co">#&gt; <span style="color: #949494;"># A tibble: 10 x 8</span></span></span>
 <span><span class="co">#&gt;    x     y       model      controls      subsets         sex   school   formula</span></span>
 <span><span class="co">#&gt;    <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span> <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>   <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>      <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>         <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>           <span style="color: #949494; font-style: italic;">&lt;fct&gt;</span> <span style="color: #949494; font-style: italic;">&lt;fct&gt;</span>    <span style="color: #949494; font-style: italic;">&lt;glue&gt;</span> </span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;"> 1</span> ageyr textual sem_custom no covariates 1 &amp; Pasteur     1     Pasteur  textua…</span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;"> 2</span> ageyr textual sem_custom no covariates 2 &amp; Pasteur     2     Pasteur  textua…</span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;"> 3</span> ageyr textual sem_custom no covariates Pasteur         <span style="color: #BB0000;">NA</span>    Pasteur  textua…</span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;"> 4</span> ageyr textual sem_custom no covariates 1 &amp; Grant-White 1     Grant-W… textua…</span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;"> 5</span> ageyr textual sem_custom no covariates 2 &amp; Grant-White 2     Grant-W… textua…</span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;"> 6</span> ageyr textual sem_custom no covariates Grant-White     <span style="color: #BB0000;">NA</span>    Grant-W… textua…</span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;"> 7</span> ageyr textual sem_custom no covariates 1               1     <span style="color: #BB0000;">NA</span>       textua…</span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;"> 8</span> ageyr textual sem_custom no covariates 2               2     <span style="color: #BB0000;">NA</span>       textua…</span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;"> 9</span> ageyr textual sem_custom no covariates all             <span style="color: #BB0000;">NA</span>    <span style="color: #BB0000;">NA</span>       textua…</span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">10</span> ageyr textual sem_custom grade         1 &amp; Pasteur     1     Pasteur  textua…</span></span></code></pre></div>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;"> 1</span> ageyr textual sem_custom no covariates 1 &amp; Pasteur     1     Pasteur  textua~</span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;"> 2</span> ageyr textual sem_custom no covariates 2 &amp; Pasteur     2     Pasteur  textua~</span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;"> 3</span> ageyr textual sem_custom no covariates Pasteur         <span style="color: #BB0000;">NA</span>    Pasteur  textua~</span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;"> 4</span> ageyr textual sem_custom no covariates 1 &amp; Grant-White 1     Grant-W~ textua~</span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;"> 5</span> ageyr textual sem_custom no covariates 2 &amp; Grant-White 2     Grant-W~ textua~</span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;"> 6</span> ageyr textual sem_custom no covariates Grant-White     <span style="color: #BB0000;">NA</span>    Grant-W~ textua~</span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;"> 7</span> ageyr textual sem_custom no covariates 1               1     <span style="color: #BB0000;">NA</span>       textua~</span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;"> 8</span> ageyr textual sem_custom no covariates 2               2     <span style="color: #BB0000;">NA</span>       textua~</span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;"> 9</span> ageyr textual sem_custom no covariates all             <span style="color: #BB0000;">NA</span>    <span style="color: #BB0000;">NA</span>       textua~</span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">10</span> ageyr textual sem_custom grade         1 &amp; Pasteur     1     Pasteur  textua~</span></span></code></pre></div>
 <p>Within the specification table, we don’t really see much difference
 compared to standard models such as e.g., “lm”. However, in the formula,
 variables refer to latent variables as specified in the custom
@@ -337,14 +338,14 @@ fit indices across all specifications.</p>
 <span>  <span class="fu"><a href="https://dplyr.tidyverse.org/reference/select.html" class="external-link">select</a></span><span class="op">(</span><span class="va">x</span>, <span class="va">y</span>, <span class="va">model</span>, <span class="va">controls</span>, <span class="va">subsets</span>, </span>
 <span>         <span class="va">fit_cfi</span>, <span class="va">fit_tli</span>, <span class="va">fit_rmsea</span><span class="op">)</span> <span class="op"><a href="https://magrittr.tidyverse.org/reference/pipe.html" class="external-link">%&gt;%</a></span></span>
 <span>  <span class="va">head</span></span>
-<span><span class="co">#&gt; <span style="color: #949494;"># A tibble: 6 × 8</span></span></span>
+<span><span class="co">#&gt; <span style="color: #949494;"># A tibble: 6 x 8</span></span></span>
 <span><span class="co">#&gt;   x     y       model      controls      subsets       fit_cfi fit_tli fit_rmsea</span></span>
 <span><span class="co">#&gt;   <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span> <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>   <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>      <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>         <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>           <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>   <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>     <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span></span></span>
 <span><span class="co">#&gt; <span style="color: #BCBCBC;">1</span> ageyr textual sem_custom no covariates 1 &amp; Pasteur     0.991   0.974    0.083<span style="text-decoration: underline;">4</span></span></span>
 <span><span class="co">#&gt; <span style="color: #BCBCBC;">2</span> ageyr textual sem_custom no covariates 2 &amp; Pasteur     1       1.02     0     </span></span>
 <span><span class="co">#&gt; <span style="color: #BCBCBC;">3</span> ageyr textual sem_custom no covariates Pasteur         1       1.01     0     </span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">4</span> ageyr textual sem_custom no covariates 1 &amp; Grant-Wh…   0.975   0.926    0.132 </span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">5</span> ageyr textual sem_custom no covariates 2 &amp; Grant-Wh…   0.949   0.847    0.209 </span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">4</span> ageyr textual sem_custom no covariates 1 &amp; Grant-Wh~   0.975   0.926    0.132 </span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">5</span> ageyr textual sem_custom no covariates 2 &amp; Grant-Wh~   0.949   0.847    0.209 </span></span>
 <span><span class="co">#&gt; <span style="color: #BCBCBC;">6</span> ageyr textual sem_custom no covariates Grant-White     1       1.02     0</span></span>
 <span></span>
 <span><span class="co"># Create curve plot</span></span>

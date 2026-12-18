@@ -46,7 +46,7 @@ results <- run_specs(df = example_data,
 # Basic, non-labelled decisions tree
 plot_decisiontree(results)
 #> Warning: `plot_decisiontree()` was deprecated in specr 1.0.0.
-#> ℹ Please use `plot(<specr.setup>)` instead.
+#> i Please use `plot(<specr.setup>)` instead.
 
 
 # Labelled decisions tree

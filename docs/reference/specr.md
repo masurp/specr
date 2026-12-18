@@ -178,7 +178,7 @@ summary(results)
 #> 
 #>   Class:                          specr.object -- version: 1.1.0.9000 
 #>   Cores used:                     1 
-#>   Duration of fitting process:    0.122 sec elapsed 
+#>   Duration of fitting process:    0.136 sec elapsed 
 #>   Number of specifications:       64 
 #> 
 #> Descriptive summary of the specification curve:
@@ -193,16 +193,16 @@ summary(results)
 #> 
 #> Head of the specification results (first 6 rows): 
 #> 
-#> # A tibble: 6 × 25
+#> # A tibble: 6 x 25
 #>   x     y     model controls subsets group1 formula estimate std.error statistic
 #>   <chr> <chr> <chr> <chr>    <chr>   <fct>  <glue>     <dbl>     <dbl>     <dbl>
-#> 1 x1    y1    lm    no cova… middle  middle y1 ~ x…     0.61      0.07      9.28
-#> 2 x1    y1    lm    no cova… old     old    y1 ~ x…     0.66      0.06     10.4 
-#> 3 x1    y1    lm    no cova… young   young  y1 ~ x…     0.57      0.06     10.2 
-#> 4 x1    y1    lm    no cova… all     NA     y1 ~ x…     0.62      0.04     16.4 
-#> 5 x1    y1    lm    c1       middle  middle y1 ~ x…     0.6       0.07      8.81
-#> 6 x1    y1    lm    c1       old     old    y1 ~ x…     0.64      0.06      9.81
-#> # ℹ 15 more variables: p.value <dbl>, conf.low <dbl>, conf.high <dbl>,
+#> 1 x1    y1    lm    no cova~ middle  middle y1 ~ x~     0.61      0.07      9.28
+#> 2 x1    y1    lm    no cova~ old     old    y1 ~ x~     0.66      0.06     10.4 
+#> 3 x1    y1    lm    no cova~ young   young  y1 ~ x~     0.57      0.06     10.2 
+#> 4 x1    y1    lm    no cova~ all     NA     y1 ~ x~     0.62      0.04     16.4 
+#> 5 x1    y1    lm    c1       middle  middle y1 ~ x~     0.6       0.07      8.81
+#> 6 x1    y1    lm    c1       old     old    y1 ~ x~     0.64      0.06      9.81
+#> # i 15 more variables: p.value <dbl>, conf.low <dbl>, conf.high <dbl>,
 #> #   fit_r.squared <dbl>, fit_adj.r.squared <dbl>, fit_sigma <dbl>,
 #> #   fit_statistic <dbl>, fit_p.value <dbl>, fit_df <dbl>, fit_logLik <dbl>,
 #> #   fit_AIC <dbl>, fit_BIC <dbl>, fit_deviance <dbl>, fit_df.residual <dbl>,
@@ -224,16 +224,16 @@ results2 <- specr(specs_tibble,
 
 # Results (tibble instead of S3 class)
 head(results2)
-#> # A tibble: 6 × 26
+#> # A tibble: 6 x 26
 #>   x     y     model controls      subsets formula  model_function term  estimate
 #>   <chr> <chr> <chr> <chr>         <chr>   <glue>   <list>         <chr>    <dbl>
-#> 1 x1    y1    lm    no covariates all     y1 ~ x1… <fn>           x1       0.620
-#> 2 x1    y1    lm    c1            all     y1 ~ x1… <fn>           x1       0.603
-#> 3 x1    y2    lm    no covariates all     y2 ~ x1… <fn>           x1      -0.328
-#> 4 x1    y2    lm    c1            all     y2 ~ x1… <fn>           x1      -0.339
-#> 5 x2    y1    lm    no covariates all     y1 ~ x2… <fn>           x2       0.272
-#> 6 x2    y1    lm    c1            all     y1 ~ x2… <fn>           x2       0.249
-#> # ℹ 17 more variables: std.error <dbl>, statistic <dbl>, p.value <dbl>,
+#> 1 x1    y1    lm    no covariates all     y1 ~ x1~ <fn>           x1       0.620
+#> 2 x1    y1    lm    c1            all     y1 ~ x1~ <fn>           x1       0.603
+#> 3 x1    y2    lm    no covariates all     y2 ~ x1~ <fn>           x1      -0.328
+#> 4 x1    y2    lm    c1            all     y2 ~ x1~ <fn>           x1      -0.339
+#> 5 x2    y1    lm    no covariates all     y1 ~ x2~ <fn>           x2       0.272
+#> 6 x2    y1    lm    c1            all     y1 ~ x2~ <fn>           x2       0.249
+#> # i 17 more variables: std.error <dbl>, statistic <dbl>, p.value <dbl>,
 #> #   conf.low <dbl>, conf.high <dbl>, fit_r.squared <dbl>,
 #> #   fit_adj.r.squared <dbl>, fit_sigma <dbl>, fit_statistic <dbl>,
 #> #   fit_p.value <dbl>, fit_df <dbl>, fit_logLik <dbl>, fit_AIC <dbl>,

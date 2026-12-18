@@ -25,6 +25,7 @@ control variables, and grouping variables (for subset analyses)."></head><body>
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-articles" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Articles</button>
   <ul class="dropdown-menu" aria-labelledby="dropdown-articles"><li><h6 class="dropdown-header" data-toc-skip>Basics</h6></li>
     <li><a class="dropdown-item" href="../articles/different-specifications.html">Setting up specifications</a></li>
+    <li><a class="dropdown-item" href="../articles/data-choices.html">Processing the data as analytical choice</a></li>
     <li><a class="dropdown-item" href="../articles/custom-plot.html">Visualizing the curve</a></li>
     <li><a class="dropdown-item" href="../articles/explore-curve.html">Exploring the curve interactively</a></li>
     <li><hr class="dropdown-divider"></li>
@@ -99,7 +100,7 @@ control variables, and grouping variables (for subset analyses).</p>
     <h2 id="ref-examples">Examples<a class="anchor" aria-label="anchor" href="#ref-examples"></a></h2>
     <div class="sourceCode"><pre class="sourceCode r"><code><span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/utils/data.html" class="external-link">data</a></span><span class="op">(</span><span class="va">example_data</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="va">example_data</span><span class="op">)</span></span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;"># A tibble: 6 × 15</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;"># A tibble: 6 x 15</span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   group1 group2 group3     x1      x2      x3     x4     c1      c2     c3</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>  <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>  <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>   <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>   <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>   <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>  <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>  <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>   <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>  <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">1</span> middle female C       1.17  -<span style="color: #BB0000;">0.363</span>  -<span style="color: #BB0000;">0.999</span>  -<span style="color: #BB0000;">0.293</span>  0.736  0.171   0.244</span>
@@ -108,7 +109,7 @@ control variables, and grouping variables (for subset analyses).</p>
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">4</span> old    female B      -<span style="color: #BB0000;">0.507</span> -<span style="color: #BB0000;">0.970</span>  -<span style="color: #BB0000;">0.086</span><span style="color: #BB0000; text-decoration: underline;">7</span> -<span style="color: #BB0000;">0.978</span>  1.79  -<span style="color: #BB0000;">0.138</span>  -<span style="color: #BB0000;">0.431</span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">5</span> old    male   A      -<span style="color: #BB0000;">0.999</span>  0.546   0.901   2.57  -<span style="color: #BB0000;">0.245</span>  2.02    2.83 </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">6</span> middle male   A      -<span style="color: #BB0000;">0.177</span> -<span style="color: #BB0000;">1.37</span>    0.094<span style="text-decoration: underline;">7</span> -<span style="color: #BB0000;">2.53</span>   0.315 -<span style="color: #BB0000;">0.688</span>  -<span style="color: #BB0000;">1.33</span> </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;"># ℹ 5 more variables: c4 &lt;dbl&gt;, y1 &lt;dbl&gt;, y2 &lt;dbl&gt;, y3 &lt;dbl&gt;, y4 &lt;dbl&gt;</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;"># i 5 more variables: c4 &lt;dbl&gt;, y1 &lt;dbl&gt;, y2 &lt;dbl&gt;, y3 &lt;dbl&gt;, y4 &lt;dbl&gt;</span></span>
 </code></pre></div>
     </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>

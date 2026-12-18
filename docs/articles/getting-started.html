@@ -36,6 +36,7 @@
   <ul class="dropdown-menu" aria-labelledby="dropdown-articles">
 <li><h6 class="dropdown-header" data-toc-skip>Basics</h6></li>
     <li><a class="dropdown-item" href="../articles/different-specifications.html">Setting up specifications</a></li>
+    <li><a class="dropdown-item" href="../articles/data-choices.html">Processing the data as analytical choice</a></li>
     <li><a class="dropdown-item" href="../articles/custom-plot.html">Visualizing the curve</a></li>
     <li><a class="dropdown-item" href="../articles/explore-curve.html">Exploring the curve interactively</a></li>
     <li><hr class="dropdown-divider"></li>
@@ -103,7 +104,7 @@ closely. For this example, we are going to use a simulated data set
 <div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># We have a look at the simulated data set that is included in the package</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="va">example_data</span><span class="op">)</span></span>
-<span><span class="co">#&gt; <span style="color: #949494;"># A tibble: 6 × 15</span></span></span>
+<span><span class="co">#&gt; <span style="color: #949494;"># A tibble: 6 x 15</span></span></span>
 <span><span class="co">#&gt;   group1 group2 group3     x1      x2      x3     x4     c1      c2     c3</span></span>
 <span><span class="co">#&gt;   <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>  <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>  <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>   <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>   <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>   <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>  <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>  <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>   <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>  <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span></span></span>
 <span><span class="co">#&gt; <span style="color: #BCBCBC;">1</span> middle female C       1.17  -<span style="color: #BB0000;">0.363</span>  -<span style="color: #BB0000;">0.999</span>  -<span style="color: #BB0000;">0.293</span>  0.736  0.171   0.244</span></span>
@@ -112,7 +113,7 @@ closely. For this example, we are going to use a simulated data set
 <span><span class="co">#&gt; <span style="color: #BCBCBC;">4</span> old    female B      -<span style="color: #BB0000;">0.507</span> -<span style="color: #BB0000;">0.970</span>  -<span style="color: #BB0000;">0.086</span><span style="color: #BB0000; text-decoration: underline;">7</span> -<span style="color: #BB0000;">0.978</span>  1.79  -<span style="color: #BB0000;">0.138</span>  -<span style="color: #BB0000;">0.431</span></span></span>
 <span><span class="co">#&gt; <span style="color: #BCBCBC;">5</span> old    male   A      -<span style="color: #BB0000;">0.999</span>  0.546   0.901   2.57  -<span style="color: #BB0000;">0.245</span>  2.02    2.83 </span></span>
 <span><span class="co">#&gt; <span style="color: #BCBCBC;">6</span> middle male   A      -<span style="color: #BB0000;">0.177</span> -<span style="color: #BB0000;">1.37</span>    0.094<span style="text-decoration: underline;">7</span> -<span style="color: #BB0000;">2.53</span>   0.315 -<span style="color: #BB0000;">0.688</span>  -<span style="color: #BB0000;">1.33</span> </span></span>
-<span><span class="co">#&gt; <span style="color: #949494;"># ℹ 5 more variables: c4 &lt;dbl&gt;, y1 &lt;dbl&gt;, y2 &lt;dbl&gt;, y3 &lt;dbl&gt;, y4 &lt;dbl&gt;</span></span></span></code></pre></div>
+<span><span class="co">#&gt; <span style="color: #949494;"># i 5 more variables: c4 &lt;dbl&gt;, y1 &lt;dbl&gt;, y2 &lt;dbl&gt;, y3 &lt;dbl&gt;, y4 &lt;dbl&gt;</span></span></span></code></pre></div>
 <p>In this example, we assume that <code>x</code> represents independent
 variables, <code>y</code> represents dependent variables, <code>c</code>
 represents control variables, and <code>group</code> denotes potential
@@ -186,7 +187,7 @@ the summary function to get a quick overview of the multiverse.</p>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt; Head of specifications table (first 20 rows):</span></span>
 <span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt; <span style="color: #949494;"># A tibble: 20 × 8</span></span></span>
+<span><span class="co">#&gt; <span style="color: #949494;"># A tibble: 20 x 8</span></span></span>
 <span><span class="co">#&gt;    x     y     model controls      subsets         group1 group2 formula     </span></span>
 <span><span class="co">#&gt;    <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span> <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span> <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span> <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>         <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>           <span style="color: #949494; font-style: italic;">&lt;fct&gt;</span>  <span style="color: #949494; font-style: italic;">&lt;fct&gt;</span>  <span style="color: #949494; font-style: italic;">&lt;glue&gt;</span>      </span></span>
 <span><span class="co">#&gt; <span style="color: #BCBCBC;"> 1</span> x1    y1    lm    no covariates middle &amp; female middle female y1 ~ x1 + 1 </span></span>
@@ -244,7 +245,7 @@ of results.</p>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt;   Class:                          specr.object -- version: 1.1.0.9000 </span></span>
 <span><span class="co">#&gt;   Cores used:                     1 </span></span>
-<span><span class="co">#&gt;   Duration of fitting process:    1.332 sec elapsed </span></span>
+<span><span class="co">#&gt;   Duration of fitting process:    1.375 sec elapsed </span></span>
 <span><span class="co">#&gt;   Number of specifications:       384 </span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt; Descriptive summary of the specification curve:</span></span>
@@ -259,16 +260,16 @@ of results.</p>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt; Head of the specification results (first 6 rows): </span></span>
 <span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt; <span style="color: #949494;"># A tibble: 6 × 28</span></span></span>
+<span><span class="co">#&gt; <span style="color: #949494;"># A tibble: 6 x 28</span></span></span>
 <span><span class="co">#&gt;   x     y     model controls    subsets group1 group2 formula estimate std.error</span></span>
 <span><span class="co">#&gt;   <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span> <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span> <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span> <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>       <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>   <span style="color: #949494; font-style: italic;">&lt;fct&gt;</span>  <span style="color: #949494; font-style: italic;">&lt;fct&gt;</span>  <span style="color: #949494; font-style: italic;">&lt;glue&gt;</span>     <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>     <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span></span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">1</span> x1    y1    lm    no covaria… middle… middle female y1 ~ x…     0.6       0.1 </span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">2</span> x1    y1    lm    no covaria… old &amp; … old    female y1 ~ x…     0.65      0.08</span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">3</span> x1    y1    lm    no covaria… young … young  female y1 ~ x…     0.48      0.08</span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">4</span> x1    y1    lm    no covaria… female  <span style="color: #BB0000;">NA</span>     female y1 ~ x…     0.61      0.05</span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">5</span> x1    y1    lm    no covaria… middle… middle male   y1 ~ x…     0.61      0.09</span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">6</span> x1    y1    lm    no covaria… old &amp; … old    male   y1 ~ x…     0.68      0.1 </span></span>
-<span><span class="co">#&gt; <span style="color: #949494;"># ℹ 18 more variables: statistic &lt;dbl&gt;, p.value &lt;dbl&gt;, conf.low &lt;dbl&gt;,</span></span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">1</span> x1    y1    lm    no covaria~ middle~ middle female y1 ~ x~     0.6       0.1 </span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">2</span> x1    y1    lm    no covaria~ old &amp; ~ old    female y1 ~ x~     0.65      0.08</span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">3</span> x1    y1    lm    no covaria~ young ~ young  female y1 ~ x~     0.48      0.08</span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">4</span> x1    y1    lm    no covaria~ female  <span style="color: #BB0000;">NA</span>     female y1 ~ x~     0.61      0.05</span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">5</span> x1    y1    lm    no covaria~ middle~ middle male   y1 ~ x~     0.61      0.09</span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">6</span> x1    y1    lm    no covaria~ old &amp; ~ old    male   y1 ~ x~     0.68      0.1 </span></span>
+<span><span class="co">#&gt; <span style="color: #949494;"># i 18 more variables: statistic &lt;dbl&gt;, p.value &lt;dbl&gt;, conf.low &lt;dbl&gt;,</span></span></span>
 <span><span class="co">#&gt; <span style="color: #949494;">#   conf.high &lt;dbl&gt;, fit_r.squared &lt;dbl&gt;, fit_adj.r.squared &lt;dbl&gt;,</span></span></span>
 <span><span class="co">#&gt; <span style="color: #949494;">#   fit_sigma &lt;dbl&gt;, fit_statistic &lt;dbl&gt;, fit_p.value &lt;dbl&gt;, fit_df &lt;dbl&gt;,</span></span></span>
 <span><span class="co">#&gt; <span style="color: #949494;">#   fit_logLik &lt;dbl&gt;, fit_AIC &lt;dbl&gt;, fit_BIC &lt;dbl&gt;, fit_deviance &lt;dbl&gt;,</span></span></span>
@@ -290,7 +291,7 @@ that we can exploit here.</p>
 <code class="sourceCode R"><span><span class="co"># basic descriptive summary of the entire specification curve</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/summary.html" class="external-link">summary</a></span><span class="op">(</span><span class="va">results</span>, </span>
 <span>        type <span class="op">=</span> <span class="st">"curve"</span><span class="op">)</span></span>
-<span><span class="co">#&gt; <span style="color: #949494;"># A tibble: 1 × 7</span></span></span>
+<span><span class="co">#&gt; <span style="color: #949494;"># A tibble: 1 x 7</span></span></span>
 <span><span class="co">#&gt;   median   mad    min   max    q25   q75   obs</span></span>
 <span><span class="co">#&gt;    <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span> <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>  <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span> <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>  <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span> <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span> <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span></span></span>
 <span><span class="co">#&gt; <span style="color: #BCBCBC;">1</span>  0.129 0.452 -<span style="color: #BB0000;">0.490</span> 0.678 -<span style="color: #BB0000;">0.161</span> 0.440   250</span></span>
@@ -299,7 +300,7 @@ that we can exploit here.</p>
 <span><span class="fu"><a href="https://rdrr.io/r/base/summary.html" class="external-link">summary</a></span><span class="op">(</span><span class="va">results</span>, </span>
 <span>        type <span class="op">=</span> <span class="st">"curve"</span>, </span>
 <span>        group <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"x"</span>, <span class="st">"controls"</span><span class="op">)</span><span class="op">)</span>  <span class="co"># group analysis by choices</span></span>
-<span><span class="co">#&gt; <span style="color: #949494;"># A tibble: 8 × 9</span></span></span>
+<span><span class="co">#&gt; <span style="color: #949494;"># A tibble: 8 x 9</span></span></span>
 <span><span class="co">#&gt;   x     controls      median    mad      min   max     q25   q75   obs</span></span>
 <span><span class="co">#&gt;   <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span> <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>          <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>  <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>    <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span> <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>   <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span> <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span> <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span></span></span>
 <span><span class="co">#&gt; <span style="color: #BCBCBC;">1</span> x1    c1             0.117 0.709  -<span style="color: #BB0000;">0.490</span>   0.653 -<span style="color: #BB0000;">0.314</span>  0.600   250</span></span>
@@ -317,7 +318,7 @@ that we can exploit here.</p>
 <span>        group <span class="op">=</span> <span class="st">"subsets"</span>, </span>
 <span>        stats <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>mean <span class="op">=</span> <span class="va">mean</span>, </span>
 <span>                     median <span class="op">=</span> <span class="va">median</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="co">#&gt; <span style="color: #949494;"># A tibble: 12 × 4</span></span></span>
+<span><span class="co">#&gt; <span style="color: #949494;"># A tibble: 12 x 4</span></span></span>
 <span><span class="co">#&gt;    subsets           mean median   obs</span></span>
 <span><span class="co">#&gt;    <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>            <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>  <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span> <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span></span></span>
 <span><span class="co">#&gt; <span style="color: #BCBCBC;"> 1</span> all             0.140  0.144   <span style="text-decoration: underline;">1</span>000</span></span>

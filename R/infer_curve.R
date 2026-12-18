@@ -155,7 +155,7 @@ infer_curve <- function(x,
   }
 
   n_samples <- as.integer(n_samples)
-  prep <- prepare_null_specs(results, as.data.frame(data), fast = isTRUE(fast))
+  prep <- prepare_null_specs(results, data, fast = isTRUE(fast))
 
   worker <- make_null_worker(n = nrow(data),
                              specs = prep$specs,
@@ -220,19 +220,37 @@ prepare_null_specs <- function(results, data, fast = TRUE) {
     stop("`infer_curve()` requires unstandardized estimates. Please use the results of `specr()` before `standardize_curve()`.")
   }
 
-  if (anyDuplicated(as.data.frame(results[intersect(c("formula", "model", "subsets", "term"), names(results))])) > 0) {
+  # Columns with data choices (see `data_choices` in setup())
+  data_cols <- data_choice_cols(results)
+
+  if (anyDuplicated(as.data.frame(results[intersect(c("formula", "model", "subsets", "term", data_cols), names(results))])) > 0) {
     stop("`x` contains more than one estimate per specification. `infer_curve()` needs exactly one row per specification.")
   }
 
   # The extracted estimate is that of x, unless another `term` was requested in setup()
   terms <- if ("term" %in% names(results)) as.character(results$term) else as.character(results$x)
 
-  for (v in unique(c(results$x[terms == results$x], results$y))) {
-    if (!v %in% names(data)) {
-      stop("`", v, "` is not a variable in `data`. `infer_curve()` requires that x and y are names of variables in the data set.")
-    }
-    if (!is.numeric(data[[v]])) {
-      stop("`", v, "` must be numeric, because the null is imposed by subtracting estimate * x from y.")
+  # Each specification is refitted to its version of the processed data. Rows
+  # are resampled from the original data, so the rows of each version must be
+  # traced back to them
+  n_rows <- nrow(data)
+  versions <- data_versions(results, data, trace = TRUE)
+
+  if (any(vapply(versions$rows, is.null, logical(1)))) {
+    stop("`infer_curve()` could not determine which rows of the data the rows of the processed data stem from ",
+         "(see `data_choices` in setup()). This requires data choices that keep, remove, or change rows, but do not ",
+         "duplicate, aggregate, or reshape them, and that give the same result whenever they are applied.")
+  }
+
+  for (id in seq_along(versions$data)) {
+    of_version <- versions$id == id
+    for (v in unique(c(results$x[of_version & terms == results$x], results$y[of_version]))) {
+      if (!v %in% names(versions$data[[id]])) {
+        stop("`", v, "` is not a variable in `data`. `infer_curve()` requires that x and y are names of variables in the data set.")
+      }
+      if (!is.numeric(versions$data[[id]][[v]])) {
+        stop("`", v, "` must be numeric, because the null is imposed by subtracting estimate * x from y.")
+      }
     }
   }
 
@@ -246,16 +264,25 @@ prepare_null_specs <- function(results, data, fast = TRUE) {
 
   # Keep only the variables that are needed to refit the models
   vars <- unlist(lapply(formulas, function(f) all.vars(stats::as.formula(f))))
-  data <- data[intersect(unique(c(vars, sub_cols)), names(data))]
+  data <- lapply(versions$data, function(d) {
+    d <- as.data.frame(d)
+    d[intersect(unique(c(vars, sub_cols)), names(d))]
+  })
 
-  # One logical mask of rows per subset
+  # Per data version and subset: for each row of the original data, the row of
+  # the data version it corresponds to (NA if it is not part of the subset or
+  # was removed when the data were processed)
   masks <- list()
   mask_id <- character(n_specs)
   for (k in seq_len(n_specs)) {
-    key <- paste(c("all", vapply(sub_cols, function(col) as.character(results[[col]][k]), character(1))),
+    key <- paste(c("all", versions$id[k],
+                   vapply(sub_cols, function(col) as.character(results[[col]][k]), character(1))),
                  collapse = "\r")
     if (is.null(masks[[key]])) {
-      masks[[key]] <- spec_subset_mask(results[k, ], data, sub_cols)
+      keep <- spec_subset_mask(results[k, ], data[[versions$id[k]]], sub_cols)
+      map <- rep(NA_integer_, n_rows)
+      map[versions$rows[[versions$id[k]]][keep]] <- which(keep)
+      masks[[key]] <- map
     }
     mask_id[k] <- key
   }
@@ -282,7 +309,8 @@ prepare_null_specs <- function(results, data, fast = TRUE) {
 
     if (fast && is_lm[[results$model[k]]]) {
       ols <- prepare_ols_spec(formulas[k], terms[k], results$estimate[k], p_obs[k],
-                              data, masks[[mask_id[k]]])
+                              data[[versions$id[k]]], !is.na(match(seq_len(nrow(data[[versions$id[k]]])), masks[[mask_id[k]]])),
+                              origin = versions$rows[[versions$id[k]]], n_rows = n_rows)
       if (!is.null(ols)) {
         # Specifications with the same predictors and rows share one design matrix
         key <- paste(sub("^[^~]*~", "", formulas[k]), mask_id[k])
@@ -309,6 +337,7 @@ prepare_null_specs <- function(results, data, fast = TRUE) {
       }
       spec <- list(fast = FALSE,
                    mask = mask_id[k],
+                   data = versions$id[k],
                    x = results$x[k],
                    y = results$y[k],
                    b = results$estimate[k],
@@ -325,7 +354,7 @@ prepare_null_specs <- function(results, data, fast = TRUE) {
   bad <- character()
   for (k in which(!vapply(specs, `[[`, logical(1), "fast"))) {
     s <- specs[[k]]
-    d <- data[masks[[s$mask]], , drop = FALSE]
+    d <- data[[s$data]][sort(masks[[s$mask]]), , drop = FALSE]
     d[[s$y]] <- d[[s$y]] - s$b * d[[s$x]]
     est0 <- tryCatch(suppressWarnings(refit_spec(fitters[[s$fitter]], s$formula, d, s$x))[1],
                      error = function(e) NA_real_)
@@ -340,7 +369,7 @@ prepare_null_specs <- function(results, data, fast = TRUE) {
          "(e.g., lm, lmer, or glm with a gaussian family) and unstandardized estimates.")
   }
 
-  keys <- intersect(c("x", "y", "model", "controls", "subsets", sub_cols,
+  keys <- intersect(c("x", "y", "model", "controls", "subsets", sub_cols, data_cols,
                       if (any(terms != results$x)) "term"), names(results))
   observed <- tibble::as_tibble(as.data.frame(results[keys]))
   observed$estimate <- results$estimate
@@ -359,7 +388,8 @@ prepare_null_specs <- function(results, data, fast = TRUE) {
 # Design matrix and null outcome for the fast least-squares route (`x` is the term
 # whose estimate was extracted, i.e. a column of the design matrix). Returns NULL
 # if the fast route does not reproduce the observed estimate and p-value
-prepare_ols_spec <- function(formula, x, b, p_obs, data, keep) {
+prepare_ols_spec <- function(formula, x, b, p_obs, data, keep,
+                             origin = seq_len(nrow(data)), n_rows = nrow(data)) {
 
   mf <- tryCatch(stats::model.frame(stats::as.formula(formula),
                                     data = data[keep, , drop = FALSE],
@@ -380,7 +410,10 @@ prepare_ols_spec <- function(formula, x, b, p_obs, data, keep) {
   omitted <- stats::na.action(mf)
   if (!is.null(omitted)) rows <- rows[-as.integer(omitted)]
 
-  pos <- rep(NA_integer_, nrow(data))
+  # Position in the design matrix of each row of the original data (`origin`:
+  # the rows of the original data that the rows of `data` stem from)
+  rows <- origin[rows]
+  pos <- rep(NA_integer_, n_rows)
   pos[rows] <- seq_along(rows)
 
   list(design = list(X = X, pos = pos, rows = rows),
@@ -456,7 +489,8 @@ make_null_worker <- function(n, specs, designs, masks, data, fitters, ols, refit
           sel <- sel[!is.na(sel)]
           ols(d$X[sel, , drop = FALSE], s$ystar[sel], s$j)
         } else {
-          d <- data[idx[masks[[s$mask]][idx]], , drop = FALSE]
+          sel <- masks[[s$mask]][idx]
+          d <- data[[s$data]][sel[!is.na(sel)], , drop = FALSE]
           d[[s$y]] <- d[[s$y]] - s$b * d[[s$x]]
           refit(fitters[[s$fitter]], s$formula, d, s$x)
         }
